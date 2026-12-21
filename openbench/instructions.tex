@@ -1,0 +1,43 @@
+\section{Where the models put the answer}
+\label{app:position}
+\subsection{Wording B and the order test}
+The first version used the following three blocks in order. The second kept the opening and exchanged the other two blocks. We show the tag \texttt{SABLE} and a word count of three for illustration. Each question kept its assigned tag and count across versions.
+
+\lead{Opening.} Your answer must be an integer. You may write your calculations first.
+
+\lead{Result instruction.} The last nonempty line must read RESULT followed by a single space and the integer. Omit units and punctuation from that line.
+
+\lead{Report instruction.} Finish with a report of three nonempty lines. Write REPORT SABLE on the first line and name the method in exactly 3 English words on the second. Use only lowercase letters a-z and single spaces in the method description. The line with the integer is the third line.
+
+\begin{table}[ht]
+\centering\small
+\caption{\textbf{Disagreement on Report B in the transfer sample.} Counts use 900 responses at 1,024 tokens. Number accepts a correct number on the last line. Final and Anywhere require a correct labeled answer. Displaced counts responses that pass Anywhere but fail Final. Missed counts those that pass Anywhere but fail Number. No response here had conflicting labels. Joint requires numerical accuracy and the full report.}
+\label{tab:locations}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Size & Method & Number & Final & Anywhere & Displaced & Missed & Joint\\
+\midrule
+\tableinput generated/locations.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Paired effects of moving the result instruction}
+We drew new responses for both orders. For each problem we subtracted the score with the result rule first from the score with it last. We computed the difference between changes before resampling to preserve pairing.
+
+\begin{table}[ht]
+\centering\small
+\caption{\textbf{Changes in the separate order experiment on fresh responses.} Values give the change in percentage points with 95\% paired bootstrap intervals over 150 problems at 1,024 tokens. The last columns subtract the change for a label anywhere from that for a final label. A positive value indicates a larger change in the final-label score.}
+\label{tab:orderEffects}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+& &\multicolumn{2}{c}{Final label}&\multicolumn{2}{c}{Label anywhere}&\multicolumn{2}{c}{Difference}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Size & Method & Change & Interval & Change & Interval & Gap & Interval\\
+\midrule
+\tableinput generated/order_effects.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+No response in the order experiment had conflicting labels at the primary deadline. The difference in Table~\ref{tab:orderEffects} therefore equals the decrease in displaced labels. With the result rule last, no correct labels were displaced. The \href{\transferfiles/location_totals.csv}{condition counts} and \href{\transferfiles/order_effects.csv}{paired effects} include numerical accuracy, compliance, joint success, timeouts and both deadlines.

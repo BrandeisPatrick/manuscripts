@@ -4,7 +4,7 @@ On the two published instruction benchmarks, 4B MOPD led mixed RL by 5.40 points
 
 Accuracy fell to 13.2--14.6\% under Compact. A comparison with Plain would conflate the cost of the report with a further loss of 55.6 to 75.7 points from restricting written work. Under Report, MOPD and mixed RL each wrote more than three nonempty lines on 137 of 144 trials. Their median responses were 201 and 339 tokens long, respectively.
 
-\section{How much does the wording matter?}
+\subsection{An exploratory one-line test in the pilot}
 \label{sec:wording}
 After seeing the parent and mixed-RL results, we \href{https://github.com/BrandeisPatrick/openbench/blob/66811c906e6e4442e36e84a988cbc5aa7dce5fd4/experiments/fusion/followup.md}{asked for just the result line} (Direct). Mixed RL gave a correct number on 120 of 144 attempts but wrote multiple lines on 143 and never met the full format requirement. MOPD followed the rule 122 times and answered correctly 41 times.
 
@@ -31,4 +31,4 @@ Circles show Direct and squares show Explicit. Both panels use all 144 responses
 \label{fig:wording}
 \end{figure}
 
-Under Explicit, compliance exceeded 96\% for every checkpoint and accuracy ranged from 12.5\% to 16.0\% (Figure~\ref{fig:wording}). The compliance gap between MOPD and mixed RL narrowed by 83.3 points (95\% paired interval, 69.4 to 95.1).
+Under Explicit, compliance exceeded 96\% for every checkpoint and accuracy ranged from 12.5\% to 16.0\% (Figure~\ref{fig:wording}). The gap narrowed by 83.3 points (95\% paired interval, 69.4 to 95.1). Table~\ref{tab:direct} reports the corresponding counts.

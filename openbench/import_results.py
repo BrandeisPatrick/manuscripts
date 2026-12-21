@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from figures import MODEL_ORDER, NAMES, RECIPES, loss_plot, profile_plot, wording_plot
+from transfer_figures import exhibits
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "generated"
@@ -183,6 +184,22 @@ def main():
         else ROOT.parents[1] / "openbench"
     )
     path = ob / "experiments/fusion"
+    changes = subprocess.check_output(
+        [
+            "git",
+            "status",
+            "--porcelain",
+            "--",
+            "experiments/fusion",
+            "experiments/transfer",
+        ],
+        cwd=ob,
+        text=True,
+    )
+    if changes:
+        raise ValueError(
+            "Use a clean revision of the OpenBench experiment code and data"
+        )
     subprocess.run(
         [sys.executable, "-m", "experiments.fusion.profiles", "--check"],
         cwd=ob,
@@ -209,6 +226,7 @@ def main():
     read("published/joint_bounds.csv")
     pilot_tables(read)
     wording_tables(read)
+    exhibits(ob, OUT, table, read)
     (OUT / "inputs.json").write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n"
     )

@@ -1,16 +1,13 @@
-\section{Do benchmark scores distinguish training methods?}
+\section{Do conventional benchmarks resolve the ambiguity?}
 \label{sec:profile}
-Suppose a new release improves more on instruction following than on mathematics. Does this pattern distinguish distillation from mixed RL?
+A shift toward instruction following relative to mathematics might suggest that a model learned from several specialists. We checked how often that pattern appears with other training methods.
 
-\subsection{Three ways to combine specialist skills}
-In \emph{mixed RL}, one model trains on several tasks, each with its own reward. In \emph{multi-teacher on-policy distillation} (MOPD), the student generates responses and learns from a specialist teacher for each task. \emph{Task arithmetic} adds a weighted sum of the specialists' parameter changes to their shared starting weights. The specialists themselves may have been trained with RL.
+\subsection{A shift toward instruction following has several explanations}
+We used all four benchmarks shared by \citet[Tables~1 and~6]{wu} and \citet[Table~2]{ma}. For each benchmark we subtracted the mixed-RL score from the MOPD score, then averaged within each domain. At 8B, MOPD led mixed RL by 4.85 points on instruction following and trailed by 7.40 points on mathematics. The relative shift was $4.85-(-7.40)=12.25$ points. Most came from lower mathematics scores.
 
-We use two studies that compare all three methods. \citet[Tables~1 and~6]{wu} report results for Qwen3-4B-Instruct-2507 and Qwen3-8B in non-thinking mode. Within each model size, mixed RL and MOPD use the same pool of 87,699 prompts, but run for 800 and 300 updates, respectively. \citet[Table~2]{ma} evaluate Qwen3-30B-A3B with three specialist domains instead of five. We compare methods within each setting on the four benchmarks common to both papers.
+With equal weights, the relative shift toward instruction following was positive in all three settings. It was also positive for 11 of 14 other comparisons with mixed RL, including three with lower instruction scores. We chose this comparison after reading the scores. Appendix~\ref{app:profiles} examines other weights.
 
-\subsection{The ranking depends on the comparison}
-For each benchmark we subtract the comparison model's score from the MOPD score. We then average these differences within each domain. At 8B, for example, MOPD leads mixed RL by 4.85 points on instruction following and trails by 7.40 points on mathematics. The relative shift toward instruction following is $4.85-(-7.40)=12.25$ points. Most of that shift comes from lower mathematics scores.
-
-With equal weights, this shift is positive for MOPD relative to mixed RL in all three settings. It is also positive in 11 of 14 comparisons of other methods against mixed RL (Appendix~\ref{app:profiles}). The sign alone gives little evidence for distillation. We next compare MOPD with task arithmetic (Figure~\ref{fig:profiles}).
+What if the comparison is with a merge of specialist weights? Figure~\ref{fig:profiles} replaces mixed RL with task arithmetic.
 
 \begin{figure}[ht]
 \centering
@@ -20,4 +17,9 @@ Bars to the right of zero favor MOPD. Bars to the left favor task arithmetic. Ea
 \label{fig:profiles}
 \end{figure}
 
-MOPD outperforms task arithmetic on both instruction benchmarks and trails it on both mathematics benchmarks at 4B and 8B. All four comparisons reverse at 30B-A3B. The reversal holds for every weighting within each domain. What happens when a model has to solve a problem and follow an instruction \emph{in the same response}?
+At 4B and 8B, MOPD outperformed merging on both instruction benchmarks and trailed on both mathematics benchmarks. All four comparisons reversed at 30B-A3B. The reversal holds for any nonnegative weights that sum to one within each domain. These studies cannot isolate the role of model size.
+
+\section{Conclusion}
+The 4B gap repeated on the pilot questions under updated inference settings. On new problems the original wording gave a smaller positive gap. Rewriting the instructions reversed it. Only the 8B pair passed, and at 9B the rule flagged the parent while missing its distilled descendant. Lowering the cutoff would retain that false alarm.
+
+Moving two sentences changed where correct labels appeared at 4B, how often they appeared at 8B and both scores equally at 9B. A comparison of model releases could detect any of these changes. Attributing one to a training method requires evidence that the behavior distinguishes known training histories across questions, instructions and scoring rules.

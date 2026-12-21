@@ -36,6 +36,7 @@
 \newcommand{\lead}[1]{\par\noindent\textbf{#1}\enspace}
 \newcommand{\repo}{https://github.com/BrandeisPatrick/openbench/tree/518d3593a6f2175e88b03c706818960de8b1ee41/experiments/fusion}
 
+\input{generated/transfer_link.tex}
 \begin{document}
 \begin{center}
 \vspace*{-12pt}
@@ -52,41 +53,46 @@
 \begin{minipage}{.92\linewidth}
 \centering\textbf{Abstract}\par\smallskip
 \small\noindent\leftskip=0pt\rightskip=0pt\parfillskip=0pt plus 1fil
-Can we tell how a language model was trained by observing which instructions it follows?
-We collected 2,880 responses from four Qwen3-4B checkpoints on 24 science problems, each with five sets of instructions. Requiring a three-line report while allowing written work reduced accuracy by 21.5 percentage points for the checkpoint trained by multi-teacher on-policy distillation (MOPD) and by 10.4 points for the one trained by mixed reinforcement learning (RL). The difference was 11.1 points (95\% paired bootstrap interval, 1.4 to 21.5). In a follow-up, changing one phrase narrowed the gap in one-line compliance from 84.7 to 1.4 points. We also compared MOPD with weight merging by task arithmetic. Across two published studies, their ranking reversed on all four shared benchmarks. These tests distinguished individual checkpoints, but the differences depended on the instructions and the comparison model. They do not yet identify how an unfamiliar model was trained.
+Can instruction following reveal how a model acquired specialist skills? On 24 pilot problems, requiring a three-line report reduced accuracy by 11.1 percentage points more after multi-teacher on-policy distillation (MOPD) than after mixed reinforcement learning (RL). We tested three model pairs on 150 new problems using two wordings. Each pair needed a positive gap under both and a mean gap of at least five points. Only one passed. Gaps were $-3.0$ points at 4B, $+20.3$ at 8B and $+3.1$ at 9B. Requiring an exact final label reduced the pooled 8B gap to 0.1 points. The test falsely flagged the 9B starting model ($+5.7$), which lacked the distillation step under study. In an exploratory experiment, moving two sentences raised the rate of correct final labels by 90.1 points for 4B mixed RL, but the rate of correct labels anywhere by only 1.6. Accuracy loss under the report requirement failed to distinguish the methods reliably.
+
 \end{minipage}
 \end{center}
 
 \section{Introduction}
 \label{sec:intro}
-Two language models each gave 131 correct answers in 144 attempts. The counts matched on every problem. When the instructions also required a three-line report at the end of each solution, one model gave 100 correct answers and the other gave 128.
+A 4B model trained by mixed RL put the correct number on the last line in 875 of 900 attempts under one set of reporting instructions (Report A). We rewrote the instructions and kept the questions fixed (Report B). Only 103 of 900 responses earned credit. Of the 797 that failed, 763 contained an earlier line with the label \texttt{RESULT} and the correct integer.
 
-The first model learned from specialist teachers through distillation (MOPD). The second combined the specialists' weights through task arithmetic. Their scores diverged when we changed the instructions. Could that difference tell us how another model was trained?
+A score can change when a model gives a different answer or when it puts the same answer in a different place. How much can either change tell us about training?
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\linewidth]{generated/pilot.pdf}
-\caption{\textbf{Adding a report reduced accuracy most for the distilled checkpoint.}
-Plain and Report give accuracy with written work allowed (24 problems, six draws each). Circles show the loss from Plain to Report in percentage points (pp). The diamond shows the primary comparison, MOPD minus mixed RL. Lines are 95\% bootstrap intervals over problems. We calculate pilot differences before rounding.}
+\includegraphics[width=\linewidth]{generated/transfer.pdf}
+\caption{\textbf{Only the 8B pair passed. The test required all three.}
+Report cost is the drop in accuracy in percentage points (pp). Open circles use the same 24 problems twice. Filled circles average two wordings on 150 new problems. The estimate had to reach five points (dashed line) and the paired 95\% interval had to lie above zero. Section~\ref{sec:transfer} gives the wording, stability and control criteria. Differences use unrounded costs.}
 \label{fig:pilot}
 \end{figure}
 
-Developers sometimes describe how they combine specialist skills. DeepSeek reports replacing the final mixed RL stage of V3.2 with on-policy distillation in V4 \citep{v32,v4}. Kimi K3 uses nine teachers that specialize by domain and reasoning effort \citep{kimi}. For releases with less documentation, an evaluator needs to know whether the same behavior could arise under several training methods. We test that possibility using published benchmark scores and a paired experiment on open checkpoints.
+DeepSeek describes replacing the final mixed RL stage of V3.2 with on-policy distillation in V4 \citep{v32,v4}. Kimi K3 uses nine teachers specialized by domain and reasoning effort \citep{kimi}. A student might learn arithmetic from one teacher and formatting from another. We ask whether combining those demands reveals a reproducible difference between training methods.
 
-\clearpage
-\input{profiles}
 \clearpage
 \input{experiment}
 \input{results}
 \clearpage
-\input{followup}
+\input{transfer}
+\clearpage
+\input{replication}
+\clearpage
+\input{position}
 \clearpage
 \input{discussion}
+\clearpage
+\input{profiles}
 \clearpage
 \begingroup
 \small
 \setlength{\parskip}{0pt}
-\raggedright
+\setlength{\bibsep}{2.45pt}
+\fontsize{9.2}{10.45}\selectfont\raggedright
 \bibliographystyle{plainnat}
 \bibliography{references}
 \endgroup
@@ -94,4 +100,10 @@ Developers sometimes describe how they combine specialist skills. DeepSeek repor
 \appendix
 \small
 \input{appendix}
+\clearpage
+\input{checkpoints}
+\clearpage
+\input{instructions}
+\clearpage
+\input{future}
 \end{document}

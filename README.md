@@ -1,11 +1,11 @@
 # Manuscripts
 
-Working papers and their current drafts. Each paper includes its sources and a link to the corresponding experiment.
+Working papers with source files, figures and links to the experiments.
 
-### [Can instruction following identify multi-teacher distillation?](openbench/paper.pdf)
+### [Can Instruction Following Identify Multi-Teacher Distillation?](openbench/paper.pdf)
 
-**OpenBench · Working paper**
+**OpenBench · Working paper · December 2026**
 
-Two checkpoints gave the same number of correct answers on every problem. Requiring a three-line report separated them by 28 correct answers in 144 attempts. We use 2,880 responses from four open checkpoints to test what these differences reveal about training.
+We tested whether a three-line reporting requirement reveals how a model combined specialist skills. A promising result on 24 problems repeated on those same problems. On 150 new ones, only one of three model pairs passed the test. The 9B starting checkpoint passed the test that its distilled descendant failed.
 
-[Read the paper](openbench/paper.pdf) · [LaTeX source](openbench/paper.tex) · [Experiments and data](https://github.com/BrandeisPatrick/openbench/tree/main/experiments/fusion)
+[Read the paper](openbench/paper.pdf) · [Source and reproduction guide](openbench/) · [Public results](https://github.com/BrandeisPatrick/openbench/tree/e25e366e5b85c034d801a96e3d31d07958d05b8f/experiments/transfer/results)

@@ -1,0 +1,29 @@
+\section{What each checkpoint produced}
+\label{app:models}
+\subsection{Questions and inference}
+Topics cover motion, mechanics, fluids, thermal physics, circuits, fields, waves, optics, space and measurement. We drafted problems with AI assistance and checked keys with exact fractions. Two AI reviewers each solved 75 problems blind to the keys. All answers matched. We clarified wording after review.
+
+We assigned each of 24 tag and length combinations to six or seven problems. All checkpoints shared a schedule with distinct seeds per draw. Table~\ref{tab:models} excludes 1,152 separate repetitions of the pilot prompts ($24\times4\times2\times6$). Including these, the pilot, transfer and order studies produced 76,032 responses.
+
+\begin{table}[ht]
+\centering\small
+\caption{\textbf{Accuracy and format compliance on the 150 new questions.}
+Each percentage uses 1,800 responses per condition, pooling both wordings. Accuracy, format and joint success use the 1,024-token deadline. Loss is Plain accuracy minus Report accuracy in percentage points at each deadline. Negative values indicate higher accuracy under Report.}
+\label{tab:models}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+&&\multicolumn{2}{c}{Accuracy (\%)} & \multicolumn{2}{c}{Report (\%)} & \multicolumn{2}{c}{Loss (pp)}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Family & Method & Plain & Report & Format & Joint & 1,024 & 2,048\\
+\midrule
+\tableinput generated/checkpoints.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Replicating the comparisons}
+Transfer and order runs used one NVIDIA H100 NVL, bfloat16 weights, vLLM 0.22.0, Transformers 5.9.0 and PyTorch 2.11.0. We used native chat templates, no added system message, thinking disabled where supported, temperature 0.6, top-$p$ 0.95, no top-$k$ and a 2,048-token cap. The 4B repeat differed from the pilot in hardware, software, batching, seeds and cap.
+
+We built a SmolLM3 merge from MixSFT weights $w_0$ and the mathematics, code and instruction specialists $w_j$. We computed $w_0+0.6\sum_{j=1}^3(w_j-w_0)$ in single precision, then cast to bfloat16. We took the coefficient from \citet{wu} without tuning.
+
+The \href{\transferrepo}{experiment} gives the questions, settings, releases and \href{\transferrepo/results}{public counts}. Raw outputs are private.

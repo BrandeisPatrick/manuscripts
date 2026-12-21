@@ -1,36 +1,42 @@
+\section{What else could explain the difference?}
+\label{sec:discussion}
+One of five controls passed (Table~\ref{tab:controls}). At 9B the report cost the starting model 33.3 points, the distilled model 30.7 and mixed RL 27.6. Against mixed RL, the parent cleared five points and passed every stability check. The distilled model fell short.
+
+No lower cutoff on the gap could admit the 9B distilled model while excluding its parent. A direct comparison cancels the shared mixed-RL baseline. The parent lost 2.7 points more (post hoc paired 95\% interval, 1.1 to 4.2). Five related controls cannot estimate a population false-positive rate.
+
 \begin{table}[ht]
 \centering\small
-\caption{\textbf{A model can answer correctly while ignoring the one-line rule.}
-Counts are out of 144. Format requires a single valid result line. Correct counts accurate numbers in any format. Joint requires both.}
-\label{tab:direct}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\caption{\textbf{Would the same rule flag the starting model or a weight merge?}
+Each row substitutes the listed checkpoint for MOPD. Gap is its loss minus the mixed-RL loss in percentage points at 1,024 tokens. A and B separate the wordings. A flag requires all per-pair criteria in Section~\ref{sec:transfer}.}
+\label{tab:controls}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
 \toprule
- & \multicolumn{3}{c}{Direct} & \multicolumn{3}{c}{Explicit}\\
-\cmidrule(lr){2-4}\cmidrule(l){5-7}
-Checkpoint & Format & Correct & Joint & Format & Correct & Joint\\
+Starting model & Substitute & Gap & 95\% interval & A & B & Flag\\
 \midrule
-\tableinput generated/wording.tex
+\tableinput generated/controls.tex
 \bottomrule
 \end{tabular*}
 \end{table}
 
-The two format violations by mixed RL under Explicit (Table~\ref{tab:direct}) occurred on one problem. They account for the entire 1.4-point gap (95\% paired interval, 0 to 4.2). On 19 of 24 problems, no checkpoint answered correctly under either Explicit or Compact.
+\subsection{Combining the same teachers}
+The 4B gap between MOPD and task arithmetic was 19.4 points in the pilot and 22.9 (8.3 to 40.3) on the repeat. It fell to 1.4 points on new problems (Table~\ref{tab:merge}). The 8B gap was 22.1 points, falling to $-0.7$ under the exact final-label rule. At 3B, the SmolLM3 gap was 1.9 points. All six SmolLM3 checkpoints scored below 40\% even on Plain.
 
-Relative to Direct, Compact reduced accuracy by 68.8 points for mixed RL and 14.6 for MOPD. Relative to Explicit, the losses were 0.7 and 0.0 points. Mixed RL rarely obeyed the line limit under Direct. Under Explicit, low accuracy left little room for a further decline.
+\begin{table}[ht]
+\centering\small
+\caption{\textbf{How distillation compares with merging specialist weights.} The first two columns of values give accuracy losses under Report, averaging both wordings. Gap gives MOPD minus task arithmetic. The final column repeats the comparison at the later deadline. All values are in percentage points.}
+\label{tab:merge}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+&\multicolumn{4}{c}{1,024 tokens}&2,048 tokens\\
+\cmidrule(lr){2-5}\cmidrule(l){6-6}
+Starting model & MOPD & Merge & Gap & 95\% interval & Gap\\
+\midrule
+\tableinput generated/merge.tex
+\bottomrule
+\end{tabular*}
+\end{table}
 
-\section{What can we infer about training?}
-\label{sec:discussion}
-A useful test must distinguish competing training methods and remain informative across prompts. The benchmark comparison failed the first requirement. The one-line compliance test failed the second. The accuracy loss under Report merits a separate check.
+\subsection{Limits of attribution}
+Changing the order of constraints can affect compliance \citep{sifo}. Answer extraction can also amplify differences between prompts \citep{hua}. Here both matter for a comparison between training methods. A user who needs to parse the final line has a reason to count a misplaced answer as a failure. A researcher interested in arithmetic needs to check whether the answer appeared elsewhere.
 
-\subsection{How much depends on scoring?}
-All 33 Plain failures across the three descendants reached the token limit. Holding all other scores fixed, we allowed each capped or unparseable response to count as right or wrong. The primary difference ranged from 5.6 to 23.6 points. These post hoc bounds cannot predict performance under a longer budget.
-
-Requiring an exact result line gave a primary difference of 10.4 points. Ignoring closing Markdown separators and code fences left it at 11.1. This last change raised the parent's Report score from 125 to 134 correct answers, turning a 2.8-point loss into a 3.5-point gain.
-
-\subsection{What would count as independent evidence?}
-Comparing releases can reveal changes in behavior \citep{diff}. To identify a teacher, \citet{rawat} also use candidate teachers and a reference checkpoint. External evaluators rarely have access to both.
-
-Our pilot covers one family, one checkpoint per method and 24 mostly introductory physics problems. A replication should train from a shared parent with matched resources and independent seeds. It should fix a decision rule before testing new problems and a second family, include weight merging, and measure how often wording or decoding alone triggers the rule. Appendix~\ref{app:prospective} outlines a future test on Claude Opus. We collected no Opus responses.
-
-\section{Conclusion}
-MOPD and task arithmetic matched on every Plain problem but differed by 28 correct answers under Report. In the primary comparison, MOPD lost 11.1 points more accuracy than mixed RL. The one-line compliance gap nearly vanished after a small wording change. Both tests need independent replication before they can support an inference about training.
+Model comparisons can reveal behavioral changes \citep{diff}. Identifying a teacher can require additional information, such as access to candidate teachers and a reference checkpoint \citep{rawat}. Our evidence covers one checkpoint per method in each setting. The methods can also overlap. For example, \citet{mergefirst} initialize distillation with merged weights.

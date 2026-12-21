@@ -1,4 +1,4 @@
-"""Draw the three preprint figures from the released, per-question results."""
+"""Draw the benchmark and pilot figures and supply shared vector plotting helpers."""
 
 import random
 from decimal import ROUND_HALF_UP, Decimal

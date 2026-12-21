@@ -1,6 +1,6 @@
-\section{A paired test on the same science problems}
+\section{A paired test of reporting requirements}
 \label{sec:experiment}
-We tested Qwen3-4B-Instruct-2507 and three descendants from \citet{wu} with a shared chat template. Before inspecting responses, we \href{https://github.com/BrandeisPatrick/openbench/blob/3eae6bce131f09c0c7711c94eb1cd5ef68addf9d/experiments/fusion/protocol.md}{specified} MOPD versus mixed RL as the primary comparison in this pilot. Task arithmetic and the parent provide two further comparisons.
+Mixed RL trains on several tasks with distinct rewards. In MOPD, a student generates responses and learns from a teacher for each task. Task arithmetic combines specialists' changes to shared starting weights. We tested Qwen3-4B-Instruct-2507 and three descendants from \citet{wu}. We \href{https://github.com/BrandeisPatrick/openbench/blob/3eae6bce131f09c0c7711c94eb1cd5ef68addf9d/experiments/fusion/protocol.md}{chose} MOPD versus mixed RL as the primary comparison before seeing pilot responses.
 
 \subsection{What changes across prompts}
 We wrote 24 problems in mechanics, optics, heat transfer, sampling and measurement. Six draws per problem, prompt and checkpoint in separate conversations gave $24\times3\times4\times6=1{,}728$ responses.
@@ -25,4 +25,4 @@ We wrote 24 problems in mechanics, optics, heat transfer, sampling and measureme
 
 For each problem, \emph{accuracy loss} is the percentage correct under Plain minus the percentage correct under Report. We average over problems and compare the losses for MOPD and mixed RL.
 
-For each of 5,000 bootstrap samples we draw 24 problems with replacement, keeping their responses together \citep{miller}. The 2.5th and 97.5th percentiles form a 95\% interval reflecting variation in problem mix. One checkpoint per method leaves training variation unmeasured. We do not adjust exploratory intervals for multiple comparisons.
+We draw 5,000 bootstrap samples of 24 problems with replacement, keeping each problem's responses together \citep{miller}. The 2.5th and 97.5th percentiles reflect problem mix. One checkpoint per method leaves training variability unmeasured. Secondary intervals are unadjusted.

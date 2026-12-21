@@ -1,6 +1,6 @@
 \section{Comparing published benchmark scores}
 \label{app:profiles}
-We use a multi-domain evaluation \citep{helm}, choosing domains after inspecting scores. We matched AIME 2025 and 2026, IFEval and IFBench by name because the order of the instruction benchmarks differs \citep{ifeval,ifbench}. \citet{wu} average 32 draws per prompt. \citet{ma} use 32 for mathematics and one for instructions. Neither table provides paired outcomes for uncertainty estimates.
+We compared performance across domains \citep{helm}. In \citet{wu}, mixed RL and MOPD use 87,699 prompts for each size and run for 800 and 300 updates, respectively. \citet{ma} evaluate Qwen3-30B-A3B with three specialist domains instead of five. We matched AIME 2025 and 2026, IFEval and IFBench by name because the order of the instruction benchmarks differs \citep{ifeval,ifbench}. \citet{wu} average 32 draws per prompt. \citet{ma} use 32 for mathematics and one for instructions. Neither table provides paired outcomes for uncertainty estimates.
 
 For each benchmark $b$, let $\delta_b$ be the MOPD score minus the comparator's score, in percentage points. Let $I$ and $M$ index the instruction and mathematics benchmarks. The relative shift toward instruction following is
 \[
@@ -39,6 +39,8 @@ In MathIF, \citet[Table~2]{mathif} report 58.57\% constrained correctness and 44
 The \href{\repo}{experiment} records prompts, answer keys, revisions, templates and seeds. Report is called \texttt{footer} in the code. We ran bfloat16 weights on one NVIDIA A100 (80 GB) with vLLM 0.13.0, Transformers 4.57.3 and PyTorch 2.9.0. We used the native template, thinking disabled where supported, temperature 0.6, top-$p$ 0.95, no top-$k$ and a 1,024-token cap. Checkpoints shared a schedule of distinct request seeds. The 2,880 responses contained 720,631 completion tokens. The \href{\repo/results/4b}{public counts} suffice to reproduce the paired estimates.
 
 \clearpage
+\input{followup}
+\clearpage
 \subsection{What repeated sampling measures}
 Suppose $c$ of the six draws on a given problem are correct. The chance that a random subset of three contains a correct answer is $1-\binom{6-c}{3}/\binom{6}{3}$ \citep{chen}. We average this quantity over all 24 problems to estimate pass@3. A system would still need a way to select the right answer.
 
@@ -60,18 +62,30 @@ Checkpoint & Pass@3 (\%) & Agreement (\%) & Problems & Agreement (\%) & Problems
 \end{tabular*}
 \end{table}
 
-\section{Design of a future replication}
-\label{app:prospective}
-\lead{Sensitivity.} The sample standard deviation of the primary problem-level differences was 26.3 points. For $n$ independent problems, the approximate minimum detectable difference is $(1.96+0.84)\,26.3/\sqrt{n}$ points (normal approximation, two-sided 5\% test, 80\% power). This gives 6.0 points at 150 problems and about 218 problems for a five-point shift. The calculation assumes comparable variability and six draws per condition. A variance estimate from 24 problems may transfer poorly to another model family.
+\subsection{Additional pilot checks}
+In the pilot, the 95\% intervals for the accuracy losses on the 24 problems were $-6.3$ to 14.6 points for the parent, 1.4 to 20.8 for mixed RL, 8.3 to 36.8 for MOPD and $-6.3$ to 10.4 for task arithmetic. The primary interval uses paired differences directly. Comparing the first and last three draws changed each loss by at most 4.2 points. MOPD and task arithmetic differed by 19.4 points (6.9 to 34.0).
 
-\lead{Reasoning efficiency.} A future experiment could assign token budgets within difficulty levels fixed in advance \citep{snell,lone}. It would compare accuracy at a common budget and cost at a common attainable accuracy. Length can increase more steeply with difficulty without any accuracy gain. We observed completion length under one cap and have no separate measure of hidden reasoning tokens.
+All 33 Plain failures across the three descendants reached the token limit. Holding all other scores fixed, we allowed each capped or unparseable response to count as right or wrong. The primary difference ranged from 5.6 to 23.6 points. These post hoc bounds cannot predict performance under a longer budget.
 
-\lead{Self-correction.} Given a chance to review its first answer without feedback, how often does a model fix an error or spoil a correct answer? The difference in these counts divided by total attempts gives the net accuracy change \citep{kumar}. An independent retry would control for the extra budget. Matched correct and flawed solutions could test error localization \citep{zheng}. Neither task reveals silent checks.
+Requiring an exact result line gave a primary difference of 10.4 points. Ignoring closing Markdown separators and code fences left it at 11.1. This last change raised the parent's Report score from 125 to 134 correct answers, turning a 2.8-point loss into a 3.5-point gain.
 
-\lead{Uncertainty.} We would remove a necessary fact and verify that two plausible values lead to different correct answers. We would measure appropriate abstention, false abstention on intact questions and accuracy on intact questions \citep{abstain}. Blinded review would distinguish identification of the missing fact, conditional answers, generic refusals and guesses. Probability calibration would require explicit forecasts.
+\subsection{One-line controls}
+\begin{table}[ht]
+\centering\small
+\caption{\textbf{A model can answer correctly while ignoring the one-line rule.}
+Counts are out of 144. Format requires a single valid result line. Correct counts accurate numbers in any format. Joint requires both.}
+\label{tab:direct}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Direct} & \multicolumn{3}{c}{Explicit}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Checkpoint & Format & Correct & Joint & Format & Correct & Joint\\
+\midrule
+\tableinput generated/wording.tex
+\bottomrule
+\end{tabular*}
+\end{table}
 
-\lead{Prospective release comparison.} Only after independent calibration would we test whether a measure $S$ changes more at the transition from Claude Opus 4.8 to 5 than at neighboring releases. We propose
-\[
- B(S)=(S_5-S_{4.8})-\tfrac12\big[(S_{4.8}-S_{4.7})+(S_{5.5}-S_5)\big].
-\]
-A constant increment cancels. We would inspect all levels for persistence in 5.5, treat 4.5 separately and compare supported effort settings and observed usage. Tokenization and thinking controls vary across releases \citep{anthropic,migration}. Pretraining, architecture or deployment changes could also produce a break. This proposal uses no measured Opus data.
+The two format violations by mixed RL under Explicit (Table~\ref{tab:direct}) occurred on one problem. They account for the entire 1.4-point gap (95\% paired interval, 0 to 4.2). On 19 of 24 problems, no checkpoint answered correctly under either Explicit or Compact.
+
+Relative to Direct, Compact reduced accuracy by 68.8 points for mixed RL and 14.6 for MOPD. Relative to Explicit, the losses were 0.7 and 0.0 points. Mixed RL rarely obeyed the line limit under Direct. Under Explicit, low accuracy left little room for a further decline.
