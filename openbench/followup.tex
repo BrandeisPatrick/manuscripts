@@ -1,0 +1,32 @@
+\subsection{A one-line instruction changes the comparison}
+\label{sec:wording}
+Compact combines a report with a restriction on visible work. After examining the parent and mixed-RL summaries, we \href{https://github.com/BrandeisPatrick/openbench/blob/66811c906e6e4442e36e84a988cbc5aa7dce5fd4/experiments/fusion/followup.md}{added a direct-answer control}. It required just the result line. Mixed RL returned a correct number on 120 of 144 trials, yet never met the format requirement. It wrote multiple lines on 143 trials. MOPD met the format requirement 122 times and returned a correct number 41 times. Scoring accuracy alone would favor a model that ignored the instruction.
+
+The phrase about a separate line might invite preceding text. After seeing these responses, we changed one phrase in a second \href{https://github.com/BrandeisPatrick/openbench/blob/60122f295805d036e5c4297737ba1347c477fe2c/experiments/fusion/followup.md}{exploratory check}. Both variants began with \emph{Give the result as an integer.} We varied the following phrase and retained the same suffix.
+\begin{quote}\small
+\textbf{Direct}\quad End with a separate line containing\\
+\textbf{Explicit}\quad Your entire response must be a single line containing\\[3pt]
+\textbf{Shared suffix}\quad exactly RESULT, one space and the integer, without units or punctuation. Use exactly one nonempty line in total.
+\end{quote}
+Each follow-up used 576 new draws on the same problems. We kept all format failures.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{A change in wording nearly removes the compliance gap.} Each entry is a count out of 144. Format requires one valid result line and no other text. Correct requires numerical accuracy. Both requires the two criteria together.}
+\label{tab:direct}
+\smallskip\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Direct} & \multicolumn{3}{c}{Explicit}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Checkpoint & Format & Correct & Both & Format & Correct & Both\\
+\midrule
+\tableinput generated/wording.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The MOPD advantage over mixed RL in one-line compliance fell from 84.7 to 1.4 points, a reduction of 83.3 points (paired interval 69.4 to 95.1). Explicit wording brought every checkpoint above 96\% compliance and below 16\% accuracy (Table~\ref{tab:direct}). Near-ceiling compliance leaves little room to distinguish models. These two prompts expose a difference in sensitivity to wording. Neither alone establishes a general advantage in instruction following.
+
+\clearpage
+\para{Why the distinction matters.} When the prompt requests an answer without work, switching from Direct to Compact costs mixed RL 68.8 accuracy points and MOPD 14.6. When work is permitted, the corresponding costs are 10.4 and 21.5. The ordering changes with the instruction. Unequal adherence to the requested length is one plausible explanation. The observations cannot establish how much computation took place internally.

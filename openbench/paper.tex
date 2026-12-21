@@ -1,0 +1,66 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,top=0.88in,bottom=0.93in,left=1.02in,right=1.02in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype,xcolor}
+\usepackage[round,authoryear]{natbib}
+\usepackage{hyperref}
+\definecolor{link}{HTML}{075D67}
+\hypersetup{colorlinks=true,citecolor=link,urlcolor=link,linkcolor=link,
+  pdftitle={Can Instruction Following Identify Multi-Teacher Distillation?},
+  pdfsubject={OpenBench working paper on black-box evaluation of language models}}
+\newcommand{\D}{\mathrm{D}}
+\newcommand{\M}{\mathrm{M}}
+\newcommand{\T}{\mathrm{T}}
+\newcommand{\para}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0.7pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{2pt}
+\setlength{\textfloatsep}{12pt}
+\setlength{\intextsep}{11pt}
+\setlength{\bibsep}{1.3pt}
+\setlength{\emergencystretch}{1.4em}
+\clubpenalty=9000
+\widowpenalty=9000
+\raggedbottom
+\makeatletter
+\let\tableinput\@@input
+\makeatother
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Can Instruction Following Identify\\[3pt] Multi-Teacher Distillation?\par}
+\vspace{8pt}
+{\normalsize OpenBench \quad$\cdot$\quad Working paper \quad$\cdot$\quad December 2026}
+\end{center}
+\begin{abstract}
+\noindent
+Can an improvement in instruction following reveal how a language model combined specialist skills? We compare mixed reinforcement learning, multi-teacher on-policy distillation (MOPD) and weight merging by task arithmetic. Across two published studies, MOPD and task arithmetic trade places when ranked by instruction following relative to mathematics. The reversal holds for every weighting within the two benchmark pairs. We also analyze 2,880 responses from four Qwen3-4B checkpoints on 24 science problems. Requiring a structured report while allowing written work reduces accuracy by 11.1 percentage points more for MOPD than for mixed reinforcement learning (95\% paired bootstrap interval 1.4 to 21.5). In a follow-up, a one-line compliance gap of 84.7 points shrinks to 1.4 after a single phrase changes. These results distinguish the tested checkpoints under specific prompts. Inferring the training procedure of a new model requires independent evidence that the comparison transfers.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+DeepSeek reports that it replaced the final mixed reinforcement learning (RL) stage of V3.2 with on-policy distillation in V4 \citep{v32,v4}. Kimi K3 combines nine teachers specialized by domain and reasoning effort \citep{kimi}. Both examples raise a question about systems whose developers disclose less. If the next model release behaves differently, which measurements would distinguish a change in how skills were combined from a change in the skills themselves?
+
+We test two possibilities. First, does relative performance on instruction and mathematics benchmarks consistently distinguish models trained by different methods? Second, can a paired test reveal differences hidden by equal accuracy? We vary the reporting requirement within each science problem and score correctness separately from compliance. Figure~\ref{fig:pilot} shows why both measurements matter.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{generated/pilot.pdf}
+\caption{\textbf{Behavior depends on the reporting requirement.} A. The accuracy cost of adding a three-line report while permitting written work. B. Compliance with two requests for a one-line answer, differing by a single phrase. Both panels use the same checkpoints and problems. The wording comparison was exploratory.}
+\label{fig:pilot}
+\end{figure}
+
+\input{profiles}
+\input{experiment}
+\input{results}
+\input{discussion}
+\clearpage
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\endgroup
+\clearpage
+\appendix
+\input{appendix}
+\end{document}

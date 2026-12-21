@@ -1,0 +1,19 @@
+{
+  "openbench_revision": "518d3593a6f2175e88b03c706818960de8b1ee41",
+  "published/contrasts.csv": "93b7d2013d2db305e35ce24b804c8bd6cfa9d45b4aaac23766530a6eac56f289",
+  "published/joint_bounds.csv": "828844ff5a9db185183cd21f4208eca32ba164b0f3767a20f62c91a548c650f0",
+  "published/mathif.csv": "8331b9b07d07d3a7dfe66531e796ec13643d12e96ef5e59b4c4291ace694d0a1",
+  "published/scores.csv": "3b264d72f5e4d77c94545ceb925e7c4f265999f9ee48d2b2db3245510f51ba0f",
+  "results/4b/comparisons.csv": "d1b5e4b72b57842f59fc796d768a0c890edcc0e203ed3c307f5ea80fbc41f135",
+  "results/4b/costs_pp.csv": "c9c5ff967b6ad1b1438a1260ab0d752a3c81de29e4769adf926a0558b4db4d6c",
+  "results/4b/direct.csv": "c8e9fe1860d2ae9c38481fb4235b3d66c7339bea6db79bb6859d054910d4f484",
+  "results/4b/followup.csv": "6e9be0c609ebfe4aa406bf3fe157052f8faf799d322e539094666e339a9bbb3d",
+  "results/4b/form_counts.csv": "f38c2b0c036f055836074e0616c80726624a9b298e0a5459f567f3d7171015c9",
+  "results/4b/item_counts.csv": "bb76e99859c3a452c58efa867ba4c20a1723113f7bcb92e8b094e81af2ce536e",
+  "results/4b/outcomes.csv": "e16a0a7467f02579e0f5771537826b5e942e27f286d759fd1fc13d65b19e2008",
+  "results/4b/scoring_sensitivity.csv": "b6381a057598e7aef7ae00fd81ce25a35cc5dc252dd4dda1405268124ad55003",
+  "results/4b/unresolved_bounds.csv": "85e82f30ba9a8bcab571870fb6fe8d73e46408014d8ce3f622e7082c430b2c80",
+  "results/4b/wording_counts.csv": "b5b420468b680fd83500a43e14f12bc2826de2cd7b3a11f80e5640addcfef956",
+  "results/4b/wording_effects.csv": "96d40f6296cbc52febf125b4910f40a4e4a81b1c2d04441fc1718c65a71bba72",
+  "results/4b/wording_gaps.csv": "1993422d85034c77ec412e2414869d4b9e8502bf805908206a2b113d5f3274bd"
+}

@@ -1,0 +1,16 @@
+\section{Implications for model comparisons}
+\label{sec:discussion}
+\para{Scope of inference.}
+Model diffing can surface consistent behavioral changes between releases \citep{diff}. Detecting a particular teacher is a stronger task. For example, \citet{rawat} compare candidate teachers against a reference checkpoint. Auditors of proprietary releases rarely have the base checkpoint or candidate teachers. They need independent examples with known training histories to check whether a behavioral difference is specific to the proposed method.
+
+Our four checkpoints share an ancestry, and we varied only one family of formatting constraints. The 24 problems emphasize numerical reasoning in introductory physics. They do not cover open-ended explanations, experimental design or coding. A stronger experiment would fix the parent, prompt distribution, evaluation interface and resource budget, repeat each training procedure with independent seeds, and freeze the decision rule before evaluating another model family. A held-out comparison would include merging as well as mixed RL. Rephrasing the prompts or changing the decoding settings should not reproduce the purported signature in a fixed model. A useful test should also include prompt variants that avoid floor and ceiling effects.
+
+\para{A prospective test for Claude Opus.}
+The motivating hypothesis is that the transition from Opus 4.x to 5.x involved a change in post-training. For a behavior $S$ that passes open-model calibration, we would compare the 4.8-to-5 step with the surrounding steps using
+\[
+ B(S)=(S_{5}-S_{4.8})-\tfrac{1}{2}\big[(S_{4.8}-S_{4.7})+(S_{5.5}-S_5)\big].
+\]
+A constant per-release increment cancels in $B$. To check for a transient spike, we would inspect all levels and require persistence in 5.5. Opus 4.5 would serve as a separate historical comparison because the thinking controls differ. The provider documents a tokenizer change at 4.7, a change in default thinking at generation 5 and differences in how effort settings allocate tokens \citep{anthropic,migration}. We would repeat the comparison across supported effort settings and report observed usage. Even a persistent break could reflect pretraining, architecture or deployment changes. We report no Opus measurements here.
+
+\section{Conclusion}
+MOPD and task arithmetic tied on the plain prompts and differed by 28 correct responses once a report was required. This makes the paired accuracy cost a candidate for replication. The one-line test illustrates the risk of premature attribution. Changing one phrase removed nearly all of the observed compliance advantage. We would require replication across both prompt variants and independently trained model families before interpreting a release boundary.

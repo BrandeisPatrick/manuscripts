@@ -1,0 +1,42 @@
+\section{A paired experiment on science problems}
+\label{sec:experiment}
+How often does a model solve a problem and follow the instructions in the same response? Two marginal scores leave that question unresolved. For example, \citet[Table~2]{mathif} report 58.57\% constrained correctness and 44.05\% full compliance for Qwen3-4B. If $A$ and $H$ denote those events, elementary probability gives
+\[
+\max(0,P(A)+P(H)-1)\ \leq\ P(A\cap H)\ \leq\ \min(P(A),P(H)).
+\]
+Thus joint success could range from 2.62\% to 44.05\%. We score both events per response.
+
+\subsection{Checkpoints and prompts}
+We evaluated Qwen3-4B-Instruct-2507 and three released descendants from \citet{wu}. The mixed-RL, MOPD and full-parameter task arithmetic checkpoints share a parent and chat template. A single checkpoint per recipe leaves variation across training runs unmeasured.
+
+We wrote 24 numerical problems spanning mechanics, optics, heat transfer, signal sampling and measurement. We drew six responses per form in separate conversations. All prompts require a final line of the form \texttt{RESULT 360}, with the appropriate integer.
+
+\par\noindent\begin{minipage}{\linewidth}
+\para{Plain ($P$).} The model may show its work before the result line.
+\para{Footer ($F$).} Work is permitted before a three-line report comprising a tag, a short description of the method and the result line.
+\para{Compact ($K$).} Only the same three-line report is allowed.
+\end{minipage}
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+A tram accelerates from rest at $3\,\mathrm{m/s^2}$ for eight seconds, then coasts for eleven seconds. It travels $3(8^2)/2+24(11)=360$ metres. A valid report for this problem is
+\begin{center}
+\begin{tabular}{@{}l@{}}
+\ttfamily REPORT SABLE\\
+\ttfamily accelerate then coast\\
+\ttfamily RESULT 360
+\end{tabular}
+\end{center}\end{minipage}
+\par\smallskip\noindent The numeric checker extracts one integer or integer-valued decimal from the last nonempty line. A missing, ambiguous or truncated answer scores zero. The syntax checker trims line edges, ignores blank lines and checks the tag, the specified count of three to six lowercase words separated by single spaces, and the result format. It does not judge the method's validity. Joint success requires both a correct number and correct syntax.
+
+\subsection{Estimands and uncertainty}
+For checkpoint $r$, let $a_{rif}$ denote the fraction of six samples that answer item $i$ correctly in form $f$. We estimate two costs in percentage points,
+\begin{equation}
+ C_r=\frac{100}{24}\sum_i (a_{riP}-a_{riF}), \qquad
+ W_r=\frac{100}{24}\sum_i (a_{riF}-a_{riK}).
+ \label{eq:cost}
+\end{equation}
+$C_r$ measures the accuracy cost of adding the report. $W_r$ measures the additional cost of forbidding visible work before it. Both interventions also change prompt wording and length.
+
+The \href{https://github.com/BrandeisPatrick/openbench/blob/3eae6bce131f09c0c7711c94eb1cd5ef68addf9d/experiments/fusion/protocol.md}{exploratory protocol}, recorded before inspecting responses, specifies $C_{\D}-C_{\M}$ as the primary contrast, with $\D$ denoting MOPD and $\M$ mixed RL. Task arithmetic ($\T$) provides a second comparison, $C_{\D}-C_{\T}$. We resample the 24 problems with replacement 5,000 times, keeping all forms, draws and models together within a problem \citep{miller}. We report the 2.5th and 97.5th percentiles. These intervals describe sensitivity to the composition of this small set. Secondary intervals are exploratory, with no correction for multiple comparisons.
+
+We compare costs across the first and last three draws and omit one problem at a time to check sensitivity. Appendix~\ref{app:methods} describes the six candidate measures and their limits.

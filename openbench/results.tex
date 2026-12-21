@@ -1,0 +1,32 @@
+\section{Results on matched questions}
+\label{sec:results}
+\begin{table}[ht]
+\centering
+\caption{\textbf{Accuracy under three reporting requirements.} Numeric accuracy, Footer syntax and Footer joint success are percentages of 144 responses per form. Costs $C$ and $W$ are in points (Eq.~\eqref{eq:cost}).}
+\label{tab:pilot}
+\smallskip
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Checkpoint & Plain & Footer & Compact & Syntax & Joint & $C$ & $W$\\
+\midrule
+\tableinput generated/accuracy.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\para{Matched accuracy.}
+MOPD and task arithmetic each solved 131 of 144 plain prompts, with identical counts per problem (Table~\ref{tab:pilot}). The report reduced these counts to 100 and 128, respectively. Their costs differed by 19.4 points (95\% paired bootstrap interval 6.9 to 34.0).
+
+For the primary comparison, the cost was 11.1 points larger for MOPD than for mixed RL (1.4 to 21.5). MOPD incurred the larger cost on 11 problems, mixed RL on three, with ten ties. Dropping one problem at a time gave differences from 8.0 to 13.0 points. Splitting the draws in half changed each cost by at most 4.2 points.
+
+\para{The ranking changed on joint success.}
+MOPD outscored mixed RL by 5.40 points on average on the two published 4B instruction benchmarks. On our footer prompts MOPD returned both a correct number and a compliant report in 25 of 144 responses, compared with 46 of 144 for mixed RL. The difference was $-14.6$ points ($-24.3$ to $-4.2$). Syntax alone differed by $-9.0$ points ($-20.1$ to $2.1$). The tasks differ in content and scoring rules.
+
+\para{Sensitivity to scoring.}
+All 33 plain responses scored as incorrect across the three descendants hit the length cap. If every capped or unparseable response could independently be right or wrong, the MOPD-minus-mixed-RL cost difference could range from 5.6 to 23.6 points. This bound fixes all parsed, uncapped outcomes and makes no assumption about how truncated answers would end. Requiring an exact result line gave 10.4 points. Ignoring closing Markdown separators and fences gave 11.1. These are post hoc sensitivity analyses.
+
+\para{Restricting visible work.}
+All four checkpoints scored between 13.2\% and 14.6\% under Compact. Comparing Plain with Compact would conflate the cost of adding a report with a further loss of 55.6 to 75.7 points from limiting the response to that report. Under Footer, MOPD and mixed RL each produced more than three nonempty lines on 137 of 144 trials. Their median completion lengths differed substantially, at 201 and 339 tokens. A shorter completion can reflect many choices, including omission of intermediate calculations.
+
+\input{followup}
