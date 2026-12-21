@@ -1,16 +1,36 @@
-\section{Implications for model comparisons}
+\begin{table}[ht]
+\centering\small
+\caption{\textbf{A model can answer correctly while ignoring the one-line rule.}
+Counts are out of 144. Format requires a single valid result line. Correct counts accurate numbers in any format. Joint requires both.}
+\label{tab:direct}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Direct} & \multicolumn{3}{c}{Explicit}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Checkpoint & Format & Correct & Joint & Format & Correct & Joint\\
+\midrule
+\tableinput generated/wording.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The two format violations by mixed RL under Explicit (Table~\ref{tab:direct}) occurred on one problem. They account for the entire 1.4-point gap (95\% paired interval, 0 to 4.2). On 19 of 24 problems, no checkpoint answered correctly under either Explicit or Compact.
+
+Relative to Direct, Compact reduced accuracy by 68.8 points for mixed RL and 14.6 for MOPD. Relative to Explicit, the losses were 0.7 and 0.0 points. Mixed RL rarely obeyed the line limit under Direct. Under Explicit, low accuracy left little room for a further decline.
+
+\section{What can we infer about training?}
 \label{sec:discussion}
-\para{Scope of inference.}
-Model diffing can surface consistent behavioral changes between releases \citep{diff}. Detecting a particular teacher is a stronger task. For example, \citet{rawat} compare candidate teachers against a reference checkpoint. Auditors of proprietary releases rarely have the base checkpoint or candidate teachers. They need independent examples with known training histories to check whether a behavioral difference is specific to the proposed method.
+A useful test must distinguish competing training methods and remain informative across prompts. The benchmark comparison failed the first requirement. The one-line compliance test failed the second. The accuracy loss under Report merits a separate check.
 
-Our four checkpoints share an ancestry, and we varied only one family of formatting constraints. The 24 problems emphasize numerical reasoning in introductory physics. They do not cover open-ended explanations, experimental design or coding. A stronger experiment would fix the parent, prompt distribution, evaluation interface and resource budget, repeat each training procedure with independent seeds, and freeze the decision rule before evaluating another model family. A held-out comparison would include merging as well as mixed RL. Rephrasing the prompts or changing the decoding settings should not reproduce the purported signature in a fixed model. A useful test should also include prompt variants that avoid floor and ceiling effects.
+\subsection{How much depends on scoring?}
+All 33 Plain failures across the three descendants reached the token limit. Holding all other scores fixed, we allowed each capped or unparseable response to count as right or wrong. The primary difference ranged from 5.6 to 23.6 points. These post hoc bounds cannot predict performance under a longer budget.
 
-\para{A prospective test for Claude Opus.}
-The motivating hypothesis is that the transition from Opus 4.x to 5.x involved a change in post-training. For a behavior $S$ that passes open-model calibration, we would compare the 4.8-to-5 step with the surrounding steps using
-\[
- B(S)=(S_{5}-S_{4.8})-\tfrac{1}{2}\big[(S_{4.8}-S_{4.7})+(S_{5.5}-S_5)\big].
-\]
-A constant per-release increment cancels in $B$. To check for a transient spike, we would inspect all levels and require persistence in 5.5. Opus 4.5 would serve as a separate historical comparison because the thinking controls differ. The provider documents a tokenizer change at 4.7, a change in default thinking at generation 5 and differences in how effort settings allocate tokens \citep{anthropic,migration}. We would repeat the comparison across supported effort settings and report observed usage. Even a persistent break could reflect pretraining, architecture or deployment changes. We report no Opus measurements here.
+Requiring an exact result line gave a primary difference of 10.4 points. Ignoring closing Markdown separators and code fences left it at 11.1. This last change raised the parent's Report score from 125 to 134 correct answers, turning a 2.8-point loss into a 3.5-point gain.
+
+\subsection{What would count as independent evidence?}
+Comparing releases can reveal changes in behavior \citep{diff}. To identify a teacher, \citet{rawat} also use candidate teachers and a reference checkpoint. External evaluators rarely have access to both.
+
+Our pilot covers one family, one checkpoint per method and 24 mostly introductory physics problems. A replication should train from a shared parent with matched resources and independent seeds. It should fix a decision rule before testing new problems and a second family, include weight merging, and measure how often wording or decoding alone triggers the rule. Appendix~\ref{app:prospective} outlines a future test on Claude Opus. We collected no Opus responses.
 
 \section{Conclusion}
-MOPD and task arithmetic tied on the plain prompts and differed by 28 correct responses once a report was required. This makes the paired accuracy cost a candidate for replication. The one-line test illustrates the risk of premature attribution. Changing one phrase removed nearly all of the observed compliance advantage. We would require replication across both prompt variants and independently trained model families before interpreting a release boundary.
+MOPD and task arithmetic matched on every Plain problem but differed by 28 correct answers under Report. In the primary comparison, MOPD lost 11.1 points more accuracy than mixed RL. The one-line compliance gap nearly vanished after a small wording change. Both tests need independent replication before they can support an inference about training.

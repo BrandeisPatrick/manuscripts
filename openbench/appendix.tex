@@ -1,58 +1,77 @@
-\section{Measurement definitions and reproducibility}
-\label{app:methods}
+\section{Comparing published benchmark scores}
+\label{app:profiles}
+We use a multi-domain evaluation \citep{helm}, choosing domains after inspecting scores. We matched AIME 2025 and 2026, IFEval and IFBench by name because the order of the instruction benchmarks differs \citep{ifeval,ifbench}. \citet{wu} average 32 draws per prompt. \citet{ma} use 32 for mathematics and one for instructions. Neither table provides paired outcomes for uncertainty estimates.
 
-\subsection{Which behaviors can be measured?}
+For each benchmark $b$, let $\delta_b$ be the MOPD score minus the comparator's score, in percentage points. Let $I$ and $M$ index the instruction and mathematics benchmarks. The relative shift toward instruction following is
+\[
+G=\sum_{b\in I}u_b\delta_b-\sum_{b\in M}v_b\delta_b .
+\]
+Weights are nonnegative, sum to one within each domain and apply to both methods. Concentrating the weight on one benchmark per domain attains each endpoint of the range
+\[
+\left[\min_{b\in I}\delta_b-\max_{b\in M}\delta_b,\quad
+      \max_{b\in I}\delta_b-\min_{b\in M}\delta_b\right].
+\]
 
-\para{Capability profiles.}
-Multi-scenario evaluation is well established \citep{helm}. A broader profile would report score changes separately on mathematics, science, executable code and rule-checked instructions. We restrict Eq.~\eqref{eq:gap} to the domains shared by the two studies. The particular contrast and the hypothesis that it identifies distillation are our exploratory choices.
-
-\para{Accuracy under added instructions.}
-IFEval and IFBench use mechanically checkable instructions \citep{ifeval,ifbench}. MathIF measures correctness with and without added constraints and separately scores instruction following \citep{mathif}. Equation~\eqref{eq:cost} adapts this comparison to science and adds a condition that restricts visible work. Demonstrating interference during training would require training comparisons, such as a specialist evaluated before and after learning another domain.
-
-\para{Reasoning efficiency.}
-For a future budget sweep, we would estimate accuracy and realized token use at each assigned budget within difficulty strata fixed before evaluating the target models \citep{snell,lone}. We would compare accuracy at a common budget and cost at a common attainable accuracy. A steeper length--difficulty slope measures allocation and can arise with or without higher accuracy. Here we observe total completion length under a single cap. The pilot offers no separate measure of hidden reasoning tokens.
-
-\para{Repeated answers.}
-For $n$ parsed answers with counts $n_a$ for each canonical integer $a$, we use the pairwise agreement estimator of \citet{simpson}, $\sum_a n_a(n_a-1)/[n(n-1)]$. We also compute agreement among errors when at least two are observed (Table~\ref{tab:sampling}). Matching final integers does not imply matching reasoning paths \citep{wang}. For $c$ correct answers in six attempts, the sampling coverage estimate is $1-\binom{6-c}{3}/\binom{6}{3}$ \citep{chen}. This estimates whether at least one of three draws is correct. Selecting a correct sample at deployment would additionally require a verifier. Neither agreement nor coverage uniquely identifies a training procedure \citep{kim}.
-
-\para{Error detection and self-correction.}
-A proposed second pass would show the model its answer and ask for a review without telling it whether the answer was correct. Following \citet{kumar}, we would count the number of wrong-to-right and right-to-wrong changes over all attempts. Their difference divided by the total equals the net accuracy change. Conditional rates would use initially wrong and initially correct answers as denominators. An independent retry would control for the extra budget. A separate error-localization test can present matched correct and flawed solutions \citep{zheng}. These tasks measure observable responses and cannot establish how often a model silently checked its work.
-
-\para{Uncertainty and abstention.}
-For each complete problem we would remove a necessary fact and verify that two possible values imply different correct answers. Following \citet{abstain}, we would report abstention on incomplete items, false abstention on complete items and accuracy on complete items. We would label whether the model identifies the missing fact, gives a valid conditional answer, refuses generically or guesses. Blinded human review would be needed to validate automated labels. This is a proposed test of answerability awareness. Probability calibration would require explicit forecasts and a proper scoring rule.
-
-\clearpage
-\subsection{Run configuration and analysis}
 \begin{table}[ht]
-\centering
-\caption{\textbf{Distillation minus task arithmetic.} Each benchmark column is a difference in percentage points. The final column gives the range of $G$. Rounding to the nearest displayed unit can move an endpoint by at most 0.20 points at 4B and 8B or 0.02 at 30B-A3B, since each endpoint combines four scores.}
+\centering\small
+\caption{\textbf{The sign of the comparison with task arithmetic reverses under every weighting.}
+Math and Instructions give the mean MOPD advantage in each domain. $G$ uses equal weights. The final column shows sensitivity to benchmark weights. All entries are in percentage points.}
 \label{tab:reversal}
-\smallskip
-\small
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
 \toprule
-Qwen3 & AIME 2025 & AIME 2026 & IFEval & IFBench & Range of $G$\\
+Qwen3 & Comparator & Math & Instructions & $G$ & Range of $G$\\
 \midrule
 \tableinput generated/reversal.tex
 \bottomrule
 \end{tabular*}
 \end{table}
-The \href{https://github.com/BrandeisPatrick/openbench/tree/518d3593a6f2175e88b03c706818960de8b1ee41/experiments/fusion}{versioned experiment} contains all prompts, integer keys, sampling seeds, model revisions, chat template hashes and scoring code. The public \href{https://github.com/BrandeisPatrick/openbench/tree/518d3593a6f2175e88b03c706818960de8b1ee41/experiments/fusion/results/4b}{item counts} support recomputation of the paired effects without access to the privately archived text. The study used one NVIDIA A100 with 80 GB of memory and bfloat16 weights in vLLM 0.13.0, Transformers 4.57.3 and PyTorch 2.9.0. Generation used temperature 0.6, top-$p$ 0.95, top-$k$ disabled and a 1,024-token cap. We applied the native chat template with thinking disabled, where supported. Each request used a distinct seed within a checkpoint and the same request schedule across checkpoints. A common seed does not imply the same stochastic trajectory. We retained all 2,880 draws, including capped outputs. The five forms contributed 576 responses each, totaling 720,631 completion tokens.
 
-\para{Planning a replication.} The sensitivity of a paired comparison depends on the dispersion of item differences. For planning only, let $s$ be the sample standard deviation in percentage points of the per-item difference in costs. Under a normal approximation, a two-sided 5\% test with 80\% power would detect a shift of roughly $(1.96+0.84)s/\sqrt{n}$ for $n$ independent items. This approximation assumes the same number of samples, similar prompt difficulty and stable variance. It cannot predict the variance of a new model family.
+At 30B-A3B, the sign against mixed RL depends on the weights (Table~\ref{tab:reversal}). Against task arithmetic, every benchmark changes direction between studies. Any strictly increasing transformation applied consistently within a benchmark preserves that ordering. Rounding each reported score to the nearest displayed unit can move an endpoint by at most 0.20 points at 4B and 8B, or 0.02 at 30B-A3B. Each endpoint uses four scores.
 
-Using the observed standard deviation of 26.3 points for the primary item contrast gives an approximate minimum detectable difference of 6.0 points with 150 items. Resolving five points under the same assumptions would require about 218 items. Only 24 development items inform the variance estimate. A new pilot would be necessary to plan an adequately powered study of closely related proprietary models.
+We replaced MOPD with five full-parameter merges at each smaller size and four other methods at 30B-A3B, always subtracting mixed RL. These comparisons share models and benchmarks. The 11 positive shifts among them cannot estimate a false-positive rate.
+
+\section{Measuring responses to a shared problem}
+\label{app:methods}
+\subsection{Why measure correctness and compliance together?}
+In MathIF, \citet[Table~2]{mathif} report 58.57\% constrained correctness and 44.05\% full compliance for Qwen3-4B. The overlap could be as low as $58.57+44.05-100=2.62\%$ or as high as $44.05\%$. We measure it directly by scoring both events per response. Demonstrating interference during training would require observing a specialist before and after it learned another task.
+
+\subsection{Checkpoint and inference settings}
+The \href{\repo}{experiment} records prompts, answer keys, revisions, templates and seeds. Report is called \texttt{footer} in the code. We ran bfloat16 weights on one NVIDIA A100 (80 GB) with vLLM 0.13.0, Transformers 4.57.3 and PyTorch 2.9.0. We used the native template, thinking disabled where supported, temperature 0.6, top-$p$ 0.95, no top-$k$ and a 1,024-token cap. Checkpoints shared a schedule of distinct request seeds. The 2,880 responses contained 720,631 completion tokens. The \href{\repo/results/4b}{public counts} suffice to reproduce the paired estimates.
+
+\clearpage
+\subsection{What repeated sampling measures}
+Suppose $c$ of the six draws on a given problem are correct. The chance that a random subset of three contains a correct answer is $1-\binom{6-c}{3}/\binom{6}{3}$ \citep{chen}. We average this quantity over all 24 problems to estimate pass@3. A system would still need a way to select the right answer.
+
+Among $n$ parsed, uncapped responses, $n_a$ give the integer $a$. Agreement is \mbox{$\sum_a n_a(n_a-1)/[n(n-1)]$} \citep{simpson}. We average over problems with at least two such answers. For error agreement, we use only incorrect answers and require at least two per problem (Table~\ref{tab:sampling}). Agreement on an integer need not imply a common line of reasoning \citep{wang}. Neither measure uniquely identifies a training method \citep{kim}.
 
 \begin{table}[ht]
-\centering
-\caption{\textbf{Repeated samples under Footer.} Pass@3 and answer agreement are percentages averaged over eligible problems. $n$ counts problems with at least two parsed, uncapped answers. $n_e$ counts those with at least two such errors. The apparent perfect agreement among the parent's errors rests on one problem.}
+\centering\small
+\caption{\textbf{Agreement among errors can depend on very few problems.}
+All results use Report. Pass@3 covers 24 problems. Each agreement rate averages over the number of eligible problems listed beside it. The parent's 100\% error agreement rests on one problem.}
 \label{tab:sampling}
-\smallskip\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
-Checkpoint & Pass@3 & Agreement & $n$ & Error agreement & $n_e$\\
+& & \multicolumn{2}{c}{Parsed answers} & \multicolumn{2}{c}{Parsed errors}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Checkpoint & Pass@3 (\%) & Agreement (\%) & Problems & Agreement (\%) & Problems\\
 \midrule
 \tableinput generated/sampling.tex
 \bottomrule
 \end{tabular*}
 \end{table}
+
+\section{Design of a future replication}
+\label{app:prospective}
+\lead{Sensitivity.} The sample standard deviation of the primary problem-level differences was 26.3 points. For $n$ independent problems, the approximate minimum detectable difference is $(1.96+0.84)\,26.3/\sqrt{n}$ points (normal approximation, two-sided 5\% test, 80\% power). This gives 6.0 points at 150 problems and about 218 problems for a five-point shift. The calculation assumes comparable variability and six draws per condition. A variance estimate from 24 problems may transfer poorly to another model family.
+
+\lead{Reasoning efficiency.} A future experiment could assign token budgets within difficulty levels fixed in advance \citep{snell,lone}. It would compare accuracy at a common budget and cost at a common attainable accuracy. Length can increase more steeply with difficulty without any accuracy gain. We observed completion length under one cap and have no separate measure of hidden reasoning tokens.
+
+\lead{Self-correction.} Given a chance to review its first answer without feedback, how often does a model fix an error or spoil a correct answer? The difference in these counts divided by total attempts gives the net accuracy change \citep{kumar}. An independent retry would control for the extra budget. Matched correct and flawed solutions could test error localization \citep{zheng}. Neither task reveals silent checks.
+
+\lead{Uncertainty.} We would remove a necessary fact and verify that two plausible values lead to different correct answers. We would measure appropriate abstention, false abstention on intact questions and accuracy on intact questions \citep{abstain}. Blinded review would distinguish identification of the missing fact, conditional answers, generic refusals and guesses. Probability calibration would require explicit forecasts.
+
+\lead{Prospective release comparison.} Only after independent calibration would we test whether a measure $S$ changes more at the transition from Claude Opus 4.8 to 5 than at neighboring releases. We propose
+\[
+ B(S)=(S_5-S_{4.8})-\tfrac12\big[(S_{4.8}-S_{4.7})+(S_{5.5}-S_5)\big].
+\]
+A constant increment cancels. We would inspect all levels for persistence in 5.5, treat 4.5 separately and compare supported effort settings and observed usage. Tokenization and thinking controls vary across releases \citep{anthropic,migration}. Pretraining, architecture or deployment changes could also produce a break. This proposal uses no measured Opus data.

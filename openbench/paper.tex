@@ -1,66 +1,97 @@
 \documentclass[11pt,letterpaper]{article}
-\usepackage[letterpaper,top=0.88in,bottom=0.93in,left=1.02in,right=1.02in,headheight=14pt]{geometry}
-\usepackage{amsmath,amssymb,booktabs,graphicx,microtype,xcolor}
+\usepackage[letterpaper,left=1.16in,right=1.16in,top=0.93in,bottom=0.96in,footskip=26pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor}
+\usepackage{newtxtext,newtxmath}
+\XeTeXtracingfonts=0
+\usepackage{microtype}
+\usepackage{caption}
 \usepackage[round,authoryear]{natbib}
 \usepackage{hyperref}
-\definecolor{link}{HTML}{075D67}
+
+\definecolor{link}{HTML}{174F73}
 \hypersetup{colorlinks=true,citecolor=link,urlcolor=link,linkcolor=link,
-  pdftitle={Can Instruction Following Identify Multi-Teacher Distillation?},
-  pdfsubject={OpenBench working paper on black-box evaluation of language models}}
-\newcommand{\D}{\mathrm{D}}
-\newcommand{\M}{\mathrm{M}}
-\newcommand{\T}{\mathrm{T}}
-\newcommand{\para}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
-\setlength{\parindent}{1.25em}
-\setlength{\parskip}{0.7pt}
-\setlength{\abovecaptionskip}{4pt}
-\setlength{\belowcaptionskip}{2pt}
-\setlength{\textfloatsep}{12pt}
-\setlength{\intextsep}{11pt}
-\setlength{\bibsep}{1.3pt}
-\setlength{\emergencystretch}{1.4em}
-\clubpenalty=9000
-\widowpenalty=9000
+    pdftitle={Can Instruction Following Identify Multi-Teacher Distillation?},
+    pdfsubject={OpenBench working paper on black-box evaluation of language models},
+    pdfauthor={OpenBench},pdfdisplaydoctitle=true}
+\captionsetup{labelfont=bf,font=small,labelsep=period,justification=justified,
+    singlelinecheck=false,skip=6pt}
+\captionsetup[table]{position=top}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus .5pt minus .5pt}
+\setlength{\textfloatsep}{13pt plus 2pt minus 2pt}
+\setlength{\intextsep}{11pt plus 2pt minus 1pt}
+\setlength{\bibsep}{3pt}
+\setlength{\emergencystretch}{1em}
+\renewcommand{\arraystretch}{1.08}
+\clubpenalty=9500
+\widowpenalty=9500
 \raggedbottom
 \makeatletter
 \let\tableinput\@@input
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-1.7ex plus -.3ex minus -.15ex}{.62ex plus .1ex}{\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-1.3ex plus -.2ex minus -.1ex}{.35ex plus .1ex}{\normalfont\normalsize\bfseries}}
 \makeatother
+\newcommand{\lead}[1]{\par\noindent\textbf{#1}\enspace}
+\newcommand{\repo}{https://github.com/BrandeisPatrick/openbench/tree/518d3593a6f2175e88b03c706818960de8b1ee41/experiments/fusion}
+
 \begin{document}
 \begin{center}
-{\LARGE\bfseries Can Instruction Following Identify\\[3pt] Multi-Teacher Distillation?\par}
+\vspace*{-12pt}
+\hrule height 1.25pt
+\vspace{10pt}
+{\fontsize{20}{22.5}\selectfont\bfseries Can Instruction Following Identify\\Multi-Teacher Distillation?\par}
+\vspace{5pt}
+\hrule height .45pt
 \vspace{8pt}
-{\normalsize OpenBench \quad$\cdot$\quad Working paper \quad$\cdot$\quad December 2026}
+{\normalsize OpenBench\hspace{10pt}$\cdot$\hspace{10pt}Working paper\hspace{10pt}$\cdot$\hspace{10pt}December 2026\par}
 \end{center}
-\begin{abstract}
-\noindent
-Can an improvement in instruction following reveal how a language model combined specialist skills? We compare mixed reinforcement learning, multi-teacher on-policy distillation (MOPD) and weight merging by task arithmetic. Across two published studies, MOPD and task arithmetic trade places when ranked by instruction following relative to mathematics. The reversal holds for every weighting within the two benchmark pairs. We also analyze 2,880 responses from four Qwen3-4B checkpoints on 24 science problems. Requiring a structured report while allowing written work reduces accuracy by 11.1 percentage points more for MOPD than for mixed reinforcement learning (95\% paired bootstrap interval 1.4 to 21.5). In a follow-up, a one-line compliance gap of 84.7 points shrinks to 1.4 after a single phrase changes. These results distinguish the tested checkpoints under specific prompts. Inferring the training procedure of a new model requires independent evidence that the comparison transfers.
-\end{abstract}
+\vspace{-2pt}
+\begin{center}
+\begin{minipage}{.92\linewidth}
+\centering\textbf{Abstract}\par\smallskip
+\small\noindent\leftskip=0pt\rightskip=0pt\parfillskip=0pt plus 1fil
+Can we tell how a language model was trained by observing which instructions it follows?
+We collected 2,880 responses from four Qwen3-4B checkpoints on 24 science problems, each with five sets of instructions. Requiring a three-line report while allowing written work reduced accuracy by 21.5 percentage points for the checkpoint trained by multi-teacher on-policy distillation (MOPD) and by 10.4 points for the one trained by mixed reinforcement learning (RL). The difference was 11.1 points (95\% paired bootstrap interval, 1.4 to 21.5). In a follow-up, changing one phrase narrowed the gap in one-line compliance from 84.7 to 1.4 points. We also compared MOPD with weight merging by task arithmetic. Across two published studies, their ranking reversed on all four shared benchmarks. These tests distinguished individual checkpoints, but the differences depended on the instructions and the comparison model. They do not yet identify how an unfamiliar model was trained.
+\end{minipage}
+\end{center}
 
 \section{Introduction}
 \label{sec:intro}
-DeepSeek reports that it replaced the final mixed reinforcement learning (RL) stage of V3.2 with on-policy distillation in V4 \citep{v32,v4}. Kimi K3 combines nine teachers specialized by domain and reasoning effort \citep{kimi}. Both examples raise a question about systems whose developers disclose less. If the next model release behaves differently, which measurements would distinguish a change in how skills were combined from a change in the skills themselves?
+Two language models each gave 131 correct answers in 144 attempts. The counts matched on every problem. When the instructions also required a three-line report at the end of each solution, one model gave 100 correct answers and the other gave 128.
 
-We test two possibilities. First, does relative performance on instruction and mathematics benchmarks consistently distinguish models trained by different methods? Second, can a paired test reveal differences hidden by equal accuracy? We vary the reporting requirement within each science problem and score correctness separately from compliance. Figure~\ref{fig:pilot} shows why both measurements matter.
+The first model learned from specialist teachers through distillation (MOPD). The second combined the specialists' weights through task arithmetic. Their scores diverged when we changed the instructions. Could that difference tell us how another model was trained?
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\linewidth]{generated/pilot.pdf}
-\caption{\textbf{Behavior depends on the reporting requirement.} A. The accuracy cost of adding a three-line report while permitting written work. B. Compliance with two requests for a one-line answer, differing by a single phrase. Both panels use the same checkpoints and problems. The wording comparison was exploratory.}
+\caption{\textbf{Adding a report reduced accuracy most for the distilled checkpoint.}
+Plain and Report give accuracy with written work allowed (24 problems, six draws each). Circles show the loss from Plain to Report in percentage points (pp). The diamond shows the primary comparison, MOPD minus mixed RL. Lines are 95\% bootstrap intervals over problems. We calculate pilot differences before rounding.}
 \label{fig:pilot}
 \end{figure}
 
+Developers sometimes describe how they combine specialist skills. DeepSeek reports replacing the final mixed RL stage of V3.2 with on-policy distillation in V4 \citep{v32,v4}. Kimi K3 uses nine teachers that specialize by domain and reasoning effort \citep{kimi}. For releases with less documentation, an evaluator needs to know whether the same behavior could arise under several training methods. We test that possibility using published benchmark scores and a paired experiment on open checkpoints.
+
+\clearpage
 \input{profiles}
+\clearpage
 \input{experiment}
 \input{results}
+\clearpage
+\input{followup}
+\clearpage
 \input{discussion}
 \clearpage
 \begingroup
 \small
 \setlength{\parskip}{0pt}
+\raggedright
 \bibliographystyle{plainnat}
 \bibliography{references}
 \endgroup
 \clearpage
 \appendix
+\small
 \input{appendix}
 \end{document}

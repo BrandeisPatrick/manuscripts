@@ -1,37 +1,23 @@
-\section{A test of specificity across published studies}
+\section{Do benchmark scores distinguish training methods?}
 \label{sec:profile}
-\subsection{Methods and evidence}
-A model can acquire specialist behavior in at least three ways. \emph{Mixed RL} trains a single policy on a mixture of tasks using domain-specific rewards. \emph{Multi-teacher on-policy distillation} (MOPD) trains a student on its own sampled continuations, with feedback from the teacher assigned to that task. \emph{Task arithmetic} combines the parameter changes learned by specialists relative to a shared starting point. In all three cases, RL may have contributed to training. We compare how the skills enter the final model.
+Suppose a new release improves more on instruction following than on mathematics. Does this pattern distinguish distillation from mixed RL?
 
-We extracted percentages from Tables~1 and~6 of \citet{wu} and Table~2 of \citet{ma}. The first study evaluates Qwen3-4B-Instruct-2507 and Qwen3-8B in non-thinking mode. Within each backbone, mixed RL and MOPD use the same pool of 87,699 prompts. They run for 800 and 300 updates, respectively. The second study evaluates Qwen3-30B-A3B, with three specialist domains instead of five. Both studies report AIME 2025 and 2026 for mathematics, and IFEval and IFBench for instruction following \citep{ifeval,ifbench}. We use all four shared benchmarks, matching columns by name because their order differs between papers.
+\subsection{Three ways to combine specialist skills}
+In \emph{mixed RL}, one model trains on several tasks, each with its own reward. In \emph{multi-teacher on-policy distillation} (MOPD), the student generates responses and learns from a specialist teacher for each task. \emph{Task arithmetic} adds a weighted sum of the specialists' parameter changes to their shared starting weights. The specialists themselves may have been trained with RL.
 
-We compare methods within each study and backbone. \citet{wu} average 32 samples per prompt. \citet{ma} average 32 samples for mathematics and evaluate instruction prompts once. We use the published percentages directly. The tables do not supply the paired outcomes required for item-level uncertainty estimates. We selected the contrast after examining the reported scores, so the analysis is exploratory.
+We use two studies that compare all three methods. \citet[Tables~1 and~6]{wu} report results for Qwen3-4B-Instruct-2507 and Qwen3-8B in non-thinking mode. Within each model size, mixed RL and MOPD use the same pool of 87,699 prompts, but run for 800 and 300 updates, respectively. \citet[Table~2]{ma} evaluate Qwen3-30B-A3B with three specialist domains instead of five. We compare methods within each setting on the four benchmarks common to both papers.
 
-\subsection{A relative performance measure}
-Let $s_{rb}$ denote a score in percent for recipe $r$ on benchmark $b$ in a fixed setting. Define $\delta_b=s_{rb}-s_{qb}$ for a comparison with recipe $q$. Let $I$ index the instruction benchmarks and $M$ the mathematics benchmarks. The profile contrast in percentage points is
-\begin{equation}
-G(r,q;u,v)=\sum_{b\in I}u_b\delta_b-\sum_{b\in M}v_b\delta_b ,
-\qquad \sum_{b\in I}u_b=\sum_{b\in M}v_b=1,\quad u_b,v_b\geq 0.
-\label{eq:gap}
-\end{equation}
-The same weights apply to both recipes. A drop in mathematics alone can yield a positive $G$. We therefore retain both domain changes. With arbitrary weights, the attainable range is exactly
-\begin{equation}
-\left[\min_{b\in I}\delta_b-\max_{b\in M}\delta_b,\quad
-      \max_{b\in I}\delta_b-\min_{b\in M}\delta_b\right].
-\label{eq:range}
-\end{equation}
-Each weighted mean lies between its two component values, and placing all weight on one benchmark per domain attains each endpoint. This calculation tests whether the direction depends on a particular choice of weights.
+\subsection{The ranking depends on the comparison}
+For each benchmark we subtract the comparison model's score from the MOPD score. We then average these differences within each domain. At 8B, for example, MOPD leads mixed RL by 4.85 points on instruction following and trails by 7.40 points on mathematics. The relative shift toward instruction following is $4.85-(-7.40)=12.25$ points. Most of that shift comes from lower mathematics scores.
 
-\subsection{Results}
-Relative to mixed RL, the equal-weight MOPD contrasts are $+7.05$, $+12.25$ and $+0.92$ points in the 4B, 8B and 30B-A3B settings (Figure~\ref{fig:profiles}A). At 8B, a 4.85-point gain on instruction following combines with a 7.40-point loss on mathematics. Treating the whole 12.25 points as improved instruction following would overstate the gain.
-
-The same sign occurs in 11 of 14 alternative comparisons with mixed RL. We included all five full-parameter merges at each size in the first study and four other integration methods in the second. Shared models and benchmarks preclude interpreting this count as a false-positive rate.
+With equal weights, this shift is positive for MOPD relative to mixed RL in all three settings. It is also positive in 11 of 14 comparisons of other methods against mixed RL (Appendix~\ref{app:profiles}). The sign alone gives little evidence for distillation. We next compare MOPD with task arithmetic (Figure~\ref{fig:profiles}).
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\linewidth]{generated/profiles.pdf}
-\caption{\textbf{The comparator matters.} Points show the equal-weight contrast $G$ from Eq.~\eqref{eq:gap}. Bars span all nonnegative weights summing to one within each domain. They capture sensitivity to weighting. The 30B-A3B model comes from a separate study.}
+\caption{\textbf{Distillation and task arithmetic switch places on all four benchmarks.}
+Bars to the right of zero favor MOPD. Bars to the left favor task arithmetic. Each column shows a separate model. Size, architecture, training and evaluation procedures vary across the two studies.}
 \label{fig:profiles}
 \end{figure}
 
-Against task arithmetic (Figure~\ref{fig:profiles}B), MOPD wins on both instruction benchmarks and loses on both mathematics benchmarks at 4B and 8B. At 30B-A3B all four inequalities reverse. Any strictly increasing transformation applied consistently within each benchmark preserves this reversal (Appendix Table~\ref{tab:reversal}). Scale, architecture, data, training duration and evaluation procedures vary together across studies.
+MOPD outperforms task arithmetic on both instruction benchmarks and trails it on both mathematics benchmarks at 4B and 8B. All four comparisons reverse at 30B-A3B. The reversal holds for every weighting within each domain. What happens when a model has to solve a problem and follow an instruction \emph{in the same response}?
