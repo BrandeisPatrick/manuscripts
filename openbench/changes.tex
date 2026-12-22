@@ -1,12 +1,12 @@
-\section{The predicted break did not appear}
+\subsection{The predicted break did not appear}
 \label{sec:changes}
-\subsection{How the selected update compares with its neighbors}
+\subsubsection{How the selected update compares with its neighbors}
 
 The comparison from 4.8 to 5 scored \vobs{j_48_5}. The preceding step scored \vobs{j_47_48} and the following step \vobs{j_5_55}. The middle step fell \mbox{3.23 points} below the average of its neighbors (95\% interval for $E$ \cobs{excess}). The preceding step drives the difference. The ordering of the last two steps is uncertain.
 
 \begin{table}[!ht]
 \centering\small
-\caption{\textbf{None of the four comparisons supports a persistent break at Opus 5.} The first three rows subtract the named step from $J(4.8,5)$. The last gives $J(4.8,5.5)-J(5,5.5)$. Positive values favor the prediction. Intervals use a Bonferroni adjustment across the four comparisons on 96 matched situations.}
+\caption{\textbf{None of the four comparisons supports a persistent break at Opus 5.} The first three rows subtract the named step from $J(4.8,5)$. The last gives $J(4.8,5.5)-J(5,5.5)$. Positive values favor the prediction. Intervals use a Bonferroni adjustment across the four comparisons on the 96 initial problems.}
 \label{tab:checks}
 \begin{tabular*}{.92\linewidth}{@{\extracolsep{\fill}}lrr@{}}
 \toprule
@@ -19,17 +19,15 @@ Predicted property & Difference & 98.75\% interval\\
 
 We required a positive lower endpoint in every row, plus a positive excess under each specification separately, after omitting exact prefixes and after leaving out each topic in turn. The excess stayed negative in all of these checks. Omitting the six problems with at least one empty reply changed it from \vobs{excess} to $-3.22$. The observed maximum is descriptive.
 
-\subsection{Repeating an opening is a different behavior}
+\subsubsection{A different question on coding prompts}
 
-An opening distance can change when a model becomes less consistent. For each prompt we multiply the similarity of two replies from the same release by 100, then average over both specifications. Let $C$ be repeatability on rewrites minus average repeatability on solutions and code. This diagnostic compares replies within a prompt. It cannot replace the test of $J$.
+The across-task comparison subtracts any shift common to all tasks. A developer interested only in code may want to retain that shift. We therefore compared model updates on the same coding prompts, using all four replies per problem and release. Panels B and C of Figure~\ref{fig:main} show the exploratory comparisons that motivated the replication.
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=.98\linewidth]{generated/repetition.pdf}
-\caption{\textbf{The relative repeatability of rewrites dipped at 5 and rose again at 5.5.} Points show $C$ with pointwise 95\% intervals over 96 situations. At right, each number compares the same task across two versions. The rebound at 5.5 mainly reflects less repetition on solutions and code.}
-\label{fig:repeat}
+\includegraphics[width=\linewidth]{generated/transitions.pdf}
+\caption{\textbf{The first study flagged different updates for coding openings and extraction.} A measures changes specific to solving, coding and rewriting that recur across two instructions ($J$). B gives opening distance on identical coding prompts. C shows the drop in extraction at 512 tokens in percentage points (pp). Diamonds mark the preselected update. Bars give pointwise 95\% intervals over 96 problems. The first step also changes thinking mode (Table~\ref{tab:all}).}
+\label{fig:main}
 \end{figure}
 
-From 4.8 to 5, $C$ fell 14.95 points. Subtracting the mean change on adjacent steps gives \vobs{b} points \cobs{b}. At 5.5 solution and code repeatability fell by 12.87 and 10.26 points. Rewrite repeatability rose by 1.68 and remained 7.57 points below 4.8.
-
-\lead{Why this matters for Figure~\ref{fig:main}B.} The coding distance was 12.85 units larger on the earlier step than on the selected one. In a post hoc decomposition, \vobs{within} units \cobs{within} come from within-release repetition and \vobs{across} \cobs{across} from similarity across releases (Appendix~\ref{app:stats}).
+\lead{Could repetition explain the difference?} The coding distance was \vobs{mcoding} units larger on the earlier update than on the move to 5. In a post hoc decomposition, \vobs{within} units \cobs{within} come from changes in within-release repetition and \vobs{across} \cobs{across} from similarity across releases. Both terms contributed (Appendices~\ref{app:stats} and~\ref{app:markers}).

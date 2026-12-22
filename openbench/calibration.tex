@@ -1,7 +1,10 @@
-\section{Which comparisons survive a change of measure?}
+\subsection{Comparing updates on a common scale}
 \label{sec:open}
 
-In an exploratory check we compared the three updates shared by both studies. With a 512-token cap, the largest observed drop in primary extraction moved from the middle step to the last. In the follow-up the early marker and strict extraction both showed their largest drops on the middle step. The last two steps cannot be reliably ordered on that panel (Table~\ref{tab:adjacent}).
+\begingroup
+\setlength{\intextsep}{7pt}
+\renewcommand{\arraystretch}{1.0}
+The largest observed function loss shifted from the middle step to the last on transfer. The two losses cannot be reliably ordered on either panel.
 
 \begin{table}[!ht]
 \centering\small
@@ -19,17 +22,18 @@ Panel & Measure & 4.7 to 4.8 & 4.8 to 5 & 5 to 5.5 & Earlier loss & Later loss\\
 \end{tabular*}
 \end{table}
 
-\lead{Using a symmetric distance for both outcomes.} A distance treats gains and losses alike. On the first panel we applied the same squared MMD estimator to the two binary indicators (Appendix~\ref{app:validation}). Distances for the early marker were \vobs{binmarkerearly}, \vobs{binmarkermid} and \vobs{binmarkerlate} in release order. For function extraction they were \vobs{binfuncearly}, \vobs{binfuncmid} and \vobs{binfunclate}. The last two tied.
+\lead{Same distance, different outcomes.} We applied squared MMD with an equality kernel to the four initial rules in Figure~\ref{fig:readers}, the early definition marker and cap status. Under independent draws this estimates 100 times the average squared probability change per prompt. Across Initial and Matched (assigned), six outcomes and three step pairs we used \href{\sourcefile/confirm/results/reader_order.csv}{36 adjusted intervals} (200,000 draws, tails $0.025/36$). On matched prompts, middle minus last was \vobs{rankfunction} \cobs{rankfunction} for Function, \vobs{rankcomplete} \cobs{rankcomplete} for Any complete and \vobs{rankselector} \cobs{rankselector} for Last pair. This analysis is exploratory.
 
-\subsection{What open checkpoints tell us}
+\subsubsection{What open checkpoints tell us}
 
-Before querying Opus, we checked whether $E$ could recover known changes. \citet{dn} released Qwen3.5 students trained on math, code and instruction teachers. At each size we compared the parent with the student after 80 updates. We also compared two merges made from the same three teachers.
+We tested $E$ on Qwen3.5 checkpoints before querying Opus \citep{dn}. We compared parents with students after 80 updates and varied the weights of the same three specialists in a merge.
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=.94\linewidth]{generated/controls.pdf}
-\caption{\textbf{The larger change for merges depends on 4B.} Selected comparisons on 96 problems pool 2B, 4B and 9B (Table~\ref{tab:controls}). Hollow circles are controls, including unchanged 9B on 48 problems. The paired advantage of the merge switch was \vobs{pairedmerge} \cobs{pairedmerge} and fell to \vobs{dropfour} \cobs{dropfour} without 4B. Intervals are pointwise 95\%.}
+\includegraphics[width=.88\linewidth]{generated/controls.pdf}
+\caption{\textbf{Changing merge strength scored above the parent-to-student switch in the pooled comparison.} Selected comparisons on 96 problems pool 2B, 4B and 9B (Table~\ref{tab:controls}). Hollow circles are controls, including unchanged 9B on 48 problems. The paired advantage of the merge switch was \vobs{pairedmerge} \cobs{pairedmerge} and fell to \vobs{dropfour} \cobs{dropfour} without 4B. Intervals are pointwise 95\%.}
 \label{fig:controls}
 \end{figure}
 
-The pooled parent-to-student switch passed the sensitivity check. Only the 4B interval excluded zero on its own. Neither control had a positive lower bound. These checks cannot establish a false-alarm rate or identify a training method (Appendix~\ref{app:open}).
+Only the pooled parent-to-student switch and 4B alone had positive lower bounds for that comparison. Neither displayed control did. This cannot establish a false-alarm rate or identify training (Appendix~\ref{app:open}).
+\endgroup

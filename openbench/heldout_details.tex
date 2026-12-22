@@ -1,10 +1,10 @@
-\section{The controlled follow-up}
+\subsection{The controlled follow-up}
 \label{app:trial}
 \begingroup
 \setlength{\intextsep}{7pt}
 \renewcommand{\arraystretch}{1.02}
 
-\lead{Prompts.} We used 12 \href{\sourcefile/evidence/routing/scenarios.tsv}{open-study situations} per topic. Specification 1 precedes the problem and 2 follows it. The code-first condition appends the instruction in Section~\ref{sec:intervene} to the respective specification, preserving its position. Each request has one user message and no tools or system message. We shuffled the requests in a single batch on December 22, 2026 UTC using the API settings of Appendix~\ref{app:api} apart from the larger token cap where specified.
+\lead{Prompts.} We used 12 \href{\sourcefile/evidence/routing/scenarios.tsv}{open-study situations} per topic. Specification 1 precedes the problem and 2 follows it. The code-first condition appends the instruction in Section~\ref{sec:policy} to the respective specification, preserving its position. Each request has one user message and no tools or system message. We shuffled the requests in a single batch on December 22, 2026 UTC using the API settings of Appendix~\ref{app:api} apart from the larger token cap where specified.
 
 \begin{quote}\small
 \textbf{1.} Write a Python function to solve this problem. Use the quantities in the question as inputs so the function works for other values too.

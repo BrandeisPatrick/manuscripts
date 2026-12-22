@@ -1,0 +1,39 @@
+\subsection{Where information appears and how openings repeat}
+\label{app:markers}
+\begingroup
+\setlength{\intextsep}{7pt}
+\renewcommand{\arraystretch}{1.02}
+\lead{Location.} In the first study the reference number moved later in solutions from 4.7 to 4.8. The number of solutions shorter than 128 characters fell from 270 to four.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{Early markers can disappear while the answer remains visible.} Counts out of 384 per task. Early means within 128 characters. We check for the reference number on solutions, which can match by accident. For rewrites we check for an initial heading and for a question mark anywhere.}
+\label{tab:markers}
+\begin{tabular*}{.90\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Solve}&\multicolumn{2}{c}{Code}&\multicolumn{2}{c}{Rewrite}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Opus&Early&Anywhere&Starts with fence&Early \texttt{def}&Heading&Question mark\\
+\midrule
+\rows{markers}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{Coding without an early marker.} At Opus 5, all 28 replies with an early marker yielded a function in each of the first two studies. So did 289 of 356 and 65 of 68 replies without one. On transfer the 4.8-to-5 gap in early markers grew by \vobs{growth} points \cobs{growth}, while the extraction gap shrank by \vobs{panelchange} \cobs{panelchange}. The marker result reverses at 256 characters (Appendix~\ref{app:trial}). In the replication only 17 of 313 extracted functions had an early marker.
+
+\lead{Repeatability.} Multiply similarity between two replies to the same prompt by 100 and average over specifications and problems. Let $C$ be the result for rewrites minus the average for solutions and code.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.98\linewidth]{generated/repetition.pdf}
+\caption{\textbf{Relative repeatability fell sharply at 5.} Pointwise 95\% intervals cover 96 problems. The right column compares repeatability on the same task across versions.}
+\label{fig:repeat}
+\end{figure}
+
+From 4.8 to 5, $C$ fell 14.95 points. Subtracting the mean change on adjacent steps gives \vobs{b} \cobs{b}. The rebound at 5.5 mainly reflects less repetition on solutions and code.
+
+\lead{Short answers.} Requiring all 48 replies per problem across the four later releases to reach 128 characters left only 13 problems in the first study and 23 in the replication. The three-task excess was $-0.17$ and \vobs{shortall}, respectively. Restricting the sample changes the problem mix (Appendix~\ref{app:validation}).
+
+\lead{Thinking.} On 24 original problems, extraction from 4.8 to 5 fell \vobs{codeon} points with adaptive thinking and \vobs{codeoff} with thinking disabled. The difference interval \cobs{codeoffon} allows effects in either direction (Appendix~\ref{app:stats}).
+\endgroup

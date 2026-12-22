@@ -1,7 +1,206 @@
-\newcommand{\study}{https://github.com/BrandeisPatrick/openbench/tree/07af27dc8ea0a305eac285a1b261ae46b84db984/experiments}
-\newcommand{\sourcefile}{https://github.com/BrandeisPatrick/openbench/blob/07af27dc8ea0a305eac285a1b261ae46b84db984/experiments}
+\newcommand{\study}{https://github.com/BrandeisPatrick/openbench/tree/3c0a593f7b65849259b8a034b45dea58163583d9/experiments}
+\newcommand{\sourcefile}{https://github.com/BrandeisPatrick/openbench/blob/3c0a593f7b65849259b8a034b45dea58163583d9/experiments}
 \newcommand{\protocol}{https://github.com/BrandeisPatrick/openbench/blob/6d4883b469c963e2faba8467cdf6ed081b20da55/experiments/shift/protocol.md}
-\newcommand{\revision}{07af27dc8}
+\newcommand{\revision}{3c0a593f7}
+\expandafter\def\csname obshortall\endcsname{$-3.81$}
+\expandafter\def\csname obshortcode\endcsname{$19.86$}
+\expandafter\def\csname obshortloss\endcsname{$15.36$}
+\expandafter\def\csname obflipfirst\endcsname{$50.00$}
+\expandafter\def\csname obflipfirstci\endcsname{$[42.97,\, 57.03]$}
+\expandafter\def\csname obfliplast\endcsname{$-11.72$}
+\expandafter\def\csname obfliplastci\endcsname{$[-21.61,\, -1.82]$}
+\expandafter\def\csname obfliph\endcsname{$61.72$}
+\expandafter\def\csname obfliphci\endcsname{$[54.43,\, 69.01]$}
+\expandafter\def\csname obhfirst\endcsname{$56.77$}
+\expandafter\def\csname obhfirstci\endcsname{$[44.79,\, 68.49]$}
+\expandafter\def\csname oblastfirst\endcsname{$-9.64$}
+\expandafter\def\csname oblastfirstci\endcsname{$[-23.44,\, 4.69]$}
+\expandafter\def\csname obhtransfer\endcsname{$31.25$}
+\expandafter\def\csname obhtransferci\endcsname{$[12.50,\, 50.00]$}
+\expandafter\def\csname oblasttransfer\endcsname{$-12.50$}
+\expandafter\def\csname oblasttransferci\endcsname{$[-34.38,\, 10.42]$}
+\expandafter\def\csname obhmatched\endcsname{$55.99$}
+\expandafter\def\csname obhmatchedci\endcsname{$[45.57,\, 66.41]$}
+\expandafter\def\csname oblastmatched\endcsname{$-9.90$}
+\expandafter\def\csname oblastmatchedci\endcsname{$[-24.48,\, 4.95]$}
+\expandafter\def\csname obaskfirst\endcsname{$-28.13$}
+\expandafter\def\csname obaskfirstci\endcsname{$[-38.54,\, -16.67]$}
+\expandafter\def\csname obaddtokens\endcsname{$-19.79$}
+\expandafter\def\csname obaddtokensci\endcsname{$[-33.33,\, -6.25]$}
+\expandafter\def\csname obasklong\endcsname{$-8.33$}
+\expandafter\def\csname obasklongci\endcsname{$[-21.88,\, 7.29]$}
+\expandafter\def\csname obaltchange\endcsname{$5.73$}
+\expandafter\def\csname obaltchangeci\endcsname{$[-1.30,\, 12.76]$}
+\expandafter\def\csname obonh\endcsname{$54.17$}
+\expandafter\def\csname obonhci\endcsname{$[41.67,\, 65.63]$}
+\expandafter\def\csname oboffh\endcsname{$62.50$}
+\expandafter\def\csname oboffhci\endcsname{$[51.04,\, 73.96]$}
+\expandafter\def\csname obdiffh\endcsname{$8.33$}
+\expandafter\def\csname obdiffhci\endcsname{$[-5.21,\, 21.88]$}
+\expandafter\def\csname obnormalh\endcsname{$31.25$}
+\expandafter\def\csname obnormalhci\endcsname{$[19.79,\, 41.67]$}
+\expandafter\def\csname obfirsth\endcsname{$3.13$}
+\expandafter\def\csname obfirsthci\endcsname{$[0.00,\, 6.25]$}
+\expandafter\def\csname oblongh\endcsname{$11.46$}
+\expandafter\def\csname oblonghci\endcsname{$[-2.08,\, 23.96]$}
+\expandafter\def\csname obbothh\endcsname{$3.13$}
+\expandafter\def\csname obbothhci\endcsname{$[-1.04,\, 7.29]$}
+\expandafter\def\csname obinteracth\endcsname{$19.79$}
+\expandafter\def\csname obinteracthci\endcsname{$[5.21,\, 35.42]$}
+\expandafter\def\csname oblastpairgap\endcsname{$-9.90$}
+\expandafter\def\csname oblastpairgapci\endcsname{$[-17.97,\, -1.82]$}
+\expandafter\def\csname oblastpairbound\endcsname{$-9.90$}
+\expandafter\def\csname oblastpairboundci\endcsname{$[-23.70,\, 3.91]$}
+\expandafter\def\csname obcommongap\endcsname{$35.16$}
+\expandafter\def\csname obcommongapci\endcsname{$[28.39,\, 41.93]$}
+\expandafter\def\csname obcommonbound\endcsname{$35.16$}
+\expandafter\def\csname obcommonboundci\endcsname{$[23.44,\, 46.88]$}
+\expandafter\def\csname obwholegap\endcsname{$46.35$}
+\expandafter\def\csname obwholegapci\endcsname{$[38.54,\, 53.91]$}
+\expandafter\def\csname obwholebound\endcsname{$46.35$}
+\expandafter\def\csname obwholeboundci\endcsname{$[33.33,\, 59.38]$}
+\expandafter\def\csname obwholeselect\endcsname{$56.25$}
+\expandafter\def\csname obwholeselectci\endcsname{$[45.05,\, 66.67]$}
+\expandafter\def\csname obrankfunction\endcsname{$-11.72$}
+\expandafter\def\csname obrankfunctionci\endcsname{$[-24.22,\, 0.26]$}
+\expandafter\def\csname obrankcomplete\endcsname{$22.40$}
+\expandafter\def\csname obrankcompleteci\endcsname{$[7.03,\, 38.28]$}
+\expandafter\def\csname obrankselector\endcsname{$9.38$}
+\expandafter\def\csname obrankselectorci\endcsname{$[0.26,\, 19.01]$}
+\expandafter\def\csname obtagfirst\endcsname{$50.00$}
+\expandafter\def\csname obtagfirstci\endcsname{$[44.01,\, 55.99]$}
+\expandafter\def\csname obtaglast\endcsname{$15.36$}
+\expandafter\def\csname obtaglastci\endcsname{$[6.51,\, 23.96]$}
+\expandafter\def\csname obtagh\endcsname{$34.64$}
+\expandafter\def\csname obtaghci\endcsname{$[28.91,\, 40.36]$}
+\expandafter\def\csname obcad\endcsname{$50.00$}
+\expandafter\def\csname obcadci\endcsname{$[44.01,\, 55.99]$}
+\expandafter\def\csname oblastline\endcsname{$-11.46$}
+\expandafter\def\csname oblastlineci\endcsname{$[-18.75,\, -4.17]$}
+\expandafter\def\csname obexternal\endcsname{$61.46$}
+\expandafter\def\csname obexternalci\endcsname{$[55.21,\, 67.45]$}
+\expandafter\def\csname oblargelast\endcsname{$-11.72$}
+\expandafter\def\csname oblargelastci\endcsname{$[-25.78,\, 2.34]$}
+\expandafter\def\csname oblargeh\endcsname{$61.72$}
+\expandafter\def\csname oblargehci\endcsname{$[51.30,\, 71.61]$}
+\expandafter\def\csname obwordlast\endcsname{$26.56$}
+\expandafter\def\csname obwordlastci\endcsname{$[14.06,\, 39.06]$}
+\expandafter\def\csname obwordh\endcsname{$1.56$}
+\expandafter\def\csname obwordhci\endcsname{$[-8.85,\, 11.98]$}
+\expandafter\def\csname obwordone\endcsname{$-25.00$}
+\expandafter\def\csname obwordoneci\endcsname{$[-36.46,\, -13.54]$}
+\expandafter\def\csname obwordtwo\endcsname{$1.56$}
+\expandafter\def\csname obwordtwoci\endcsname{$[-7.29,\, 10.94]$}
+\expandafter\def\csname obscanlast\endcsname{$12.76$}
+\expandafter\def\csname obscanlastci\endcsname{$[4.17,\, 21.35]$}
+\expandafter\def\csname obscanh\endcsname{$37.24$}
+\expandafter\def\csname obscanhci\endcsname{$[31.51,\, 42.97]$}
+\expandafter\def\csname obtagpanelfirst\endcsname{$29.17$}
+\expandafter\def\csname obtagpanelfirstci\endcsname{$[23.70,\, 34.90]$}
+\expandafter\def\csname obtagpanelmatched\endcsname{$32.55$}
+\expandafter\def\csname obtagpanelmatchedci\endcsname{$[26.82,\, 38.28]$}
+\expandafter\def\csname obtagpaneltransfer\endcsname{$1.04$}
+\expandafter\def\csname obtagpaneltransferci\endcsname{$[-2.08,\, 4.17]$}
+\expandafter\def\csname obpaneld\endcsname{$9.34$}
+\expandafter\def\csname obpaneldci\endcsname{$[2.92,\, 15.84]$}
+\expandafter\def\csname obpanell\endcsname{$-2.34$}
+\expandafter\def\csname obpanellci\endcsname{$[-10.16,\, 5.47]$}
+\expandafter\def\csname obpanelp\endcsname{$-0.26$}
+\expandafter\def\csname obpanelpci\endcsname{$[-9.38,\, 8.59]$}
+\expandafter\def\csname obpanele\endcsname{$-0.74$}
+\expandafter\def\csname obpaneleci\endcsname{$[-1.94,\, 0.45]$}
+\expandafter\def\csname obpanellate\endcsname{$12.50$}
+\expandafter\def\csname obpanellateci\endcsname{$[2.86,\, 21.88]$}
+\expandafter\def\csname obreplwithin\endcsname{$7.27$}
+\expandafter\def\csname obreplwithinci\endcsname{$[5.34,\, 9.22]$}
+\expandafter\def\csname obreplcross\endcsname{$14.92$}
+\expandafter\def\csname obreplcrossci\endcsname{$[10.37,\, 19.47]$}
+\expandafter\def\csname obswap1d\endcsname{$17.90$}
+\expandafter\def\csname obswap1dci\endcsname{$[9.82,\, 26.04]$}
+\expandafter\def\csname obsingle1d\endcsname{$26.90$}
+\expandafter\def\csname obsingle1dci\endcsname{$[20.59,\, 32.96]$}
+\expandafter\def\csname obswap1l\endcsname{$-10.42$}
+\expandafter\def\csname obswap1lci\endcsname{$[-19.79,\, -1.56]$}
+\expandafter\def\csname obsingle1l\endcsname{$3.65$}
+\expandafter\def\csname obsingle1lci\endcsname{$[-2.60,\, 9.38]$}
+\expandafter\def\csname obswap2d\endcsname{$-13.90$}
+\expandafter\def\csname obswap2dci\endcsname{$[-21.98,\, -5.80]$}
+\expandafter\def\csname obsingle2d\endcsname{$17.83$}
+\expandafter\def\csname obsingle2dci\endcsname{$[11.95,\, 23.65]$}
+\expandafter\def\csname obswap2l\endcsname{$-6.25$}
+\expandafter\def\csname obswap2lci\endcsname{$[-16.15,\, 3.13]$}
+\expandafter\def\csname obsingle2l\endcsname{$12.50$}
+\expandafter\def\csname obsingle2lci\endcsname{$[3.13,\, 21.35]$}
+\expandafter\def\csname obinteraction\endcsname{$31.80$}
+\expandafter\def\csname obinteractionci\endcsname{$[20.63,\, 43.11]$}
+\expandafter\def\csname obbinarymarker\endcsname{$-36.20$}
+\expandafter\def\csname obbinarymarkerci\endcsname{$[-46.61,\, -25.52]$}
+\expandafter\def\csname oblastloose\endcsname{$-8.59$}
+\expandafter\def\csname oblastlooseci\endcsname{$[-18.75,\, 1.82]$}
+\expandafter\def\csname oblaststrict\endcsname{$36.72$}
+\expandafter\def\csname oblaststrictci\endcsname{$[23.70,\, 49.48]$}
+\expandafter\def\csname oblastrules\endcsname{$45.31$}
+\expandafter\def\csname oblastrulesci\endcsname{$[33.33,\, 57.55]$}
+\expandafter\def\csname obrefusalcredit\endcsname{$10.16$}
+\expandafter\def\csname obrefusalcreditci\endcsname{$[3.65,\, 16.41]$}
+\expandafter\def\csname obbinarychange\endcsname{$6.25$}
+\expandafter\def\csname obbinarychangeci\endcsname{$[2.34,\, 10.42]$}
+\expandafter\def\csname obpooledd\endcsname{$21.37$}
+\expandafter\def\csname obpooleddci\endcsname{$[18.02,\, 24.73]$}
+\expandafter\def\csname obpooledl\endcsname{$12.24$}
+\expandafter\def\csname obpooledlci\endcsname{$[7.81,\, 16.67]$}
+\expandafter\def\csname obpooledp\endcsname{$33.85$}
+\expandafter\def\csname obpooledpci\endcsname{$[28.91,\, 38.80]$}
+\expandafter\def\csname obfixedd\endcsname{$13.42$}
+\expandafter\def\csname obfixeddci\endcsname{$[9.37,\, 17.54]$}
+\expandafter\def\csname obswappedd\endcsname{$29.32$}
+\expandafter\def\csname obswappeddci\endcsname{$[24.54,\, 33.89]$}
+\expandafter\def\csname obsubsetd\endcsname{$11.28$}
+\expandafter\def\csname obsubsetdci\endcsname{$[5.05,\, 17.77]$}
+\expandafter\def\csname obfixedl\endcsname{$13.28$}
+\expandafter\def\csname obfixedlci\endcsname{$[8.07,\, 18.23]$}
+\expandafter\def\csname obswappedl\endcsname{$11.20$}
+\expandafter\def\csname obswappedlci\endcsname{$[5.99,\, 16.67]$}
+\expandafter\def\csname obsubsetl\endcsname{$25.00$}
+\expandafter\def\csname obsubsetlci\endcsname{$[15.63,\, 34.38]$}
+\expandafter\def\csname obnewd\endcsname{$22.19$}
+\expandafter\def\csname obnewdci\endcsname{$[16.58,\, 27.67]$}
+\expandafter\def\csname obnewl\endcsname{$12.50$}
+\expandafter\def\csname obnewlci\endcsname{$[4.95,\, 20.05]$}
+\expandafter\def\csname obnewp\endcsname{$31.25$}
+\expandafter\def\csname obnewpci\endcsname{$[22.40,\, 39.84]$}
+\expandafter\def\csname obnewe\endcsname{$-3.96$}
+\expandafter\def\csname obneweci\endcsname{$[-5.06,\, -2.85]$}
+\expandafter\def\csname obnewloss\endcsname{$15.10$}
+\expandafter\def\csname obnewlossci\endcsname{$[10.68,\, 20.05]$}
+\expandafter\def\csname obnewstrict\endcsname{$46.35$}
+\expandafter\def\csname obnewstrictci\endcsname{$[38.54,\, 53.91]$}
+\expandafter\def\csname obnewclose\endcsname{$35.16$}
+\expandafter\def\csname obnewcloseci\endcsname{$[28.39,\, 41.93]$}
+\expandafter\def\csname obnewfence\endcsname{$11.20$}
+\expandafter\def\csname obnewfenceci\endcsname{$[7.55,\, 14.84]$}
+\expandafter\def\csname obnewearly\endcsname{$2.60$}
+\expandafter\def\csname obnewearlyci\endcsname{$[0.26,\, 5.21]$}
+\expandafter\def\csname obnewlate\endcsname{$23.70$}
+\expandafter\def\csname obnewlateci\endcsname{$[16.67,\, 30.99]$}
+\expandafter\def\csname oborderd\endcsname{$-15.90$}
+\expandafter\def\csname oborderdci\endcsname{$[-21.55,\, -10.31]$}
+\expandafter\def\csname oborderl\endcsname{$2.08$}
+\expandafter\def\csname oborderlci\endcsname{$[-3.65,\, 7.55]$}
+\expandafter\def\csname oborderp\endcsname{$12.50$}
+\expandafter\def\csname oborderpci\endcsname{$[4.95,\, 20.05]$}
+\expandafter\def\csname obexactd\endcsname{$22.19$}
+\expandafter\def\csname obexactdci\endcsname{$[16.57,\, 27.66]$}
+\expandafter\def\csname obnewd32\endcsname{$21.98$}
+\expandafter\def\csname obnewd32ci\endcsname{$[16.21,\, 27.64]$}
+\expandafter\def\csname obnewd64\endcsname{$22.47$}
+\expandafter\def\csname obnewd64ci\endcsname{$[17.22,\, 27.65]$}
+\expandafter\def\csname obexacte\endcsname{$-3.96$}
+\expandafter\def\csname obexacteci\endcsname{$[-5.05,\, -2.85]$}
+\expandafter\def\csname obnewe32\endcsname{$-4.35$}
+\expandafter\def\csname obnewe32ci\endcsname{$[-5.22,\, -3.47]$}
+\expandafter\def\csname obnewe64\endcsname{$-4.15$}
+\expandafter\def\csname obnewe64ci\endcsname{$[-4.99,\, -3.31]$}
 \expandafter\def\csname obexcess\endcsname{$-3.23$}
 \expandafter\def\csname obexcessci\endcsname{$[-4.04,\, -2.37]$}
 \expandafter\def\csname obb\endcsname{$-27.01$}

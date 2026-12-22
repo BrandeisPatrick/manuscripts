@@ -1,0 +1,47 @@
+\section{What do the selectors discard?}
+\label{sec:content}
+
+Two distinct effects contribute to Figure~\ref{fig:block}. At 4.8 many replies have a function near the start and another block at the end. At 5 many replies never supply an eligible closed block. Counting both outcomes over the original 384 replies per release separates them.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{Replies with one block account for 43 of the 45 extra last-block successes at Opus 5.} Matched panel, opposite positions. The left columns partition replies by the number of eligible blocks. The right columns count accepted replies within those groups.}
+\label{tab:blocktypes}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Eligible blocks}&One block&\multicolumn{2}{c}{Multiple blocks}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-5}\cmidrule(l){6-7}
+Opus & None & One & Multiple & Passes both & First passes & Last passes\\
+\midrule
+\rows{blocktypes}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{One block.} At 4.8 the two rules accepted all 97 single-block replies. At 5 they accepted 140 of 142. The 43 extra successes at 5 reflect more single-block replies, despite a slightly lower acceptance rate within that group. Choosing the last block in multi-block replies adds just two to this lead. Choosing the first instead gives 4.8 an advantage of 235 on multi-block replies, more than offsetting the 43.
+
+\lead{No block.} Of the 252 replies without an eligible block, 250 reached the output limit and two were refusals. A reply that ends before a closing fence can still contain a complete function. We therefore count these as failures of the two closed-block rules without inferring how a longer reply would end.
+
+\subsection{A syntax audit of all 275 disagreements}
+
+In a \href{\sourcefile/confirm/scope.md}{post hoc audit}, we examined the block that failed when the other passed. Was the rejected block invalid as Python? If it parsed, did it call a function defined in the accepted block? We compared syntax trees without executing any code.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{All 163 syntax failures involved an unlabeled block.} The remaining 112 blocks parsed, including 95 with a direct call by name to a qualifying function in the accepted block. The final three columns partition disagreements.}
+\label{tab:content}
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Opus & Disagreements & Syntax failure & Matching call & Other parseable\\
+\midrule
+\rows{content}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+All 95 matching calls came from tagged final blocks. In 93, the only top-level statements were expressions, assertions or assignments. A bare function name matched a qualifying definition in the first block. The name may have been rebound. These observations are consistent with example calls, without establishing what would run.
+
+\lead{How much does each category contribute?} At each release, the first block failed to parse in the one reply that passed only under the last-block rule. The signed contribution of syntax failures to $H$ is therefore $100\times[(152-1)-(9-1)]/384=37.24$ points. Matching calls contribute $100\times(87-8)/384=20.57$ points and other parseable blocks contribute 3.91. These add to 61.72. Changing the eligibility rule can also change which block is selected.
+
+The \href{\sourcefile/confirm/results/scope_flags.csv}{public indicators} allow readers to recompute these counts. The original responses remain private, so an outside reader cannot independently inspect the classified text.

@@ -1,0 +1,39 @@
+\section{The same reply under two reading rules}
+\label{sec:readers}
+\subsection{Selecting a block before testing its contents}
+
+We asked for reusable Python functions. Neither instruction prescribes Markdown or a block count. We accept closed fences labeled Python or unlabeled, then select the first or last eligible block \emph{before} testing its contents. No eligible block means both rules fail. A single block gets the same score under both.
+
+The parser reads a label immediately after the opening fence. A preceding space makes it treat the block as unlabeled. We \href{\sourcefile/confirm/results/fallback_counts.csv}{checked 2,835 closed fences} on 2,496 replies across the standard comparisons. Ignoring leading whitespace changed no labels.
+
+Consider this constructed two-block reply to the reading-club problem in Appendix~\ref{sec:design}.
+
+\begin{quote}\small
+\textbf{First block} \texttt{def boxes(n, size): return n // size}
+
+\textbf{Last block} \texttt{print(boxes(173, 7))}
+\end{quote}
+
+\lead{Static acceptance.} Both blocks parse. Only the first defines a function. We require a parseable block containing a top-level function with an argument and a return expression in its own scope. Wrong answers can pass. We count at most one success per reply and never run the code (Appendix~\ref{app:code}).
+
+\subsection{Which replies entered the comparison?}
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{The block audit reuses 5,568 distinct replies from three studies.} Calls include all tasks and controls. Audited replies are the union of the reader comparisons, counting overlapping uses once. Draws are per prompt and release.}
+\label{tab:panels}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrl@{}}
+\toprule
+Panel & Problems & Draws & Calls & Audited & Design\\
+\midrule
+\rows{panels}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{Initial and transfer panels.} We compared six releases on short quantitative problems. The audit uses 1,536 coding replies from Opus 4.7 through 5.5 and 192 thinking controls. Transfer contributes four conditions on different problems. We kept refusals, empty replies and replies stopped at the token limit.
+
+\lead{Matched panel.} We reused the original wording on 96 new problems, with 24 per topic. Each problem received two coding instructions in separate prompts. We assigned each instruction to appear before or after the facts. Each pair of positions occurred six times per topic. Call these the \emph{assigned} prompts. They contributed 1,536 coding replies across four releases. We also queried each instruction on the opposite side of the facts. Figure~\ref{fig:block} uses these \emph{opposite} prompts at 4.8 and 5 (768 additional replies).
+
+\lead{What was known.} We had collected all replies before discovering the reversal on assigned prompts. On opposite prompts we already knew that accepting a function in any complete block gave 353 versus 161 successes. The first-block rule differs from those decisions on just two of 768 replies. We \href{https://github.com/BrandeisPatrick/openbench/blob/34190dce320cde8171fb9feaed706b1c1bf3941b/experiments/confirm/stress.md}{specified three comparisons} before scoring first and last on the opposite prompts. This is an exploratory check within the same study.

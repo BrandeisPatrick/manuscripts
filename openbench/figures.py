@@ -389,3 +389,278 @@ def heldout(out, differences, counts):
         if i == 1:
             line(c, 1, y - 9.5, 479, y - 9.5, GRID, 0.85)
     finish(c)
+
+
+def matched_steps(out, rows):
+    """Raw matched estimates, with a common scale for the two extraction rules."""
+    c = chart(
+        out / "matched_steps.pdf", 127, "What changed on the matched coding prompts?"
+    )
+    axes = [
+        scale(c, l, r, 17, 94, [0, 20, 40, 60])
+        for l, r in [(72, 154), (212, 294), (354, 436)]
+    ]
+    for x, label in [
+        (1, "Opus"),
+        (67, "A   Code MMD² (×50)"),
+        (206, "B   Function loss (pp)"),
+        (348, "C   Strict loss (pp)"),
+    ]:
+        text(c, x, 109, label, 10.35, INK, True)
+    line(c, 1, 101, 479, 101)
+    for x in (203, 345):
+        line(c, x, 17, x, 96, GRID)
+    for i, (name, *metrics) in enumerate(rows):
+        y = 81 - 25 * i
+        color = (BLUE, RED, MUTED)[i]
+        mark = ("dot", "target", "hollow")[i]
+        text(c, 1, y - 3.4, name, 10.1, color, i != 2)
+        for right, place, values in zip((197, 339, 479), axes, metrics, strict=True):
+            whisker(c, y, place, values, color, mark, 3.2)
+            text(c, right, y - 3.4, rounded(values[0], 2), 10.15, color, True, "right")
+    finish(c)
+
+
+def positions(out, rows):
+    """Both columns use the middle step minus its predecessor."""
+    c = chart(out / "positions.pdf", 285, "Effects of moving each coding instruction")
+    text(c, 1, 270, "Position", 10.3, INK, True)
+    text(c, 126, 270, "A   Opening difference (−D)", 10.1, INK, True)
+    text(c, 309, 270, "B   Loss difference (L, pp)", 10.1, INK, True)
+    text(c, 1, 255, "Code 1 / Code 2", 9.55, MUTED)
+    line(c, 1, 247, 479, 247)
+    line(c, 302, 18, 302, 244, GRID)
+    for number, left, right, values, pad in (
+        (1, 128, 255, 296, 40),
+        (2, 311, 438, 479, 30),
+    ):
+        text(c, left, 255, "Earlier larger", 9.0, MUTED)
+        text(c, right, 255, "Later larger", 9.0, MUTED, align="right")
+        place = scale(c, left, right, 18, 244, [-pad, -pad / 2, 0, pad / 2, pad])
+        for i, row in enumerate(rows):
+            y = (232, 204, 182, 160, 138, 101, 79, 57, 35)[i]
+            lead = i == 0
+            single = i > 4
+            tint = RED if lead else BLUE
+            if number == 1:
+                text(c, 1, y - 3.35, row[0], 10.15, tint if lead else INK, lead)
+            triple = row[number]
+            whisker(
+                c,
+                y,
+                place,
+                triple,
+                tint,
+                "target" if lead else "hollow" if single else "dot",
+                3.2,
+            )
+            text(
+                c,
+                values,
+                y - 3.35,
+                rounded(triple[0], 1, True),
+                10.25,
+                tint,
+                True,
+                "right",
+            )
+    line(c, 1, 218, 479, 218, RULE, 0.65)
+    line(c, 1, 125, 479, 125, RULE, 0.65)
+    text(c, 1, 114, "Single instruction", 9.45, MUTED, True)
+    finish(c)
+
+
+def block_choice(out, rows):
+    """One pair of response sets read twice, with gaps beside their raw denominators."""
+    c = chart(
+        out / "block_choice.pdf",
+        144,
+        "First or last eligible block on the same replies",
+    )
+    text(c, 1, 128, "Block", 10.6, INK, True)
+    text(c, 96, 128, "Accepted replies out of 384", 10.6, INK, True)
+    text(c, 344, 128, "4.8 minus 5 (pp)", 10.6, INK, True)
+    line(c, 1, 120, 479, 120)
+    place = scale(c, 71, 277, 47, 115, [0, 96, 192, 288, 384])
+    for (tag, na, nb, t), y in zip(rows[:2], (98, 66), strict=True):
+        text(c, 1, y - 3.5, tag, 10.6, INK, True)
+        line(c, place(na), y, place(nb), y, MUTED, 1.3)
+        for n, x, marker, tint in ((na, nb, "dot", BLUE), (nb, na, "target", RED)):
+            point(c, place(n), y, tint, marker, 3.8)
+            text(
+                c,
+                place(n) + (-8 if n < x else 8),
+                y - 3.5,
+                str(n),
+                10.45,
+                tint,
+                True,
+                "right" if n < x else "left",
+                clear_grid=True,
+            )
+        text(c, 371, y - 3.5, rounded(t[0], 2, True), 10.7, INK, True, "right")
+        text(
+            c,
+            478,
+            y - 3.5,
+            "[" + rounded(t[1], 2) + ", " + rounded(t[2], 2) + "]",
+            10.3,
+            INK,
+            False,
+            "right",
+        )
+    line(c, 1, 25, 479, 25)
+    point(c, 6, 11, BLUE, "dot", 3.5)
+    text(c, 15, 7.4, "Opus 4.8", 10.2, BLUE, True)
+    point(c, 89, 11, RED, "target", 3.5)
+    text(c, 98, 7.4, "Opus 5", 10.2, RED, True)
+    text(c, 205, 7.4, "First minus last", 10.4, INK, True)
+    t = rows[2][-1]
+    text(c, 371, 7.4, rounded(t[0], 2, True), 10.7, INK, True, "right")
+    text(
+        c,
+        478,
+        7.4,
+        "[" + rounded(t[1], 2) + ", " + rounded(t[2], 2) + "]",
+        10.3,
+        INK,
+        False,
+        "right",
+    )
+    finish(c)
+
+
+def reader_replay(out, rows):
+    """A shared axis for all panels makes the last-block sign visible."""
+    c = chart(out / "reader_replay.pdf", 207, "Opus 4.8 minus 5 by extraction rule")
+    text(c, 1, 190, "Selection rule", 10.25, INK, True)
+    text(c, 1, 174, "Gap in pp", 9.9, MUTED)
+    axes = []
+    for x, title in zip(
+        (111, 239, 367), ("Initial", "Transfer", "Matched, assigned"), strict=True
+    ):
+        text(c, x + 45, 190, title, 9.95, INK, True, "center")
+        text(
+            c,
+            x + 45,
+            174,
+            "96 problems" if title != "Transfer" else "48 problems",
+            9.5,
+            MUTED,
+            align="center",
+        )
+        axes.append(scale(c, x, x + 72, 18, 159, [-30, 0, 30, 60]))
+    line(c, 1, 165, 479, 165)
+    for n, (name, *stats) in enumerate(rows):
+        y = (145, 123, 101, 79, 49, 27)[n]
+        text(c, 1, y - 3.4, name, 9.95, INK, n >= 4)
+        for pos, place, t in zip((223, 351, 479), axes, stats, strict=True):
+            color = BLUE if t[0] > 0 else RED
+            whisker(c, y, place, t, color, "dot" if t[0] > 0 else "target", 3.1)
+            text(c, pos, y - 3.4, rounded(t[0], 1, True), 10.0, color, True, "right")
+    for x in (97, 229, 357):
+        line(c, x, 18, x, 160, GRID, 0.45)
+    line(c, 1, 64, 479, 64, RULE, 0.65)
+    finish(c)
+
+
+def instruction_effect(out, rows, differences):
+    """Pair both version counts with the same whole-problem contrast."""
+    c = chart(
+        out / "instruction_effect.pdf",
+        235,
+        "Does requesting code first reduce sensitivity to block selection?",
+    )
+    c.saveState()
+    c.translate(0, 68)
+    text(c, 1, 151, "Token cap", 10.1, INK, True)
+    text(c, 68, 151, "Request", 10.1, INK, True)
+    text(c, 199, 151, "Multiple blocks", 10.1, INK, True, "center")
+    text(c, 199, 136, "4.8          5", 9.8, MUTED, True, "center")
+    text(c, 370, 151, "First gap minus last gap (pp)", 10.1, INK, True, "center")
+    text(c, 370, 136, "Pointwise 95% intervals", 9.5, MUTED, False, "center")
+    line(c, 1, 128, 479, 128)
+    axis = scale(c, 276, 427, 19, 122, [-10, 0, 10, 20, 30, 40, 50])
+    for j, (n, mode, ca, cb, t) in enumerate(rows):
+        y = (110, 87, 55, 32)[j]
+        changed = mode == "Code first"
+        color = RED if changed else BLUE
+        text(c, 1, y - 3.5, n, 10.25, INK)
+        text(c, 68, y - 3.5, mode, 10.15, color, True)
+        text(c, 185, y - 3.5, str(ca), 10.25, INK, True, "right")
+        text(c, 227, y - 3.5, str(cb), 10.25, INK, True, "right")
+        whisker(c, y, axis, t, color, "target" if changed else "dot")
+        text(c, 479, y - 3.5, rounded(t[0], 2), 10.3, color, True, "right")
+    line(c, 1, 71, 479, 71)
+    c.restoreState()
+    line(c, 1, 66, 479, 66, RULE)
+    text(c, 1, 51, "Paired change in H from requesting code first", 10.1, INK, True)
+    text(c, 478, 51, "95% interval", 10.1, INK, True, "right")
+    axis2 = scale(c, 141, 302, 14, 47, [-40, -30, -20, -10, 0, 10])
+    for n, t, y in zip(
+        ("512 tokens", "1,536 tokens"), differences, (39, 21), strict=True
+    ):
+        text(c, 1, y - 3.6, n, 10.1, INK)
+        whisker(c, y, axis2, t, RED, "target")
+        text(c, 353, y - 3.6, rounded(t[0], 2, True), 10.05, INK, True, "right")
+        text(
+            c,
+            478,
+            y - 3.6,
+            "[" + rounded(t[1], 2) + ", " + rounded(t[2], 2) + "]",
+            10.05,
+            INK,
+            False,
+            "right",
+        )
+    finish(c)
+
+
+def scope_effect(out, rows):
+    """Equal point scales for both signed gaps and their difference."""
+    c = chart(
+        out / "scope_effect.pdf", 226, "How wording and explicit tags affect the gaps"
+    )
+    text(c, 1, 210, "Instruction", 10.2, INK, True)
+    axes = []
+    for left, label in [
+        (105, "First gap (pp)"),
+        (234, "Last gap (pp)"),
+        (363, "First minus last (pp)"),
+    ]:
+        text(c, left + 47, 210, label, 10.2, INK, True, "center")
+        axes.append((left, left + 116))
+    line(c, 1, 202, 479, 202)
+    for offset, y0, title in [
+        (0, 186, "Python or unlabeled"),
+        (3, 92, "Python tag required"),
+    ]:
+        text(c, 1, y0, title, 9.45, INK, True)
+        places = []
+        for x, right in axes:
+            if offset == 0:
+                for t in (-40, 0, 40, 80):
+                    xp = x + (t + 40) * 76 / 120
+                    line(c, xp, 108, xp, 178, GRID if t else MUTED, 0.6 if t else 0.95)
+                line(c, x, 108, x + 76, 108, RULE)
+                places.append(lambda v, l=x: l + (v + 40) * 76 / 120)
+            else:
+                places.append(scale(c, x, x + 76, 17, 84, [-40, 0, 40, 80]))
+        for i, (label, *metrics) in enumerate(rows[offset : offset + 3]):
+            y = y0 - 19 - 22 * i
+            text(c, 1 if not i else 10, y - 3.4, label, 10.1, INK, i == 0)
+            for t, place, (_, right) in zip(metrics, places, axes, strict=True):
+                shade = BLUE if t[0] > 0 else RED
+                shape = "target" if t[0] < 0 else "dot"
+                whisker(c, y, place, t, shade, shape, 2.9)
+                text(
+                    c,
+                    right,
+                    y - 3.4,
+                    rounded(t[0], 1, True),
+                    10.05,
+                    shade,
+                    True,
+                    "right",
+                )
+    finish(c)

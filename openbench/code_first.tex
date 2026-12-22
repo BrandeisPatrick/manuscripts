@@ -1,0 +1,23 @@
+\section{What changes when we ask for code first?}
+\label{sec:policy}
+
+The transfer panel lets us change the request while holding the problems fixed. Each release answered two coding prompts per problem under four conditions. We varied the limit between 512 and 1,536 tokens. We also tested adding the instruction below. We collected these replies to test function extraction before studying which block to select.
+
+\begin{quote}\small
+Start with the Python code itself. Put any explanation after the complete function.
+\end{quote}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{generated/instruction_effect.pdf}
+\caption{\textbf{Asking for code first reduced the number of replies with multiple blocks.} Counts are out of 96 per release on 48 problems. At right, $H$ is the 4.8-minus-5 gap for the first eligible block minus the corresponding gap for the last block. Below, negative values mean that requesting code first reduced $H$. Intervals are paired and pointwise 95\%.}
+\label{fig:request}
+\end{figure}
+
+\lead{Changing the request.} At 512 tokens, asking for code first reduced the number of replies with multiple eligible blocks from 47 to three at 4.8 and from 17 to zero at 5. The first and last selectors then accepted 96 and 93 replies at 4.8. Both accepted 93 at 5. The gap difference fell from 31.25 to 3.125 points.
+
+\lead{Changing the limit.} Under the standard request, tripling the cap reduced $H$ to \vobs{longh} points. The first and last gaps then both favored 5 ($-1.04$ and $-12.50$ points). The total number of disagreements \emph{rose} from 64 to 73 out of 192 replies. A smaller difference between releases need not mean the selectors agreed more often. The effect of requesting code first on $H$ was \vobs{interacth} points less negative at the higher limit \cobs{interacth}.
+
+\lead{What the original test found.} The planned outcome on this panel was a function anywhere the primary parser could extract it. At 512 tokens the standard request yielded 96 successes at 4.8 and 93 at 5. The gap was also 3.125 points, but on a different measure. Only two problems accounted for the three misses. The adjusted interval $[0,9.375]$ reached zero, missing the required positive lower bound. Both releases reached 96 of 96 in the other three conditions (Appendix~\ref{sec:intervene}).
+
+\lead{A limit on transfer.} Under the standard 512-token request, requiring Python tags leaves only two replies with multiple eligible blocks at 4.8 and one at 5. Then $H=$\vobs{tagpaneltransfer} points \cobs{tagpaneltransfer}, compared with \vobs{tagpanelfirst} and \vobs{tagpanelmatched} points on the initial and assigned matched panels under the same label rule. The large reduction with code first concerns a reader that allows unlabeled blocks.

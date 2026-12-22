@@ -1,11 +1,11 @@
 # Manuscripts
 
-Working papers, with typeset and reflowable editions, source files and links to the experiments.
+Working papers with typeset and reflowable editions, source files and links to the experiments.
 
-### [Response Openings and Code Extraction Across Six Claude Opus Releases](openbench/paper.pdf)
+### [Which Code Block Counts? Comparing Claude Opus 4.8 and 5](openbench/paper.pdf)
 
 **OpenBench · Working paper · December 2026**
 
-The largest observed change in openings came from 4.7 to 4.8. The initial code extraction gap between 4.8 and 5 shrank on held-out problems and failed the replication test. The gap in early definitions grew only at the 128-character cutoff. Requiring a complete, parseable block widened the extraction gap in both studies. The study covers 9,024 Opus requests and calibration on open checkpoints.
+On the same sets of coding replies, selecting the first or last eligible block changed the measured gap between Opus 4.8 and 5 by 61.72 percentage points. The pooled ranking reversed when unlabeled blocks were eligible. Requiring a Python label removed that reversal. The study measures static function extraction.
 
-[Read the PDF](openbench/paper.pdf) · [Read as text](openbench/generated/paper.md) · [Figures and values](openbench/generated/figures.md) · [Methods and reproduction](openbench/) · [Data](https://github.com/BrandeisPatrick/openbench/tree/07af27dc8ea0a305eac285a1b261ae46b84db984/experiments/shift)
+[PDF](openbench/paper.pdf) · [Reflowable text](openbench/generated/paper.md) · [Figure values](openbench/generated/figures.md) · [Reading guide and reproduction](openbench/) · [Data](https://github.com/BrandeisPatrick/openbench/tree/3c0a593f7b65849259b8a034b45dea58163583d9/experiments/confirm)

@@ -3,7 +3,14 @@
 import re
 
 HEADERS = {
+    "panels": "Panel|Problems|Draws per prompt|API calls|Audited replies|Design",
+    "blockloss": "Panel|First 4.8|First 5|Last 4.8|Last 5|First gap|Last gap|Difference|Adjusted interval",
+    "mechanism": "Position|Opus|Multiple|First|Last|First only|Last only|First minus last",
+    "blocktypes": "Opus|None|One|Multiple|One, accepted|Multiple, first accepted|Multiple, last accepted",
+    "content": "Opus|Disagreements|Syntax failure|Matching call|Other parseable block",
     "adjacent": "Panel|Measure|4.7 to 4.8|4.8 to 5|5 to 5.5|Middle minus earlier [95% CI]|Middle minus later [95% CI]",
+    "newcontrasts": "Measure|4.7 to 4.8|4.8 to 5|5 to 5.5|Contrast|Estimate|98.75% interval",
+    "newcounts": "Opus|Capped|Definition by 128|Function|Strict|Closing fence alone|Remaining difference",
     "checks": "Predicted property|Difference|98.75% interval",
     "markers": "Opus|Solve, early|Solve, anywhere|Code fence first|Early definition|Rewrite heading|Question mark",
     "versions": "Opus|Requests|Input tokens|Output tokens|Capped|Short|Empty",
@@ -28,6 +35,10 @@ EQUATIONS = [
 CITATIONS = {
     "chen": "Chen et al.",
     "leekang": "Lee and Kang",
+    "outputbias": "Macedo et al.",
+    "livecode": "Jain et al.",
+    "cheap": "Chauvin et al.",
+    "regression": "Sheng and Lu",
     "dn": "Li et al.",
     "wu": "Wu et al.",
     "ma": "Ma et al.",
@@ -72,20 +83,35 @@ def render(root, out):
     refs = {}
     counts = {"fig": 0, "tab": 0}
 
-    def number(i):
-        return str(i) if i <= 8 else chr(65 + i - 9)
-
+    # Follow the section commands in the source, including appendices with several files.
+    headers = {}
+    appendix_start = (
+        len(re.findall(r"\\input\{([a-z_]+)\}", paper.split(r"\appendix")[0])) + 2
+    )
+    counters = [0, 0, 0]
     for i, source in enumerate(parts, 1):
-        for match in re.finditer(r"\\label\{([\w:]+)\}", source):
-            name = match[1]
-            tag = name.split(":")[0]
-            if tag in counts:
-                counts[tag] += 1
-                refs[name] = str(counts[tag])
-            else:
-                n = source[: match.start()].count(r"\subsection{")
-                refs[name] = number(i) + (f".{n}" if n else "")
-    if counts != {"fig": 5, "tab": 14} or len(plots) != 5:
+        if i == appendix_start:
+            counters = [0, 0, 0]
+        for line in source.splitlines():
+            section = re.match(r"\\((?:sub){0,2}section)\{(.*)\}", line)
+            if section:
+                depth = section[1].count("sub")
+                counters[depth] += 1
+                for j in range(depth + 1, 3):
+                    counters[j] = 0
+                primary = (
+                    str(counters[0]) if i < appendix_start else chr(64 + counters[0])
+                )
+                key = ".".join([primary, *map(str, counters[1 : depth + 1])])
+                headers[i, line] = (depth, key, section[2])
+            for name in re.findall(r"\\label\{([\w:]+)\}", line):
+                tag = name.split(":")[0]
+                if tag in counts:
+                    counts[tag] += 1
+                    refs[name] = str(counts[tag])
+                else:
+                    refs[name] = key
+    if counts != {"fig": 11, "tab": 21} or len(plots) != 11:
         raise ValueError("Figure or table count changed")
 
     def clean(text):
@@ -125,6 +151,7 @@ def render(root, out):
         for old, new in (
             (r"\,", " "),
             (r"\%", "%"),
+            (r"\#", "#"),
             (r"\times", " × "),
             (r"\to", "→"),
             (r"\theta_0", "θ₀"),
@@ -162,14 +189,14 @@ def render(root, out):
         return "\n".join("| " + " | ".join(row) + " |" for row in data)
 
     result = [
-        "# Response Openings and Code Extraction Across Six Claude Opus Releases",
+        "# Which Code Block Counts? Comparing Claude Opus 4.8 and 5",
         "OpenBench · Working paper · December 2026 · [Typeset paper](../paper.pdf)",
         "## Abstract",
         clean(abstract),
     ]
     eq = 0
     for i, source in enumerate(parts, 1):
-        if i == 9:
+        if i == appendix_start:
             result.extend(
                 [
                     "## References",
@@ -181,18 +208,19 @@ def render(root, out):
                     ),
                 ]
             )
-        sub = 0
         quoted = False
         lines = iter(source.splitlines())
         for line in lines:
             if not line.strip():
                 continue
-            if line.startswith(r"\section{"):
-                result.append("## " + number(i) + ". " + clean(line[9:-1]))
-            elif line.startswith(r"\subsection{"):
-                sub += 1
+            if (i, line) in headers:
+                depth, key, heading = headers[i, line]
                 result.append(
-                    "### " + number(i) + "." + str(sub) + " " + clean(line[12:-1])
+                    "#" * (2 + depth)
+                    + " "
+                    + key
+                    + (". " if depth == 0 else " ")
+                    + clean(heading)
                 )
             elif line.startswith((r"\begin{table}", r"\begin{figure}")):
                 isfig = "figure" in line

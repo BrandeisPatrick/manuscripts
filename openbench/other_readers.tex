@@ -1,0 +1,21 @@
+\section{How published selectors compare}
+\label{sec:other}
+
+We began with a rule that extracts individual functions and a stricter rule that requires a complete block. We then \href{https://github.com/BrandeisPatrick/openbench/blob/83ee0a74fbba79ded6d368b2a10baaa31f0783d2/experiments/confirm/readers.md}{specified two additional readers} using an existing Markdown parser and a published block selector. Their disagreement led to the first-versus-last comparison.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{generated/reader_replay.pdf}
+\caption{\textbf{The observed 4.8-to-5 gap can change sign without another model call.} Circles give higher acceptance at 4.8 and diamonds at 5. Standard 512-token requests with 384, 96 and 384 replies per release in panel order. Bars use 200,000 draws for pointwise 95\% intervals. Figures in Appendix~\ref{sec:replication} use 20,000 draws, so interval endpoints can differ slightly. Table~\ref{tab:losses} uses wider adjusted intervals. Matched uses assigned positions, separate from Figure~\ref{fig:block}. The two rows below the line change only the selected block.}
+\label{fig:readers}
+\end{figure}
+
+\lead{Function and Any complete.} Function can isolate a qualifying definition from plain text or an unfinished block. Any complete accepts a reply if at least one eligible block passes. This stricter rule also requires any surrounding code in that block to parse. In the matched panel the 4.8-to-5 loss increased from \vobs{newloss} to \vobs{newstrict} points.
+
+\lead{CommonMark.} The \href{https://spec.commonmark.org/0.31.2/\#fenced-code-blocks}{CommonMark specification} lets an unfinished fence extend to the end of its containing block or document. We used \href{https://markdown-it-py.readthedocs.io/en/latest/using.html}{markdown-it-py} 4.4.0 with the CommonMark preset. We accepted any fenced block with a Python or empty label whose full contents pass. The matched gap was \vobs{commongap} points.
+
+\lead{Last pair.} We applied the \href{https://github.com/LiveCodeBench/LiveCodeBench/blob/28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24/lcb_runner/utils/extraction_utils.py\#L3-L16}{default extraction rule} from LiveCodeBench \citep{livecode}. It takes the text between the last two lines containing three consecutive backticks. With fewer than two it returns no code. This span need not delimit a valid Python block. We used our own prompts and static function criterion. These results are not LiveCodeBench scores.
+
+The last-pair rule accepted 80 matched replies at 4.8 and 118 at 5. Relative to Any complete, its gap moved by \vobs{wholeselect} points in favor of 5 (63-comparison interval \cobs{wholeselect}). Restricting selection to valid, complete fences still produced the pattern in Table~\ref{tab:losses}. An unmatched delimiter alone cannot explain it.
+
+\lead{A second published selector.} A post hoc comparison uses the \href{https://github.com/huggingface/cadgenbench/blob/33304cf771fc5639144b1df9611e347251052cf8/src/cadgenbench/baseline/agent.py\#L53-L56}{CADGenBench Python pattern}, which takes the first fenced span with a lowercase Python tag. On the opposite-position replies it gave 353 versus 161 successes. Last pair gave 76 versus 120. These gaps differed by \vobs{external} points \cobs{external} (pointwise 95\%). Unlike the controlled change in Table~\ref{tab:losses}, these rules also differ in how they recognize delimiters and labels. Neither benchmark's full evaluation was run.

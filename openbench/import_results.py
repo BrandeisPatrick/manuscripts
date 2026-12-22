@@ -9,12 +9,21 @@ from collections import Counter
 from itertools import pairwise
 from pathlib import Path
 
-from figures import controls, delivery, heldout, repeatability, transitions
+from block_audit import build as audit_blocks
+from figures import (
+    controls,
+    delivery,
+    heldout,
+    matched_steps,
+    positions,
+    repeatability,
+    transitions,
+)
 from reading import render
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "generated"
-DEFAULT = "07af27dc8ea0a305eac285a1b261ae46b84db984"
+DEFAULT = "3c0a593f7b65849259b8a034b45dea58163583d9"
 VERSIONS = {"45": "4.5", "46": "4.6", "47": "4.7", "48": "4.8", "5": "5", "55": "5.5"}
 PAIRS = list(pairwise(VERSIONS))
 FROZEN = "6d4883b469c963e2faba8467cdf6ed081b20da55"
@@ -76,6 +85,15 @@ def build(ob):
         "shift.windows",
         "shift.placement",
         "delivery.steps",
+        "confirm.analysis",
+        "confirm.boundary",
+        "confirm.diagnostics",
+        "confirm.components",
+        "confirm.readers",
+        "confirm.selection",
+        "confirm.stress",
+        "confirm.scope",
+        "confirm.fallback",
     ):
         subprocess.run(
             [sys.executable, "-m", "experiments." + task],
@@ -110,6 +128,72 @@ def build(ob):
     api = index(shift + "opus_intervals.csv", "panel measure")
     observed = index(shift + "opus_observed.csv", "model panel task spec")
     open_rows = index(shift + "open_windows.csv", "panel comparison size measure")
+    fresh_path = "confirm/results/"
+    matched = index(fresh_path + "intervals.csv", "scope measure")
+    replicated = doc(fresh_path + "decision.json")
+    plan = doc(fresh_path + "inputs.json")
+    new_levels = index(fresh_path + "levels.csv", "model scope")
+    boundary = index(fresh_path + "boundary_intervals.csv", "scope measure")
+    wording = index(fresh_path + "wording.csv", "instruction position measure")
+    stops = index(fresh_path + "stops.csv", "model stop")
+    panels = index(fresh_path + "panels.csv", "measure")
+    parts = index(fresh_path + "decomposition.csv", "measure")
+    raw_products = doc(fresh_path + "components.json")
+    for f in ("code_kernels.csv", "task_products.csv"):
+        read(fresh_path + f)
+        assert files[fresh_path + f] == raw_products[f]
+    assert len(wording) == 49 and len(stops) == 12
+    assert sum(int(r["n"]) for r in stops.values()) == 1536
+    assert (
+        sum(int(r["n"]) for (v, reason), r in stops.items() if reason == "end_turn")
+        == 628
+    )
+    assert all(
+        r["function"] == r["n"]
+        for (v, reason), r in stops.items()
+        if reason == "end_turn"
+    )
+    assert [
+        int(stops[v, "max_tokens"]["n"]) - int(stops[v, "max_tokens"]["function"])
+        for v in ("47", "48", "5", "55")
+    ] == [3, 13, 62, 162]
+    for (metric,), r in panels.items():
+        assert (
+            abs(float(r["matched"]) - float(matched["assigned", metric]["mean"])) < 1e-9
+        )
+    cuts = rows(fresh_path + "boundary_items.csv")
+    additional = index(fresh_path + "additional.csv", "measure")
+    slices = index(fresh_path + "slices.csv", "sample")
+    signs = index(fresh_path + "signs.csv", "sign_D sign_L")
+    assert len(signs) == 9 and sum(int(r["n"]) for r in signs.values()) == 96
+    assert int(signs["1", "1"]["n"]) == 29
+    assert sum(int(r["n"]) for k, r in signs.items() if k[1] == "0") == 54
+    assert int(slices["full_code",]["n"]) == 70 and int(slices["full_all",]["n"]) == 23
+    assert sum(int(r["changed_core"]) for r in cuts) == 836
+    assert sum(int(r["changed_core_code"]) for r in cuts) == 300
+    assert sum(int(r["changed_extra"]) for r in cuts) == 307
+    assert sum(r["refused"] for r in replicated["usage"].values()) == 11
+    assert sum(r["capped"] for r in replicated["usage"].values()) == 1926
+    read("confirm/protocol.md")
+    read("confirm/situations.tsv")
+    assert len(cuts) == 96
+    assert len(new_levels) == 24
+    assert [r["n"] for r in plan["acquisition"]] == [3072, 1536, 1024, 512]
+    assert sum(r["n"] for r in replicated["usage"].values()) == replicated["n"] == 6144
+    assert set(replicated["primary"]) == {"D", "L", "P", "E"}
+    assert [r["k"] for r in matched.values()].count("4") == 4
+
+    def fresh_stat(name, scope="assigned"):
+        return interval(matched[scope, name])
+
+    for name, decision_interval in replicated["primary"].items():
+        est = fresh_stat(name)
+        assert list(est) == decision_interval
+        assert int(matched["assigned", name]["k"]) == 4
+        assert (est[2] < 0 if name == "E" else est[1] > 0) == replicated["checks"][name]
+    assert replicated["reversal"] == all(replicated["checks"][k] for k in ("D", "L"))
+    for key, r in boundary.items():
+        assert abs(float(r["frozen"]) - fresh_stat(key[1], key[0])[0]) < 1e-10
     gate = doc(shift + "open_gate.json")
     decision = doc(shift + "opus_decision.json")
     exposure = doc(shift + "opus_inputs.json")
@@ -161,7 +245,7 @@ def build(ob):
         (
             "Except where marked, intervals are pointwise 95% percentile intervals from 20,000 paired bootstrap draws. "
             "The unit of resampling is a situation within topic. The release comparison uses responses "
-            "under a 512-token ceiling. Figure 4 includes a second budget and Figure 5 uses shorter open-model responses."
+            "under a 512-token ceiling. Figures 4 and 9 include a second budget. Figure 11 uses shorter open-model responses. Figure 2 uses a discrete convolution. Figure 3 uses 200,000 draws. Some estimates also appear in the original study figures with 20,000 draws, so their 95% percentile endpoints can differ slightly. The samples and point estimates are identical in those comparisons."
         ),
         "",
     ]
@@ -172,7 +256,45 @@ def build(ob):
     def link(path, desc="Numerical source"):
         guide.extend(["", f"[{desc}]({filebase}/{path})", ""])
 
-    title(1, "Opening change and loss of extractable functions")
+    audit_numbers = audit_blocks(
+        out=OUT,
+        index=index,
+        doc=doc,
+        read=read,
+        rows=rows,
+        show=show,
+        value=value,
+        ci=ci,
+        describe=describe,
+        interval=interval,
+        table=table,
+        title=title,
+        guide=guide,
+        link=link,
+    )
+    title(5, "Coding replies on the 96 new problems")
+    guide.extend(
+        [
+            "Matched replication at 512 tokens, assigned positions. Each release contributed 384 coding replies. Measure A compares the first 128 normalized characters using scaled squared MMD. B and C give percentage point losses for a standalone function and a function in a complete parseable code block. Both use the full reply. The final update provides context for the two planned comparisons. Bars show pointwise 95% intervals.",
+            "",
+            "| Opus update | A. Opening distance | B. Function loss | C. Strict loss |",
+            "|---|---:|---:|---:|",
+        ]
+    )
+    fresh_steps = []
+    for name, key in (
+        ("4.7 to 4.8", "earlier"),
+        ("4.8 to 5", "selected"),
+        ("5 to 5.5", "later"),
+    ):
+        estimates = [fresh_stat(k + "_" + key) for k in ("distance", "loss", "strict")]
+        fresh_steps.append((name, *estimates))
+        guide.append(
+            "| " + name + " | " + " | ".join(describe(x) for x in estimates) + " |"
+        )
+    matched_steps(OUT, fresh_steps)
+    link(fresh_path + "intervals.csv", "Single-step intervals and paired comparisons")
+    title(7, "Opening change and loss of extractable functions in the first study")
     guide.extend(
         [
             (
@@ -214,42 +336,7 @@ def build(ob):
     transitions(OUT, fig1)
     table("transitions", edges)
     link(code + "transition_checks.csv")
-    fig3 = []
-    title(2, "Repeatability of openings")
-    guide.extend(
-        [
-            (
-                "C is the mean similarity of two rewrite openings minus that for solving and "
-                "programming, averaged over both specifications and 96 situations. The right column "
-                "of the figure compares individual tasks between 4.8 and 5. All quantities use a "
-                "100-point similarity scale."
-            ),
-            "",
-            "| Opus | C | Solve | Code | Rewrite |",
-            "|---|---:|---:|---:|---:|",
-        ]
-    )
-    for v, name in VERSIONS.items():
-        c = api_score("c_" + v)
-        task = [api_score("a_" + t + "_" + v)[0] for t in ("solve", "code", "rewrite")]
-        assert abs(c[0] - task[2] + 0.5 * (task[0] + task[1])) < 1e-8
-        fig3.append((name, c, task))
-        guide.append(
-            f"| {name} | {describe(c)} | " + " | ".join(show(x) for x in task) + " |"
-        )
-    guide.extend(
-        [
-            "",
-            "5 minus 4.8 in solve, code and rewrite order is "
-            + ", ".join(
-                show(b - a) for a, b in zip(fig3[3][2], fig3[4][2], strict=True)
-            )
-            + ".",
-        ]
-    )
-    repeatability(OUT, fig3)
-    link(shift + "opus_intervals.csv")
-    title(3, "What the code budget leaves visible")
+    title(8, "What the code budget leaves visible")
     guide.extend(
         [
             (
@@ -305,7 +392,7 @@ def build(ob):
     def observed2(v, n, arm, metric, spec="both"):
         return int(fresh[v, n, arm, spec, metric]["total"])
 
-    title(4, "Release gaps and changes within Opus 5")
+    title(9, "Release gaps and changes within Opus 5")
     guide.extend(
         [
             "A. Each gap is the 4.8 rate minus the 5 rate in percentage points at 512 tokens with the standard request. The first study has 384 replies per release, the follow-up 96. Each release answered 96 problems initially and 48 on transfer. The primary transfer test failed. Intervals are pointwise 95% except the held-out function estimate, which uses the planned 98.33% interval.",
@@ -365,7 +452,87 @@ def build(ob):
         trial.append([*row, hits])
     heldout(OUT, effects, trial)
     link(code + "heldout_levels.csv")
-    title(5, "Open checkpoints with a known switch")
+    title(6, "Does moving the instructions change which update stands out?")
+    guide.extend(
+        [
+            "Compare 4.8 to 5 with 4.7 to 4.8 on 96 fresh problems. Both columns subtract the earlier step from the middle step. A negative number favors a larger change on the earlier step. The first column is the negative of D. The second is L. The first five rows use 384 coding replies per release with a 512-token cap.",
+            "",
+            "The assigned row uses each problem’s original pair of positions and 98.75% intervals. The next four rows place each of Code 1 and Code 2 before or after the problem on every problem. They share replies and have pointwise 95% intervals.",
+            "",
+            "| Code 1 / Code 2 | A. Opening distance difference (MMD² × 50) | B. Extraction loss difference (percentage points) |",
+            "|---|---:|---:|",
+        ]
+    )
+    overlays = []
+    for arm, label in (
+        ("assigned", "Assigned mix"),
+        ("before_before", "Before / before"),
+        ("before_after", "Before / after"),
+        ("after_before", "After / before"),
+        ("after_after", "After / after"),
+    ):
+        point, left, right = fresh_stat("D", arm)
+        a = -point, -right, -left
+        b = fresh_stat("L", arm)
+        overlays.append((label, a, b))
+        guide.append(f"| {label} | {describe(a)} | {describe(b)} |")
+    guide.extend(
+        [
+            "",
+            "The four single-instruction rows below use the same replies, 192 per release in each row. These post hoc estimates use pointwise 95% intervals.",
+            "",
+            "| Individual instruction | A. Opening distance difference | B. Extraction loss difference |",
+            "|---|---:|---:|",
+        ]
+    )
+    for spec in ("1", "2"):
+        for side in ("before", "after"):
+            label = f"Code {spec} {side}"
+            point, left, right = interval(wording[spec, side, "D"])
+            a = -point, -right, -left
+            b = interval(wording[spec, side, "L"])
+            overlays.append((label, a, b))
+            guide.append(f"| {label} | {describe(a)} | {describe(b)} |")
+    positions(OUT, overlays)
+    link(fresh_path + "wording.csv", "Breakdown by individual instruction")
+    link(fresh_path + "intervals.csv", "Paired intervals by placement")
+    link(fresh_path + "levels.csv", "Counts by version")
+    fig3 = []
+    title(10, "Repeatability of openings")
+    guide.extend(
+        [
+            (
+                "C is the mean similarity of two rewrite openings minus that for solving and "
+                "programming, averaged over both specifications and 96 situations. The right column "
+                "of the figure compares individual tasks between 4.8 and 5. All quantities use a "
+                "100-point similarity scale."
+            ),
+            "",
+            "| Opus | C | Solve | Code | Rewrite |",
+            "|---|---:|---:|---:|---:|",
+        ]
+    )
+    for v, name in VERSIONS.items():
+        c = api_score("c_" + v)
+        task = [api_score("a_" + t + "_" + v)[0] for t in ("solve", "code", "rewrite")]
+        assert abs(c[0] - task[2] + 0.5 * (task[0] + task[1])) < 1e-8
+        fig3.append((name, c, task))
+        guide.append(
+            f"| {name} | {describe(c)} | " + " | ".join(show(x) for x in task) + " |"
+        )
+    guide.extend(
+        [
+            "",
+            "5 minus 4.8 in solve, code and rewrite order is "
+            + ", ".join(
+                show(b - a) for a, b in zip(fig3[3][2], fig3[4][2], strict=True)
+            )
+            + ".",
+        ]
+    )
+    repeatability(OUT, fig3)
+    link(shift + "opus_intervals.csv")
+    title(11, "Open checkpoints with a known switch")
     guide.extend(
         [
             (
@@ -389,7 +556,18 @@ def build(ob):
         guide.append(f"| {name} | {describe(q)} |")
     controls(OUT, fig2)
     link(shift + "open_windows.csv")
-    (OUT / "figures.md").write_text("\n".join(guide))
+    labels = [
+        (int(row.split()[2].rstrip(".")), idx)
+        for idx, row in enumerate(guide)
+        if row.startswith("## Figure ")
+    ]
+    assert sorted(n for n, i in labels) == list(range(1, 12))
+    ordered = guide[: labels[0][1]]
+    for _, i, end in sorted(
+        (n, i, j) for (n, i), (_, j) in pairwise([*labels, (0, len(guide))])
+    ):
+        ordered.extend(guide[i:end])
+    (OUT / "figures.md").write_text("\n".join(ordered))
 
     table(
         "checks",
@@ -571,7 +749,119 @@ def build(ob):
         assert show(old_score["A", size + "_mopd", size + "_mix"]["mean"]) == x
     for v, x in (("q8_mopd", "59.0"), ("q8_mix", "93.5")):
         assert show(bad[v, "test", "all"]["invalid"], 1) == x
-    numbers = {}
+    numbers = dict(audit_numbers)
+    for k, tag in [
+        ("D", "d"),
+        ("L", "l"),
+        ("P", "p"),
+        ("E", "e"),
+        ("loss_later", "late"),
+    ]:
+        numbers["panel" + tag] = interval(panels[k,])
+    for term in ("within", "cross"):
+        numbers["repl" + term] = interval(parts[term,])
+    for spec in ("1", "2"):
+        for k in ("D", "L"):
+            numbers["swap" + spec + k.lower()] = interval(
+                wording[spec, "after_minus_before", k]
+            )
+            numbers["single" + spec + k.lower()] = interval(wording[spec, "after", k])
+    numbers["interaction"] = interval(wording["0", "interaction", "D"])
+    numbers["binarymarker"] = interval(
+        additional["binary_def128_middle_minus_earlier",]
+    )
+    assert abs(interval(parts["D",])[0] - fresh_stat("D")[0]) < 1e-8
+    for name, label in [
+        ("middle_minus_later_function", "lastloose"),
+        ("middle_minus_later_strict", "laststrict"),
+        ("middle_minus_later_parser_change", "lastrules"),
+        ("L_credit_refusals", "refusalcredit"),
+        ("binary_function_middle_minus_earlier", "binarychange"),
+    ]:
+        numbers[label] = interval(additional[name,])
+    for k in ("D", "L", "P"):
+        numbers["pooled" + k.lower()] = fresh_stat(k, "all_positions")
+    for k in ("D", "L"):
+        numbers["fixed" + k.lower()] = fresh_stat(k, "before_after")
+        numbers["swapped" + k.lower()] = fresh_stat(k, "after_before")
+        numbers["subset" + k.lower()] = fresh_stat(k, "subset_before_after")
+    descriptions = {}
+    for label, scope, key in [
+        ("shortall", "full_all", "E"),
+        ("shortcode", "full_code", "D"),
+        ("shortloss", "full_code", "L"),
+    ]:
+        descriptions[label] = float(slices[scope,][key])
+    assert [
+        int(new_levels[v, "assigned"]["refusal"]) for v in ("47", "48", "5", "55")
+    ] == [0, 0, 9, 0]
+    assert [
+        int(new_levels[v, "assigned"]["function"]) for v in ("47", "48", "5", "55")
+    ] == [381, 371, 313, 222]
+    assert [
+        int(new_levels[v, "assigned"]["strict"]) for v in ("47", "48", "5", "55")
+    ] == [360, 336, 158, 121]
+    assert [
+        int(new_levels[v, "assigned"]["fence_only"]) for v in ("47", "48", "5", "55")
+    ] == [6, 14, 57, 44]
+    changes = []
+    for caption, source, contrast in (
+        ("Code distance", "distance", "D"),
+        ("Function loss", "loss", "L"),
+        ("Strict loss", "strict", "P"),
+        ("All tasks", "J", "E"),
+    ):
+        x = fresh_stat(contrast)
+        numbers["new" + contrast.lower()] = x
+        values = [
+            fresh_stat(source + "_" + step)[0]
+            for step in ("earlier", "selected", "later")
+        ]
+        changes.append(
+            [
+                caption,
+                *(value(v) for v in values),
+                "$" + contrast + "$",
+                value(x[0]),
+                ci(x),
+            ]
+        )
+    table("newcontrasts", changes)
+    counts = []
+    for v in ("47", "48", "5", "55"):
+        r = new_levels[v, "assigned"]
+        assert int(r["n"]) == 384
+        caps, early, loose, strict, closable = [
+            int(r[k]) for k in ("cap", "early", "function", "strict", "fence_only")
+        ]
+        assert loose >= strict + closable
+        counts.append(
+            [
+                VERSIONS[v],
+                caps,
+                early,
+                loose,
+                strict,
+                closable,
+                loose - strict - closable,
+            ]
+        )
+    table("newcounts", counts)
+    for metric, name in [
+        ("loss_selected", "loss"),
+        ("strict_selected", "strict"),
+        ("loss_reclosed", "close"),
+        ("fence_contribution", "fence"),
+        ("loss_earlier", "early"),
+        ("loss_later", "late"),
+    ]:
+        numbers["new" + name] = fresh_stat(metric)
+    for name in ("D", "L", "P"):
+        numbers["order" + name.lower()] = fresh_stat(name, "order_difference")
+    for name in ("D", "E"):
+        numbers["exact" + name.lower()] = interval(boundary["assigned", name])
+        for w in ("32", "64"):
+            numbers["new" + name.lower() + w] = fresh_stat(name, "width" + w)
     for k in (
         "excess",
         "b",
@@ -928,6 +1218,10 @@ def build(ob):
         + "/experiments/shift/protocol.md}",
         r"\newcommand{\revision}{" + rev[:9] + "}",
     ]
+    for k, point in descriptions.items():
+        links.append(
+            r"\expandafter\def\csname ob" + k + r"\endcsname{" + value(point) + "}"
+        )
     for k, vals in numbers.items():
         links.append(
             r"\expandafter\def\csname ob" + k + r"\endcsname{" + value(vals[0]) + "}"
@@ -941,7 +1235,12 @@ def build(ob):
     )
     render(ROOT, OUT)
     print(
-        "Verified data at", rev, len(files), "source files", len(numbers), "estimates"
+        "Verified data at",
+        rev,
+        len(files),
+        "source files",
+        len(numbers) + len(descriptions),
+        "estimates",
     )
 
 

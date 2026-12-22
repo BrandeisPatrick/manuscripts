@@ -1,0 +1,31 @@
+\section{Would opening changes flag the same update?}
+\label{sec:replication}
+
+Our original study asked whether the move to Opus 5 stood out in the first 128 characters. We measured task-specific shifts shared by two instructions across solving, coding and rewriting. This test failed (Appendices~\ref{sec:design} and~\ref{sec:changes}). Coding alone suggested another question. When comparing two successive updates, does the larger change in the opening coincide with the larger drop in function extraction?
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{generated/matched_steps.pdf}
+\caption{\textbf{The earlier update moved coding openings more. The next reduced function extraction more.} Matched panel, assigned positions, 384 replies per release. A measures opening distance using scaled squared maximum mean discrepancy (MMD). B and C give drops in Function and Any complete (strict) at 512 tokens. The ordering test covers the first two updates. Intervals here are pointwise 95\%.}
+\label{fig:replicated}
+\end{figure}
+
+\lead{A test on new problems.} We \href{https://github.com/BrandeisPatrick/openbench/blob/efc9a0ad03b617b3e8731450a52dff72bebf3fe3/experiments/confirm/protocol.md}{specified} two necessary conditions before collecting the matched panel. Opening distance had to be larger from 4.7 to 4.8 than from 4.8 to 5 ($D>0$), and extraction loss larger on the second step ($L>0$). Both adjusted lower bounds had to exceed zero. We also tested whether strict scoring widened the gap ($P>0$) and predicted negative task-specific excess ($E<0$) after the original positive prediction failed.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{The four planned contrasts on the assigned prompts.} The first three numeric columns show individual updates. $D$ compares the first coding distance with the second. $L$ compares the second function loss with the first. $P$ compares strict with primary loss on the middle update. $E$ subtracts the mean of the outer changes from the middle $J$. Losses are in percentage points.}
+\label{tab:newcontrasts}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrcrr@{}}
+\toprule
+Measure & 4.7 to 4.8 & 4.8 to 5 & 5 to 5.5 & Contrast & Estimate & 98.75\% interval\\
+\midrule
+\rows{newcontrasts}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{The scale of the discrepancy.} The cap count rose by 176 and then 76 replies. Yet the number of extractable functions fell by only 10 and then 58. Among replies with a definition marker by character 128, successes fell from 342 to 104 to 17. Successes without that marker rose from 39 to 267 to 296. These gains offset 228 of the first 238 early losses and only 29 of the next 87. These are net counts (Appendix~\ref{app:matched}).
+
+\lead{Scope of the ordering.} All four bounds cleared zero in the specified direction. The first two contrasts describe averages. Only 29 of 96 problems showed both signs, with 54 ties on extraction loss. The final step had the largest observed function loss, \vobs{newlate} points. Its difference from the middle step was uncertain (middle minus last \vobs{lastloose} \cobs{lastloose}).

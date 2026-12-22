@@ -1,35 +1,17 @@
-\section{What changed in the visible responses?}
+\subsection{Moving the instructions on the same problems}
 \label{sec:why}
-\subsection{The location of the requested information}
 
-The reference number appeared early in 345 solutions at 4.7 and 125 at 4.8. It appeared somewhere in 377 and 379 replies. Its position changed far more than its frequency.
+In the first study, one group of 24 problems seemed to contradict the overall pattern. With Code 1 before the facts and Code 2 after, $D$ was \vobs{matchearlier} \cobs{matchearlier}, versus \vobs{codeopening} overall. This split changed the problems along with the placement. In the replication we added 1,536 requests so each coding instruction appeared on both sides of the same facts, in separate calls.
 
-\begin{table}[!ht]
-\centering\small
-\caption{\textbf{A marker can move beyond the first 128 characters.} Each cell counts replies out of 384 in its task. We look for the reference number in the first 128 characters or anywhere, an initial code fence or an early function marker, and an initial Markdown heading or a question mark anywhere. A matching number can occur in a wrong answer.}
-\label{tab:markers}
-\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
-\toprule
-&\multicolumn{2}{c}{Solve}&\multicolumn{2}{c}{Code}&\multicolumn{2}{c}{Rewrite}\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
-Opus&Early&Anywhere&Starts with fence&Early \texttt{def}&Heading&Question mark\\
-\midrule
-\rows{markers}
-\bottomrule
-\end{tabular*}
-\end{table}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{generated/positions.pdf}
+\caption{\textbf{All four pairs of positions show the same ordering when we average the two instructions.} Both panels plot 4.8-to-5 change minus 4.7-to-4.8 change. Left indicates the earlier change was larger. Right indicates the later one was larger. A shows $-D$ in scaled squared MMD units. B shows $L$ in percentage points. Diamonds show the balanced assignment in Table~\ref{tab:newcontrasts} with 98.75\% intervals. Filled circles fix both positions (384 replies per release), hollow circles isolate one instruction (192). Circle intervals are pointwise 95\%. All rows share problems and reuse replies.}
+\label{fig:positions}
+\end{figure}
 
-\lead{Coding without an early marker.} At Opus 5, all 28 replies with an early marker yielded a function in each panel under the standard 512-token request. So did 289 of 356 and 65 of 68 replies without one. On transfer the 4.8-to-5 gap in early markers grew by \vobs{growth} points \cobs{growth}, while the extraction gap shrank by \vobs{panelchange} \cobs{panelchange}. The marker result reverses at 256 characters (Appendix~\ref{app:trial}).
+\lead{Position pairs.} Putting Code 1 before the facts and Code 2 after gave the earlier update a \vobs{fixedd}-unit lead in opening distance. Exchanging positions increased it to \vobs{swappedd}. The planned before/after minus after/before comparison gave \vobs{orderd} \cobs{orderd} for $D$. For $L$ it gave \vobs{orderl} points \cobs{orderl}. The placement comparisons are descriptive.
 
-\lead{Short answers and headings.} At 4.7, 270 solutions were shorter than 128 characters, including 264 early matches. At 4.8 only four were that short. Solution headings rose from 17 to 362 and code headings from 73 to 260. Only rewrites requesting a title had headings.
+\lead{One instruction at a time.} The \href{\sourcefile/confirm/results/wording.csv}{post hoc split} reveals opposing effects. Moving Code 1 after the facts increased $D$ by \vobs{swap1d} units. Moving Code 2 after the facts decreased it by 13.90. For Code 1 after the facts, $L$ was only \vobs{single1l} points \cobs{single1l}. Pooling can hide uncertainty about an individual request.
 
-\subsection{Holding the task fixed}
-\label{sec:codemmd}
-
-For identical coding prompts we measured squared maximum mean discrepancy (MMD) \citep{mmd,equality}. This distance retains changes common to all tasks. At 128 characters it fell from \vobs{mmd_code_47_48} on the 4.7-to-4.8 step to \vobs{mmd_code_48_5} on the 4.8-to-5 step. Relative to its neighbors the selected step scored \vobs{jointcode} \cobs{jointcode} on code, $-19.20$ on solving and $+1.31$ on rewriting.
-
-\lead{Instruction placement.} The three-task excess stayed negative in all \href{\sourcefile/shift/results/placement.csv}{four placement groups}. On the 24 problems matching the follow-up's positions, earlier minus selected coding distance was \vobs{matchearlier} \cobs{matchearlier}, versus \vobs{codeopening} overall. Extraction still fell \vobs{matchloss} points \cobs{matchloss} from 4.8 to 5. Each group contains different problems, so this split cannot isolate a placement effect.
-
-\subsection{Changing the thinking setting}
-
-The 24-problem thinking control shares six cases with that group. The 4.8-to-5 opening shift aligned across settings (Appendix~\ref{app:stats}). Extraction fell \vobs{codeon} points with adaptive thinking and \vobs{codeoff} with thinking disabled. The interval for the difference, \cobs{codeoffon}, allows substantial effects in either direction. Only 4.8 and 5 had both settings.
+\lead{Shorter windows.} The earlier step's lead in coding distance was \vobs{newd32} at 32 characters and \vobs{newd64} at 64. Among the 70 problems with all 16 coding replies at least 128 characters long, $D=$\vobs{shortcode} and $L=$\vobs{shortloss} points. This \href{\sourcefile/confirm/results/slices.csv}{restriction} selects on the responses. Appendix~\ref{app:markers} examines short replies and thinking settings.

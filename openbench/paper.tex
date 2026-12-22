@@ -10,8 +10,8 @@
 
 \definecolor{link}{HTML}{174F73}
 \hypersetup{pdflang={en-US},colorlinks=true,citecolor=link,urlcolor=link,linkcolor=link,
-    pdftitle={Response Openings and Code Extraction Across Six Claude Opus Releases},
-    pdfsubject={Behavioral comparison of six releases with open-checkpoint controls},
+    pdftitle={Which Code Block Counts? Comparing Claude Opus 4.8 and 5},
+    pdfsubject={A paired study of block selection in coding responses under fixed token budgets},
     pdfauthor={OpenBench},pdfdisplaydoctitle=true}
 \captionsetup{labelfont=bf,font=small,labelsep=period,justification=justified,
     singlelinecheck=false,skip=6pt}
@@ -32,6 +32,8 @@
   {-1.7ex plus -.3ex minus -.15ex}{.62ex plus .1ex}{\normalfont\large\bfseries}}
 \renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
   {-1.3ex plus -.2ex minus -.1ex}{.35ex plus .1ex}{\normalfont\normalsize\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+  {-1.1ex plus -.1ex minus -.2ex}{.34ex plus .1ex}{\normalfont\normalsize\bfseries}}
 \makeatother
 \newcommand{\lead}[1]{\par\noindent\textbf{#1}\enspace}
 \newcommand{\vobs}[1]{\csname ob#1\endcsname}
@@ -43,7 +45,7 @@
 \vspace*{-13pt}
 \hrule height 1.25pt
 \vspace{9pt}
-{\fontsize{20}{23}\selectfont\bfseries Response Openings and Code Extraction\\Across Six Claude Opus Releases\par}
+{\fontsize{20}{23}\selectfont\bfseries Which Code Block Counts?\\Comparing Claude Opus 4.8 and 5\par}
 \vspace{7pt}
 \hrule height .45pt
 \vspace{7pt}
@@ -54,43 +56,45 @@
 \begin{minipage}{.94\linewidth}
 \centering\textbf{Abstract}\par\smallskip
 \small\noindent\leftskip=0pt\rightskip=0pt\parfillskip=0pt plus 1fil
-Do response openings and code extraction point to the same model update? We compared six Claude Opus releases in 9,024 requests. We predicted unusually large task-specific changes in the first 128 characters from 4.8 to 5. Across 96 problems, the change was 3.23 similarity units below the mean of adjacent updates (95\% interval \cobs{excess}). Coding openings changed more from 4.7 to 4.8, yet the share of replies with an extractable Python function at 512 tokens fell by 1.04 percentage points on that step and 15.89 on the next. In a transfer test with new prompts on 48 other problems, the 4.8-to-5 gap fell to three replies out of 96 (3.125 points) and missed the prespecified replication criterion. Requiring a closed, parseable block widened these two gaps to 47.40 and 18.75 points in a post hoc comparison. We measure response structure. Program correctness and training history remain unresolved.
+A coding assistant may put a function in one block and an example call in another. We asked how the choice of block affects comparisons between Claude Opus 4.8 and 5. We rescored existing replies to 96 problems at a 512-token limit. We applied a static function test to the first or last closed block labeled Python or left unlabeled. A passing block must parse and define a function with an argument and a return expression. Averaged over two instructions, the first rule favored 4.8 by 50.00 percentage points. The last favored 5 by 11.72. The gap shifted by 61.72 points (adjusted 98.33\% interval \cobs{fliph}). Only one instruction showed the reversal on its own. Requiring a Python label removed the pooled reversal and left a 34.64-point shift. Asking for code first narrowed the difference on 48 other problems. These exploratory results concern function extraction. We did not test program correctness.
 \end{minipage}
 \end{center}
 \vspace{-4pt}
 \section{Introduction}
 \label{sec:intro}
 
-Suppose a model starts explaining its solution before writing code. A developer monitoring the first few lines might flag a large change. Would a tool that extracts Python functions flag the same update? From Opus 4.7 to 4.8, the number of replies with a definition marker by character 128 fell from 325 to 129 out of 384. Only four fewer replies yielded a function. From 4.8 to 5, early markers fell to 28 and 61 fewer replies yielded a function.
+Suppose an evaluator takes the last code block on the assumption that the model puts its final solution there. If a function comes first and an example call comes last, the evaluator can discard exactly what the user requested. The effect on a comparison depends on how often \emph{each} model structures replies this way.
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=\linewidth]{generated/transitions.pdf}
-\caption{\textbf{Openings changed more from 4.7 to 4.8. Extraction fell more from 4.8 to 5.} Compare rows within each panel. A measures task-specific change shared across two instructions ($J$). B compares openings on identical coding prompts. C gives the decrease in extraction in percentage points (pp). Diamonds mark the major update. Bars show pointwise 95\% intervals over 96 problems. The first step also changes thinking mode (Table~\ref{tab:all}).}
-\label{fig:main}
+\includegraphics[width=\linewidth]{generated/block_choice.pdf}
+\caption{\textbf{Matched panel, opposite positions.} We moved each instruction from before the facts to after them or vice versa. Both rules scored the same 384 replies per release (96 problems, two instructions, two draws). Positive gaps favor 4.8. The 98.33\% intervals cover three comparisons declared after collection but before scoring first and last. Earlier scores that allowed any qualifying block were already known (Section~\ref{sec:readers}).}
+\label{fig:block}
 \end{figure}
 
-Short replies contribute their entire text. Requiring every reply from 4.7 through 5.5 to reach 128 characters leaves 13 problems. In A the 4.8-to-5 change minus the mean of its neighbors is then $-0.17$. In B, the 4.7-to-4.8 distance minus the 4.8-to-5 distance is $+12.85$ overall and $-2.78$ \cobs{matchearlier} on 24 problems matching the follow-up's instruction positions (Section~\ref{sec:codemmd}). The last two losses in C are hard to order. The follow-up tests extraction and markers only.
+In Figure~\ref{fig:block}, the first block passed and the last failed in 255 replies at 4.8. At Opus 5 this happened 18 times. The reverse happened once per release. The 237 extra first-only successes in 384 replies account for the entire 61.72-point shift.
+
+Block selection is a practical choice. The \href{https://github.com/huggingface/cadgenbench/blob/33304cf771fc5639144b1df9611e347251052cf8/src/cadgenbench/baseline/agent.py\#L733-L744}{CADGenBench baseline} takes the first tagged block. A \href{https://github.com/LiveCodeBench/LiveCodeBench/blob/28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24/lcb_runner/utils/extraction_utils.py\#L3-L16}{LiveCodeBench selector} uses the final pair of delimiter lines \citep{livecode}. Their rules also differ in how they recognize blocks. We first isolate position, then examine labels, wording and the two published selectors on our own prompts.
 
 \clearpage
-\input{release_method}
+\input{audit_design}
 \clearpage
-\input{changes}
+\input{mechanism}
 \clearpage
-\input{code_method}
+\input{content_audit}
 \clearpage
-\input{followup}
+\input{sensitivity}
 \clearpage
-\input{interpretation}
+\input{other_readers}
 \clearpage
-\input{calibration}
+\input{code_first}
 \clearpage
 \input{discussion}
 \clearpage
 \begingroup
 \small
 \setlength{\parskip}{0pt}
-\setlength{\bibsep}{4pt}
+\setlength{\bibsep}{3pt}
 \interlinepenalty=10000
 \fontsize{10.1}{12}\selectfont\raggedright
 \bibliographystyle{plainnat}
@@ -101,15 +105,33 @@ Short replies contribute their entire text. Requiring every reply from 4.7 throu
 \small
 \input{acquisition}
 \clearpage
+\input{release_method}
+\clearpage
 \input{estimation}
+\clearpage
+\input{replication}
+\clearpage
+\input{interpretation}
+\clearpage
+\input{changes}
+\clearpage
+\input{code_method}
+\clearpage
+\input{followup}
+\clearpage
+\input{coding_checks}
+\clearpage
+\input{markers}
+\clearpage
+\input{validation}
+\clearpage
+\input{heldout_details}
+\clearpage
+\input{matched}
 \clearpage
 \input{open_controls}
 \clearpage
 \input{references_test}
 \clearpage
-\input{coding_checks}
-\clearpage
-\input{validation}
-\clearpage
-\input{heldout_details}
+\input{calibration}
 \end{document}

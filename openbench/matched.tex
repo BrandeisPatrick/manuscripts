@@ -1,0 +1,34 @@
+\subsection{Replication protocol and matched counts}
+\label{app:matched}
+\begingroup
+\setlength{\intextsep}{8pt}
+
+\lead{Acquisition.} We froze the \href{https://github.com/BrandeisPatrick/openbench/blob/efc9a0ad03b617b3e8731450a52dff72bebf3fe3/experiments/confirm/protocol.md}{protocol}, \href{\sourcefile/confirm/situations.tsv}{96 problems}, request order, code and decision rules before collection. We used the four later models and six instructions in Appendix~\ref{app:api}. Each of four topics contributed 24 problems. Within topic we shuffled cases (seeds 2026122201 through 2026122204) and assigned each position pair six times. We retained both draws per prompt, including refusals and capped replies. We used low effort, adaptive thinking and a 512-token limit.
+
+\lead{Request counts.} The assigned positions give $96\times4\times3\times2\times2=4{,}608$ calls. The opposite position for each coding instruction adds 1,536. We interleaved releases in four shuffled batches of 48, 24, 16 and 8 complete problems each. Of 6,144 replies, 1,926 hit the cap and 11 were refusals. We inspected only operational information during collection. The \href{\sourcefile/confirm/results/inputs.json}{manifest} links the requests, settings and response hashes.
+
+
+
+\lead{Inference.} We resample all observations for each problem together, using the strata, generator and 20,000 draws in Appendix~\ref{app:stats}. For the four planned comparisons, each tail has probability 0.00625. Placement comparisons reuse observations. Other intervals are pointwise 95\% unless indicated. For \href{\sourcefile/confirm/results/panels.csv}{between-study differences} we used independent streams, seeds 22122026 and 22122029, sampling within the same four topic strata in each 96-problem panel.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{Extraction out of 384 coding replies per release.} The final two columns partition the functions missed by the strict rule. The first counts replies that would pass if we added only a missing closing fence. The last counts all other differences. Capped and early replies can also pass either extraction rule.}
+\label{tab:newcounts}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Opus & Capped & Early \texttt{def} & Function & Strict & Fence alone & Other\\
+\midrule
+\rows{newcounts}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{Window boundary.} The frozen replication code trims whitespace again after truncation to 128 characters. The original code trims only before truncation. This affected 836 of 4,608 assigned replies. We noticed the difference during collection and kept the frozen analysis. Reapplying the original processing gives $D=$\vobs{exactd} \cobs{exactd} and $E=$\vobs{exacte} \cobs{exacte} using the same 98.75\% intervals (\href{\sourcefile/confirm/results/boundary_intervals.csv}{sensitivity check}).
+
+\lead{How stable are the magnitudes?} Relative to the first study, $D$ increased by \vobs{paneld} \cobs{paneld} and $L$ changed by \vobs{panell} points \cobs{panell}. The 5-to-5.5 function loss rose by \vobs{panellate} points \cobs{panellate}. The contrasts use the frozen score in each study. The changes in $P$ and $E$ were \vobs{panelp} and \vobs{panele}. These are post hoc comparisons.
+
+\lead{Extraction failures.} All 628 normally ended assigned coding replies yielded functions. Of 249 misses, 240 were capped and nine were refusals at Opus 5. Capped misses numbered 3, 13, 62 and 162 from 4.7 through 5.5. Crediting all refusals leaves $L=$\vobs{refusalcredit} points \cobs{refusalcredit} (\href{\sourcefile/confirm/results/stops.csv}{stop counts}).
+
+\lead{Reproduction.} The \href{\sourcefile/confirm/results/code_kernels.csv}{coding similarities} and \href{\sourcefile/confirm/results/task_products.csv}{cross-task products} recover all 128-character opening scores. The \href{\sourcefile/confirm/results/decomposition.csv}{decomposition} in Appendix~\ref{app:stats} attributes \vobs{replwithin} of the \vobs{newd} units to within-release repetition and \vobs{replcross} to cross-release similarity. The \href{\study/confirm}{study guide} links every numerical input and the offline verification commands.
+\endgroup

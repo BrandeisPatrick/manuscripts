@@ -1,0 +1,21 @@
+\section{When does the ranking reverse?}
+\label{sec:labels}
+
+We split the opposite-position replies by instruction and then required an explicit Python label. These post hoc checks retain every reply, including those without an eligible block.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{generated/scope_effect.pdf}
+\caption{\textbf{The pooled ranking reversal disappears when a Python tag is required.} The first two columns show 4.8 minus 5 in percentage points. Circles indicate a 4.8 advantage and diamonds a 5 advantage. The third shows $H$, their difference. Each row includes the same 96 problems, with 384 replies per release for Both and 192 per individual instruction. Intervals are pointwise 95\%.}
+\label{fig:scope}
+\end{figure}
+
+\lead{Wording.} Code 1 asks for a reusable function with the quantities passed as arguments. Code 2 asks for a general solution using a function that takes relevant values as inputs (Appendix~\ref{app:api}). With unlabeled blocks eligible, the last-block gap was \vobs{wordone} points for Code 1 and \vobs{wordtwo} for Code 2. The paired difference was \vobs{wordlast} \cobs{wordlast}. By contrast, $H$ was 60.94 and 62.50 points, a difference of \vobs{wordh} \cobs{wordh}.
+
+\lead{Eligibility.} The 163 syntax failures in Table~\ref{tab:content} prompted a check restricted to explicitly tagged Python. Last-block acceptances then rose from 98 to 212 at 4.8 and from 143 to 153 at 5. The first-block gap remained \vobs{tagfirst} points and the last-block gap became \vobs{taglast} points. The difference remained \vobs{tagh} \cobs{tagh}.
+
+\lead{Skipping syntax errors.} Suppose we scan backward until a block parses, then test that block for a function. We stop even if it lacks a function. This \href{\sourcefile/confirm/fallback.py}{fallback} gave 201 successes at 4.8 and 152 at 5, a gap of \vobs{scanlast} points \cobs{scanlast} favoring 4.8.
+
+\lead{Individual problems.} Across the two instructions, 90 of 96 problems had a positive $H$ under the original rule. Only 36 showed both gap signs from Figure~\ref{fig:block}. The aggregate comparison does not classify an individual problem.
+
+\lead{Interval sensitivity.} For these discrete scores we \href{\sourcefile/confirm/scope.py}{convolved the empirical distributions} of within-topic problem totals to obtain bootstrap percentiles. Using the more stringent tail area from Table~\ref{tab:losses} gives \cobs{largelast} for the pooled last-block gap and \cobs{largeh} for $H$. The first interval includes zero. This sensitivity calculation leaves the three declared comparisons unchanged.

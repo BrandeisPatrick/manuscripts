@@ -1,7 +1,7 @@
-\section{The extraction gap shrank on held-out problems}
+\subsection{The extraction gap shrank on held-out problems}
 \label{sec:intervene}
 
-We tested whether the 4.8-to-5 loss would recur on 48 problems previously used for open calibration but held out from Opus. We \href{https://github.com/BrandeisPatrick/openbench/blob/20a969802550807d0e11307510b942d468d42aaa/experiments/delivery/protocol.md}{fixed the extraction rule and three tests} before collecting 1,536 replies from four releases. Each problem had two new coding prompts. We crossed two caps (512 and 1,536 tokens) with the standard request and a version adding this instruction.
+We tested whether the 4.8-to-5 loss would recur on 48 problems previously used for open calibration but held out from Opus. We \href{https://github.com/BrandeisPatrick/openbench/blob/20a969802550807d0e11307510b942d468d42aaa/experiments/delivery/protocol.md}{fixed the extraction rule and three tests} before collecting 1,536 replies from four releases. We required a positive loss at 512 tokens and tested whether requesting code first or tripling the cap reduced it. Each problem had two new coding prompts. We crossed two caps (512 and 1,536 tokens) with the standard request and a version adding this instruction.
 
 \begin{quote}\small
 Start with the Python code itself. Put any explanation after the complete function.

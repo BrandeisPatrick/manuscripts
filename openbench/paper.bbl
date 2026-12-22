@@ -1,4 +1,4 @@
-\begin{thebibliography}{18}
+\begin{thebibliography}{22}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -27,6 +27,13 @@
   Platform documentation}, 2026{\natexlab{c}}.
 \newblock Accessed December 2026.
 
+\bibitem[Chauvin et~al.(2026)Chauvin, Lalanne, {Le Merrer}, Loubes, Ta{\"i}ani,
+  and Tredan]{cheap}
+Timoth{\'e}e Chauvin, Cl{\'e}ment Lalanne, Erwan {Le Merrer}, Jean-Michel
+  Loubes, Fran{\c c}ois Ta{\"i}ani, and Gilles Tredan.
+\newblock {Token-Efficient Change Detection in LLM APIs}.
+\newblock \href{https://arxiv.org/abs/2602.11083v4}{arXiv:2602.11083v4}, 2026.
+
 \bibitem[Chen et~al.(2024)Chen, Zaharia, and Zou]{chen}
 Lingjiao Chen, Matei Zaharia, and James Zou.
 \newblock {How Is ChatGPT's Behavior Changing Over Time?}
@@ -54,6 +61,14 @@ Arthur Gretton, Karsten~M. Borgwardt, Malte~J. Rasch, Bernhard Sch{\"o}lkopf,
 \newblock {A Kernel Two-Sample Test}.
 \newblock \emph{\href{https://jmlr.org/papers/v13/gretton12a.html}{Journal of
   Machine Learning Research}}, 13\penalty0 (25):\penalty0 723--773, 2012.
+
+\bibitem[Jain et~al.(2024)Jain, Han, Gu, Li, Yan, Zhang, Wang, Solar-Lezama,
+  Sen, and Stoica]{livecode}
+Naman Jain, King Han, Alex Gu, Wen-Ding Li, Fanjia Yan, Tianjun Zhang, Sida
+  Wang, Armando Solar-Lezama, Koushik Sen, and Ion Stoica.
+\newblock {LiveCodeBench: Holistic and Contamination Free Evaluation of Large
+  Language Models for Code}.
+\newblock \href{https://arxiv.org/abs/2403.07974v2}{arXiv:2403.07974v2}, 2024.
 
 \bibitem[Jang et~al.(2026)Jang, Kim, Oh, Hwang, and Ok]{scout}
 Minwoo Jang, Jaechang Kim, Minhyeon Oh, Jeongyeon Hwang, and Jungseul Ok.
@@ -101,11 +116,23 @@ Wenhan Ma, Jianyu Wei, Liang Zhao, Hailin Zhang, Bangjun Xiao, Lei Li, Qibin
   Integration in LLM Post-Training}.
 \newblock \href{https://arxiv.org/abs/2606.30406v1}{arXiv:2606.30406v1}, 2026.
 
+\bibitem[Macedo et~al.(2025)Macedo, Tian, Cogo, and Adams]{outputbias}
+Marcos Macedo, Yuan Tian, Filipe~R. Cogo, and Bram Adams.
+\newblock {Output Format Biases in the Evaluation of Large Language Models for
+  Code Translation}.
+\newblock \href{https://arxiv.org/abs/2403.17214v2}{arXiv:2403.17214v2}, 2025.
+
 \bibitem[Rawat et~al.(2026)Rawat, Chen, Anand, Duan, Rotsted, and Min]{rawat}
 Rajat Rawat, Sizhe Chen, Akshay Anand, Michael Duan, Bob Rotsted, and Sewon
   Min.
 \newblock {Reference-Based Distillation Detection in LLMs}.
 \newblock \href{https://arxiv.org/abs/2607.09692}{arXiv:2607.09692}, 2026.
+
+\bibitem[Sheng and Lu(2026)]{regression}
+Jia Sheng and Yiwei Lu.
+\newblock {No Universal Signal Predicts Sample-Level LLM Regression under
+  Version Updates}.
+\newblock \href{https://arxiv.org/abs/2608.13607v1}{arXiv:2608.13607v1}, 2026.
 
 \bibitem[{Team Olmo}(2025)]{olmo}
 {Team Olmo}.

@@ -4,7 +4,7 @@
 \setlength{\intextsep}{8pt}
 \renewcommand{\arraystretch}{1.0}
 
-\lead{Setting.} Four draws per prompt used native templates, no thinking, 64 tokens, temperature 0.6 and top-$p$ 0.95. New uses the 96 Opus problems and positions. Repeat and Table~\ref{tab:older} use the same 48 other problems with separate draws.
+\lead{Setting.} Four draws per prompt used native templates, no thinking, 64 tokens, temperature 0.6 and top-$p$ 0.95. New uses the first 96 Opus problems and positions. Repeat and Table~\ref{tab:older} use the same 48 other problems with separate draws.
 
 \lead{Switch design.} For each endpoint split draws into pairs. Compare $A_2,A_1,B_1,B_2$ with $A_2,B_1,A_1,B_2$. Both share the middle $J$. For parent $A$ and student $B$ we required positive estimates at two or more sizes and a positive pooled lower bound for the switch alone. Controls were the pooled alternating sequence and unchanged 9B weights.
 

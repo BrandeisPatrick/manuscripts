@@ -1,0 +1,42 @@
+\section{Why the measured advantage changes sides}
+\label{sec:mechanism}
+
+For each reading rule, the gap is the acceptance rate at 4.8 minus the rate at 5, in percentage points. We subtract the last-block gap from the first-block gap and call the result $H$. A positive $H$ means that switching to the first block improves the comparison for 4.8. It need not mean that the two rules favor different releases.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{Selecting the first block favored 4.8 more in all three panels.} Counts use 384 replies per release in Initial and Matched, 96 in Transfer. All three use standard requests at 512 tokens. Matched uses assigned positions. These are post hoc comparisons. The intervals for $H$ adjust for 63 estimates. All three adjusted intervals for the last-block gap alone include zero.}
+\label{tab:losses}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{First block}&\multicolumn{2}{c}{Last block}&\multicolumn{3}{c}{Gap (pp)}&\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-8}
+Panel & 4.8 & 5 & 4.8 & 5 & First & Last & $H$ & Adjusted interval\\
+\midrule
+\rows{blockloss}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{Accounting for every change of verdict.} On the assigned matched replies, the first rule accepted 237 replies from 4.8 that the last rejected. The opposite occurred once. At Opus 5 these counts were 21 and zero. Switching rules therefore changed the gap by $100\times(236-21)/384=55.99$ points. Only replies with multiple eligible blocks can contribute to this difference.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{The rules disagree much more often at 4.8.} Each row covers 384 replies. Multiple counts replies with at least two eligible blocks. First only and Last only count disagreements. Net is First only minus Last only.}
+\label{tab:mechanism}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Position & Opus & Multiple & First & Last & First only & Last only & Net\\
+\midrule
+\rows{mechanism}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{Opposite positions.} Here we predicted a positive first-block gap, a negative last-block gap and a positive $H$. All three adjusted intervals excluded zero in the specified direction (Figure~\ref{fig:block}). The estimate for $H$ changed by \vobs{altchange} points relative to assigned positions (pointwise 95\% interval \cobs{altchange}). The selectors disagreed on 256 of the 256 multi-block replies at 4.8 and on 19 of 21 at 5.
+
+\lead{Neighboring releases.} On the assigned matched panel, selecting the first block instead of the last gave 29, 236, 21 and 33 additional successes out of 384 at Opus 4.7, 4.8, 5 and 5.5, respectively. The effect was largest at 4.8 (\href{\sourcefile/confirm/results/selection_counts.csv}{all counts}).
+
+\lead{Uncertainty.} We bootstrap whole problems within topic, carrying all releases, rules, positions and draws together. Table~\ref{tab:losses} uses 200,000 draws and a Bonferroni adjustment across six gaps and 15 differences per panel. Figure~\ref{fig:block} uses 20,000 draws with tail probability $0.025/3$. The adjustments cover the stated comparisons within each analysis. They cannot undo selection based on earlier results. The intervals condition on the observed calls.
