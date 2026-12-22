@@ -1,0 +1,16 @@
+\section{Transfer across training projects}
+\label{app:external}
+
+\lead{Comparisons.} The direct test of multi-teacher on-policy distillation against mixed reinforcement learning uses the 4B and 8B Qwen3 pairs of \citet{wu} and a Qwen3.5 9B pair from \citet{trung}. The latter project trains multimodal specialists. We measure only text. The merge test uses both Qwen3 sizes, Open-MOPD SmolLM3 \citep{open} and three Qwen3.5 sizes \citep{dn}. For SmolLM3 we constructed a task-arithmetic merge with coefficient 0.6. For the latter three sizes we used a coefficient of one. The stage comparison uses \citet{tulu} and \citet{olmo}. The preference and final reinforcement stages start from different checkpoints and do not isolate the effect of one optimizer.
+
+\lead{Openings.} We reanalyze 36,864 saved replies from 32 configurations to 48 shared problems, each posed as a solution, a program or a rewrite under two instructions with four draws per prompt. We truncate at 128 normalized characters from 64-token generations. Similarity averages prefix agreement, literal character-trigram cosine similarity and trigram cosine similarity after masking words and numbers. For each task we measure agreement between distinct draws and agreement across wordings. The change representation takes the two differences from the parent and adds half the unbiased squared maximum mean discrepancy \citep{mmd} from that parent, per task.
+
+\tableart{open}{\textbf{Ordering a known pair is easier than recognizing an isolated update in the merge test.} Single counts decisions on one checkpoint or update. Order forces one example of each label per pair. The last columns refit single predictions separately on each half of the questions.}
+
+We fit centroids on all other projects, averaging sizes within project before weighting projects equally. On the six student versus merge pairs the change rule got every ordering right. Replacing the three Li sum merges with averages at test time reduced this to four. When comparing endpoints across projects using only the six agreement features, subtracting the original parents gave 9 of 22 unchanged cases and 10 of 22 switch directions correct. The cross-project comparison does not reproduce the weighting result.
+
+\lead{Earlier science questions.} A second panel contains 50,400 replies to 150 problems, four requests each and six draws on 14 configurations. We calculate the feature mean for each of ten topics and four requests, with both a direct and a parent-adjusted version. We use the two Qwen3 pairs and the multimodal pair for the mixed-RL test. For merges we replace the multimodal pair with SmolLM3. We hold out the entire test project.
+
+\tableart{sci}{\textbf{Cap incidence fails to separate the student from mixed RL.} Entries are correct labels out of six per column. Three raw decisions on the actual cap were ties and received no credit in the mixed-RL comparison. The 1,024-token deadline rescores the same 2,048-token generations.}
+
+Weights, log probabilities and private reasoning are never inputs to these predictors. The public files contain numeric measurements. The underlying OpenBench replies remain private.

@@ -1,0 +1,20 @@
+\section{What does the successful prediction identify?}
+\label{sec:specificity}
+
+\subsection{A fixed rule can look adaptive}
+
+Adaptive weighting changes both the typical allocation of feedback and how often the trainer recomputes it. \citet[][Appendix C.6]{dn} supply two alternatives chosen after inspecting adaptive runs. The constant rule sets math, code and instruction multipliers to $(2,1,0.25)$. The frozen rule retains the initial adaptive multipliers at each size.
+
+\tableart{fixed}{\textbf{Fixed weights can reproduce the apparent adaptive signal.} In the top rows we count agreement with a change in emphasis, treating each fixed substitute as adaptive. The bottom rows require the actual rule. Same and Switch each count six cases using early imitation at 16K. Ordered counts size pairs with the two switches on opposite sides of both unchanged scores in the right order. Best allows a separate optimal offset per pair using the answers.}
+
+\lead{Substituting a fixed rule.} We fit unit versus adaptive on all three seeds and test on seed 42. Each fixed rule reproduces all 12 labels. Every one of the six switch calls per substitute would falsely attribute adaptive updating. Using seed 42 alone for fitting gives the same counts.
+
+\lead{Distinguishing the algorithms.} We now fit and test fixed versus adaptive on seed 42. Always predicting no switch gives 6/12. Changing the reference cannot repair a reversed ordering. Even the best offsets give only 7 and 6 correct, with question-resampling ranges $[6,10]$ and $[6,9]$. These bounds concern this projection (Appendix~\ref{app:individual}).
+
+\subsection{The mathematics suite matters}
+
+Removing both AIME suites reduced the original result from 36 to 19 correct. Dropping either other domain alone left it at 36. MATH-500 is the only additional math suite in the release. It lacks lengths and the early-imitation student. We therefore compare one accuracy per endpoint at seed 42, using a math-only student as the common trained reference.
+
+\tableart{math}{\textbf{The achievable count depends on the test suite.} Correct out of 12 at 16K. Raw uses no reference. Initial and Math use starting models and math students. Best allows a separate optimal offset per size pair. The last column gives the 95\% question-resampling range for Math.}
+
+With AIME calibration and a math reference, changing the test cost five decisions. The paired resampling range for that loss was $[-2,6]$. The gap is uncertain. Yet even the best offsets leave at least three errors on these particular MATH-500 scores.

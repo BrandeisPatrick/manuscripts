@@ -1,0 +1,10 @@
+\section{Introduction}
+\label{sec:intro}
+
+A larger model solves more math problems with fewer tokens. Did the starting model make the problems easier, or did the developer give mathematics more weight during training?
+
+\citet{dn} trained students with feedback from math, coding and instruction-following teachers. One rule assigns each teacher a multiplier of one. Another adapts the multipliers during training. We ask whether the rule changed between two students when their size and teachers also changed.
+
+\plotart{reference}{\textbf{The same test gives 9 or 36 correct decisions depending on the correction.} Bars count correct classifications at 16,384 tokens. Predicting no switch gives 18/36. The panel mean uses balanced sets of target models. Early imitation uses one companion pair per size pair. The last four rows vary the weighting rule of a reference trained with a different seed.}
+
+Length alone with the companion also gave 36/36. Without a companion, the fraction of AIME answers reaching the token limit gave 32/36. Both tests mislabeled all six switches per fixed alternative as involving adaptive weighting.

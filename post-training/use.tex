@@ -1,0 +1,16 @@
+\section{What can an observer measure in practice?}
+\label{app:use}
+
+\lead{An alternative without a companion.} We examined the 60 AIME questions with 64 draws each after seeing the effect of dropping math.
+
+\tableart{aime}{\textbf{Cap rates alone recover 32 of 36 comparisons without a reference at 16K.} Raw uses only the target pair after calibration. Adjusted also uses early imitation. Each test needs a labeled third size.}
+
+Cap rates transferred poorly to the earlier science questions (Appendix~\ref{app:external}).
+
+\tableart{sampling}{\textbf{Concentrating calls on fewer questions did little for accuracy alone.} Mean percentage correct over 36 comparisons, 2,000 subsamples at 16K and 860 calls per checkpoint. The 95\% range is for early imitation. Always predicting no switch gives 50\%.}
+
+One allocation uses 150 questions with five or six draws each. The other uses 30 with more draws on math. Only the latter allows us to reconstruct lengths. A direct comparison requires 1,720 test calls, rising to 3,440 for the companion adjustment without caching. Both assume existing calibration.
+
+\tableart{early}{\textbf{The same preference update can have different effects.} Decreases in refusal in points after direct preference optimization (DPO) from \citet[][Tables 11 and 13]{final}, averaged over three seeds. Base skips further pretraining. Web and Safety use different data for the last 500 million tokens.}
+
+On Pythia, compare stopping after supervised training with adding DPO. Given the OLMo Web effect of 32.2 points, offsets between $-9.2$ and $-5.6$ relative to the supervised pair work. With OLMo Base, 37.8 exceeds the sum of the Pythia effects and no shift works. Rounding moves each inequality by at most 0.15 points. Uncertainty over further training runs remains unknown.

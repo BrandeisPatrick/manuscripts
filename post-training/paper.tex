@@ -1,0 +1,109 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1.16in,right=1.16in,top=0.93in,bottom=0.96in,footskip=26pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor}
+\usepackage{newtxtext,newtxmath}
+\XeTeXtracingfonts=0
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage[round,authoryear]{natbib}
+\usepackage{hyperref}
+
+\definecolor{link}{HTML}{174F73}
+\hypersetup{pdflang={en-US},colorlinks=true,citecolor=link,urlcolor=link,linkcolor=link,
+    pdftitle={Calibrating Black-Box Tests for Changes in Post-Training},
+    pdfsubject={A controlled study of teacher weighting, recipient models and output limits},
+    pdfauthor={OpenBench},pdfdisplaydoctitle=true}
+\captionsetup{labelfont=bf,font=small,labelsep=period,justification=justified,
+    singlelinecheck=false,skip=6pt}
+\captionsetup[table]{position=top}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus .5pt minus .5pt}
+\setlength{\textfloatsep}{13pt plus 2pt minus 2pt}
+\setlength{\intextsep}{11pt plus 2pt minus 1pt}
+\setlength{\bibsep}{3pt}
+\setlength{\emergencystretch}{1em}
+\renewcommand{\arraystretch}{1.08}
+\clubpenalty=9500
+\widowpenalty=9500
+\raggedbottom
+\makeatletter
+\let\tableinput\@@input
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-1.7ex plus -.3ex minus -.15ex}{.62ex plus .1ex}{\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-1.3ex plus -.2ex minus -.1ex}{.35ex plus .1ex}{\normalfont\normalsize\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+  {-1.1ex plus -.1ex minus -.2ex}{.34ex plus .1ex}{\normalfont\normalsize\bfseries}}
+\makeatother
+\newcommand{\lead}[1]{\par\noindent\textbf{#1}\enspace}
+\newcommand{\plotart}[2]{%
+  \begin{figure}[!ht]\centering
+  \includegraphics[width=\linewidth]{generated/#1.pdf}
+  \caption{#2}\label{fig:#1}\end{figure}}
+\newcommand{\tableart}[2]{%
+  \begin{table}[!ht]\centering\small\setlength{\tabcolsep}{2.4pt}
+  \caption{#2}\label{tab:#1}\input{generated/#1.tex}\end{table}}
+\newcommand{\study}{https://github.com/BrandeisPatrick/openbench/tree/20c3f46fb071b1652031b12eef4ec9c11365dd52/experiments/identify}
+\newcommand{\sources}{https://github.com/BrandeisPatrick/openbench/blob/20c3f46fb071b1652031b12eef4ec9c11365dd52/experiments/identify}
+\begin{document}
+\begin{center}
+\vspace*{-13pt}
+\hrule height 1.3pt
+\vspace{10pt}
+{\fontsize{20}{23}\selectfont\bfseries Calibrating Black-Box Tests for\\Changes in Post-Training\par}
+\vspace{7pt}
+\hrule height .45pt
+\vspace{7pt}
+OpenBench\quad$\cdot$\quad Working paper\quad$\cdot$\quad December 2026\quad$\cdot$\quad
+\href{\study}{Data and code}\quad$\cdot$\quad
+\href{https://github.com/BrandeisPatrick/manuscripts/blob/main/post-training/generated/paper.md}{Text edition}
+\end{center}
+\vspace{-5pt}
+\begin{center}
+\begin{minipage}{.94\linewidth}
+\centering\textbf{Abstract}\par\smallskip
+\small\noindent\leftskip=0pt\rightskip=0pt\parfillskip=0pt plus 1fil
+\input{abstract}
+\end{minipage}
+\end{center}
+\vspace{-5pt}
+\input{opening}
+\clearpage
+\input{study}
+\clearpage
+\input{estimator}
+\clearpage
+\input{specificity}
+\clearpage
+\input{criterion}
+\clearpage
+\input{companions}
+\clearpage
+\input{limits}
+\clearpage
+\input{discussion}
+\clearpage
+\begingroup
+\small\setlength{\parskip}{0pt}\setlength{\bibsep}{4pt}
+\interlinepenalty=10000
+\raggedright
+\bibliographystyle{plainnat}
+\bibliography{references}
+\endgroup
+\clearpage
+\appendix
+\small
+\input{evaluation}
+\clearpage
+\input{calibration}
+\clearpage
+\input{extension}
+\clearpage
+\input{budget}
+\clearpage
+\input{use}
+\clearpage
+\input{other}
+\clearpage
+\input{outcomes}
+\end{document}

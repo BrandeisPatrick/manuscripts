@@ -1,0 +1,20 @@
+\section{Learning the direction of a switch}
+\label{sec:method}
+
+For each of six suites in mathematics, programming and instruction following, measure accuracy in percentage points and the natural log of mean output tokens (Appendix~\ref{app:data}). For the 2B to 4B test, only 9B students supply calibration labels. Let $t_a$ and $t_l$ be their six accuracy and six log-length differences, adaptive minus unit, averaged over seeds.
+
+\lead{Prediction.} Subtract the smaller model's profile from the larger one's. If a reference is available, subtract the corresponding difference for that pair. Call the results $d_a$ and $d_l$. Give the two normalized projections equal weight.
+%alt S is the mean of the accuracy and length projections. Each is the inner product of the observed difference with its calibration direction divided by that direction's squared norm.
+\[
+ S = \tfrac12\left( \frac{\langle d_a,t_a\rangle}{\lVert t_a\rVert^2}
+             + \frac{\langle d_l,t_l\rangle}{\lVert t_l\rVert^2} \right).
+\]
+Choose the closest of $-1$, $0$ and $+1$, meaning a switch to unit, no switch and a switch to adaptive. An exact tie earns no credit.
+
+\plotart{signed}{\textbf{The companion shifts the scores without changing their order within a size pair.} Each panel shows all 36 comparisons. Symbols encode the true direction. Values below the pair labels give the shifts. Vertical positions separate seeds and rules. The shaded region from $-0.5$ to $+0.5$ gives a no-switch prediction. Panel B expands the horizontal scale.}
+
+\lead{Three corrections.} In the first row, subtracting 6.13 moves the seed-42 unit pair from 6.12 to $-0.01$ and the switch to adaptive from 7.50 to 1.37. The seed-44 cases at $-0.400$ and $+0.609$ stayed correct in 75.2\% and 72.1\% of question resamples, respectively.
+
+\tableart{offsets}{\textbf{Three offsets suffice for 36 correct decisions.} The open intervals give all offsets that recover a row's 12 labels. They use the answers retrospectively. The last column counts references in that interval among 18 candidates.}
+
+Subtracting the mean of a balanced panel also gives 36/36 here. A companion can supply a correction when only one target pair is available (Appendix~\ref{app:robust}).

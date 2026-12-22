@@ -1,0 +1,21 @@
+\section{When can a reference correct the score?}
+\label{sec:criterion}
+
+For one seed, take a difference of two scalar endpoint scores under a fixed projection. Let $x$ and $y$ be the effects of switching the rule at the two test sizes. Orient the scores so the calibration effect $t$ is positive. Section~\ref{sec:method} uses projected effects with $t=1$. Table~\ref{tab:math} uses accuracy gains in points.
+
+\lead{Proposition.} One offset can place all four comparisons on the correct sides of the thresholds $-t/2$ and $t/2$ if and only if
+%alt The absolute difference between x and y must be strictly smaller than t, and t must be strictly smaller than x plus y.
+\[
+                  |x-y| < t < x+y .
+\]
+\lead{Proof.} Up to a common shift, the two no-switch scores are $0$ and $y-x$. The switch scores are $-x$ and $y$. Both pairs have midpoint $(y-x)/2$. The inner pair must fit strictly inside a band of width $t$ and the switches must lie on opposite sides outside it. These are the two inequalities. When they hold, subtracting the midpoint works. The offset may differ from that midpoint by strictly less than half the smaller of $t-|x-y|$ and $x+y-t$. For several seeds, intersect the intervals before centering.
+
+\lead{Three checks.} Correct ordering requires $x>0$ and $y>0$. Even then, the threshold spacing can fail. In Table~\ref{tab:fixed}, constant versus adaptive at 2B and 9B has positive effects summing to only 0.295 against $t=1$. Once both checks pass, an offset can correct every decision.
+
+\plotart{feasible}{\textbf{Both calibration effects fit all three AIME ranges and none on MATH-500.} Each bar spans the values of $t$ that admit a perfect offset, using the test effects on the indicated benchmark. The markers use the held-out third size for calibration. All effects use percentage points at 16K, seed 42.}
+
+\lead{Score dependence.} The 2B, 4B and 9B gains were 3.72, 3.75 and 3.98 on AIME, versus 5.95, 1.25 and 0.74 on MATH-500. For three positive gains on one scale the largest must be smaller than the sum of the other two. Only AIME passes. Using log odds of aggregate accuracy raised the best direct MATH-500 score from 9 to 12. With initial models as references it raised the direct count from 6 to 10 on MATH-500 but lowered it from 12 to 10 on AIME.
+
+\lead{Pretraining can change the effect.} Subtracting the models under the first rule fixes the first score at zero. A symmetric cutoff must then exceed $|x-y|$ and fall below both effects. \citet[][Table 13]{final} varied the last 500 million pretraining tokens of two Pythia branches. After supervised tuning, the same preference update reduced refusal by 25.3 and 10.5 points. The difference of 14.8 under identical training exceeds the smaller effect of 10.5. Thus no symmetric cutoff works after this subtraction on the published means (Appendix~\ref{app:use}).
+
+\lead{A check before choosing a reference.} For positive effects, centering on the first rule admits some symmetric cutoff exactly when the larger effect is less than twice the smaller. Our \href{\study}{calculator} reports this test and the interval of acceptable offsets given $x$, $y$ and $t$. Both effects require labeled runs on both starting models. A user with only one anonymous pair cannot measure them.

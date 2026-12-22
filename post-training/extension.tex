@@ -1,0 +1,20 @@
+\section{Joint prediction and the effect of changing size}
+\label{app:crossed}
+
+\subsection{Crossing an intervention with a generation limit}
+
+At each size we average profiles across the three student seeds separately for each of four states. A state specifies unit or adaptive weighting and a low or high cap. For each ordered pair of distinct states, we average the corresponding difference over the two training sizes. These 12 vectors plus zero form the alternatives. We normalize each channel by the root mean square of the norms of the 12 training differences for that channel.
+
+At the remaining size we test each of six unordered pairs once per seed. We orient weighting changes toward adaptive and cap-only changes toward the higher cap. The alternatives include both directions. Reversing a pair negates the observed vector and gives no new evidence. A prediction is correct if the nearest vector agrees on the sign of each change, including zero. Ties that disagree on either sign are unresolved. A higher limit can therefore be correctly detected while a spurious training change still makes the joint prediction wrong.
+
+When the only alternatives were a switch at 16K and more tokens with no switch, a simple rule distinguished all 27 cases. It predicted more tokens if the mean log length ratio was positive. This rule fails to describe the full problem, where both factors can change together. In the full comparison, lengths alone recovered the cap direction in 54 of 54 cases and both directions in 42. The combined method got both right in 45. On the additional 62 checkpoints it detected every cap increase and falsely inferred a simultaneous switch to unit in 12 and to adaptive in 12.
+
+\subsection{When two sizes are withheld}
+
+We next learned all 13 alternatives on one size and compared the other two. The test cap stayed fixed within each pair but was hidden from the classifier. We included both caps. For the 36 pairs with the same weighting rule the combined method wrongly called a switch in every case. It got the training direction right for 18 of 36 actual switches, always favoring adaptive. After subtracting the difference between initial checkpoints, the corresponding scores were 27 of 36 unchanged and 30 of 36 switches. Both directions, including the unchanged cap, were correct in 57 of 72 cases. Only four had both directions correct without subtraction.
+
+In Figure~\ref{fig:reference} we instead fix and disclose the cap. This removes the need to infer it and lets us test reference choices under a common, known limit.
+
+\tableart{tasks}{\textbf{The companion adjustment is less reliable for the router.} At 16K, each percentage averages the fraction of correctly identified unchanged pairs and the fraction of switched pairs labeled with the exact direction. Always predicting no switch yields 50\%. Raw uses the observed difference. Initial and Companion subtract their own differences.}
+
+For each three-class problem we test all nine combinations of two endpoint labels per size pair, including three with no change. The six ordered differences at the training size and zero supply the templates. Centered removes the mean of each six-element channel. Two caps measures how each endpoint responds to the higher cap, then differences those responses.

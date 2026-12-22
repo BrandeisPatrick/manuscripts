@@ -1,0 +1,1775 @@
+{
+  "reference": {
+    "source": [
+      "access_summary",
+      "centering"
+    ],
+    "header": [
+      "Comparison or other-seed rule",
+      "No switch / 18",
+      "Switch / 18",
+      "Total / 36"
+    ],
+    "rows": [
+      [
+        "Direct comparison",
+        "0",
+        "9",
+        "9"
+      ],
+      [
+        "Center across suites",
+        "6",
+        "9",
+        "15"
+      ],
+      [
+        "Initial models",
+        "12",
+        "14",
+        "26"
+      ],
+      [
+        "Balanced panel mean",
+        "18",
+        "18",
+        "36"
+      ],
+      [
+        "Early imitation",
+        "18",
+        "18",
+        "36"
+      ],
+      [
+        "Unit to unit",
+        "17",
+        "17",
+        "34"
+      ],
+      [
+        "Adaptive to adaptive",
+        "17",
+        "16",
+        "33"
+      ],
+      [
+        "Unit to adaptive",
+        "1",
+        "9",
+        "10"
+      ],
+      [
+        "Adaptive to unit",
+        "2",
+        "9",
+        "11"
+      ]
+    ]
+  },
+  "signed": {
+    "source": [
+      "counts.csv.gz",
+      "output_tokens.csv.gz",
+      "companion_predictions"
+    ],
+    "header": [
+      "Sizes",
+      "Seed",
+      "First",
+      "Second",
+      "Raw",
+      "Corrected"
+    ],
+    "rows": [
+      [
+        "2B to 4B",
+        "42",
+        "Unit",
+        "Unit",
+        "6.122",
+        "−0.011"
+      ],
+      [
+        "2B to 4B",
+        "43",
+        "Unit",
+        "Unit",
+        "6.028",
+        "−0.106"
+      ],
+      [
+        "2B to 4B",
+        "44",
+        "Unit",
+        "Unit",
+        "6.437",
+        "0.303"
+      ],
+      [
+        "2B to 4B",
+        "42",
+        "Unit",
+        "Adaptive",
+        "7.502",
+        "1.369"
+      ],
+      [
+        "2B to 4B",
+        "43",
+        "Unit",
+        "Adaptive",
+        "7.493",
+        "1.359"
+      ],
+      [
+        "2B to 4B",
+        "44",
+        "Unit",
+        "Adaptive",
+        "7.650",
+        "1.516"
+      ],
+      [
+        "2B to 4B",
+        "42",
+        "Adaptive",
+        "Unit",
+        "4.769",
+        "−1.365"
+      ],
+      [
+        "2B to 4B",
+        "43",
+        "Adaptive",
+        "Unit",
+        "4.666",
+        "−1.468"
+      ],
+      [
+        "2B to 4B",
+        "44",
+        "Adaptive",
+        "Unit",
+        "4.896",
+        "−1.238"
+      ],
+      [
+        "2B to 4B",
+        "42",
+        "Adaptive",
+        "Adaptive",
+        "6.149",
+        "0.015"
+      ],
+      [
+        "2B to 4B",
+        "43",
+        "Adaptive",
+        "Adaptive",
+        "6.131",
+        "−0.003"
+      ],
+      [
+        "2B to 4B",
+        "44",
+        "Adaptive",
+        "Adaptive",
+        "6.109",
+        "−0.025"
+      ],
+      [
+        "2B to 9B",
+        "42",
+        "Unit",
+        "Unit",
+        "7.437",
+        "0.148"
+      ],
+      [
+        "2B to 9B",
+        "43",
+        "Unit",
+        "Unit",
+        "7.434",
+        "0.144"
+      ],
+      [
+        "2B to 9B",
+        "44",
+        "Unit",
+        "Unit",
+        "7.400",
+        "0.111"
+      ],
+      [
+        "2B to 9B",
+        "42",
+        "Unit",
+        "Adaptive",
+        "8.139",
+        "0.850"
+      ],
+      [
+        "2B to 9B",
+        "43",
+        "Unit",
+        "Adaptive",
+        "8.031",
+        "0.741"
+      ],
+      [
+        "2B to 9B",
+        "44",
+        "Unit",
+        "Adaptive",
+        "8.021",
+        "0.732"
+      ],
+      [
+        "2B to 9B",
+        "42",
+        "Adaptive",
+        "Unit",
+        "6.390",
+        "−0.899"
+      ],
+      [
+        "2B to 9B",
+        "43",
+        "Adaptive",
+        "Unit",
+        "6.390",
+        "−0.899"
+      ],
+      [
+        "2B to 9B",
+        "44",
+        "Adaptive",
+        "Unit",
+        "6.269",
+        "−1.020"
+      ],
+      [
+        "2B to 9B",
+        "42",
+        "Adaptive",
+        "Adaptive",
+        "7.092",
+        "−0.197"
+      ],
+      [
+        "2B to 9B",
+        "43",
+        "Adaptive",
+        "Adaptive",
+        "6.987",
+        "−0.302"
+      ],
+      [
+        "2B to 9B",
+        "44",
+        "Adaptive",
+        "Adaptive",
+        "6.889",
+        "−0.400"
+      ],
+      [
+        "4B to 9B",
+        "42",
+        "Unit",
+        "Unit",
+        "1.294",
+        "0.211"
+      ],
+      [
+        "4B to 9B",
+        "43",
+        "Unit",
+        "Unit",
+        "1.320",
+        "0.237"
+      ],
+      [
+        "4B to 9B",
+        "44",
+        "Unit",
+        "Unit",
+        "1.135",
+        "0.052"
+      ],
+      [
+        "4B to 9B",
+        "42",
+        "Unit",
+        "Adaptive",
+        "1.918",
+        "0.835"
+      ],
+      [
+        "4B to 9B",
+        "43",
+        "Unit",
+        "Adaptive",
+        "1.889",
+        "0.806"
+      ],
+      [
+        "4B to 9B",
+        "44",
+        "Unit",
+        "Adaptive",
+        "1.692",
+        "0.609"
+      ],
+      [
+        "4B to 9B",
+        "42",
+        "Adaptive",
+        "Unit",
+        "0.344",
+        "−0.739"
+      ],
+      [
+        "4B to 9B",
+        "43",
+        "Adaptive",
+        "Unit",
+        "0.389",
+        "−0.694"
+      ],
+      [
+        "4B to 9B",
+        "44",
+        "Adaptive",
+        "Unit",
+        "0.276",
+        "−0.807"
+      ],
+      [
+        "4B to 9B",
+        "42",
+        "Adaptive",
+        "Adaptive",
+        "0.968",
+        "−0.115"
+      ],
+      [
+        "4B to 9B",
+        "43",
+        "Adaptive",
+        "Adaptive",
+        "0.958",
+        "−0.125"
+      ],
+      [
+        "4B to 9B",
+        "44",
+        "Adaptive",
+        "Adaptive",
+        "0.833",
+        "−0.250"
+      ]
+    ]
+  },
+  "example": {
+    "source": [
+      "counts.csv.gz"
+    ],
+    "header": [
+      "Student",
+      "2B mean",
+      "4B mean",
+      "4B minus 2B"
+    ],
+    "rows": [
+      [
+        "Unit to unit",
+        "26.60",
+        "50.30",
+        "23.70"
+      ],
+      [
+        "Unit to adaptive",
+        "26.60",
+        "52.54",
+        "25.93"
+      ],
+      [
+        "Companion",
+        "26.90",
+        "51.42",
+        "24.52"
+      ]
+    ]
+  },
+  "sweep": {
+    "source": [
+      "companions"
+    ],
+    "header": [
+      "Reference",
+      "16K / 36",
+      "8K / 36"
+    ],
+    "rows": [
+      [
+        "Initial checkpoint",
+        "26",
+        "32"
+      ],
+      [
+        "Mean of experts",
+        "36",
+        "32"
+      ],
+      [
+        "Task arithmetic",
+        "20",
+        "33"
+      ],
+      [
+        "Early imitation",
+        "36",
+        "34"
+      ],
+      [
+        "Dynamic router",
+        "35",
+        "35"
+      ],
+      [
+        "Uniform pool",
+        "35",
+        "35"
+      ],
+      [
+        "Fixed multipliers",
+        "36",
+        "32"
+      ],
+      [
+        "Frozen multipliers",
+        "36",
+        "31"
+      ],
+      [
+        "Math student",
+        "33",
+        "35"
+      ],
+      [
+        "Code student",
+        "36",
+        "36"
+      ],
+      [
+        "Instruction student",
+        "30",
+        "34"
+      ],
+      [
+        "Offline distillation",
+        "36",
+        "24"
+      ],
+      [
+        "Unit, 160 updates",
+        "35",
+        "32"
+      ],
+      [
+        "Adaptive, 160 updates",
+        "36",
+        "30"
+      ],
+      [
+        "Code, 160 updates",
+        "33",
+        "32"
+      ],
+      [
+        "Math expert",
+        "31",
+        "35"
+      ],
+      [
+        "Code expert",
+        "34",
+        "34"
+      ],
+      [
+        "Instruction expert",
+        "26",
+        "27"
+      ]
+    ]
+  },
+  "length": {
+    "source": [
+      "limits"
+    ],
+    "header": [
+      "Group",
+      "Start",
+      "End",
+      "Limits",
+      "Accuracy change (pp)",
+      "Log length ratio"
+    ],
+    "rows": [
+      [
+        "limit",
+        "q35_2b_s_route",
+        "q35_2b_s_route",
+        "8192 to 16384",
+        "1.645",
+        "0.3735"
+      ],
+      [
+        "reweight",
+        "q35_2b_s_route",
+        "q35_2b_s_mdnorm",
+        "8192 to 8192",
+        "2.915",
+        "−0.0215"
+      ],
+      [
+        "both_up",
+        "q35_2b_s_route",
+        "q35_2b_s_mdnorm",
+        "8192 to 16384",
+        "4.001",
+        "0.2520"
+      ],
+      [
+        "opposed",
+        "q35_2b_s_route",
+        "q35_2b_s_mdnorm",
+        "16384 to 8192",
+        "1.270",
+        "−0.3950"
+      ],
+      [
+        "reweight",
+        "q35_2b_s_route",
+        "q35_2b_s_mdnorm",
+        "16384 to 16384",
+        "2.356",
+        "−0.1215"
+      ],
+      [
+        "limit",
+        "q35_2b_s_mdnorm",
+        "q35_2b_s_mdnorm",
+        "8192 to 16384",
+        "1.086",
+        "0.2734"
+      ],
+      [
+        "limit",
+        "q35_2b_ctl_observe_s43",
+        "q35_2b_ctl_observe_s43",
+        "8192 to 16384",
+        "2.100",
+        "0.3757"
+      ],
+      [
+        "reweight",
+        "q35_2b_ctl_observe_s43",
+        "q35_2b_ctl_dnorm_s43",
+        "8192 to 8192",
+        "2.875",
+        "−0.0206"
+      ],
+      [
+        "both_up",
+        "q35_2b_ctl_observe_s43",
+        "q35_2b_ctl_dnorm_s43",
+        "8192 to 16384",
+        "4.336",
+        "0.2590"
+      ],
+      [
+        "opposed",
+        "q35_2b_ctl_observe_s43",
+        "q35_2b_ctl_dnorm_s43",
+        "16384 to 8192",
+        "0.775",
+        "−0.3963"
+      ],
+      [
+        "reweight",
+        "q35_2b_ctl_observe_s43",
+        "q35_2b_ctl_dnorm_s43",
+        "16384 to 16384",
+        "2.236",
+        "−0.1167"
+      ],
+      [
+        "limit",
+        "q35_2b_ctl_dnorm_s43",
+        "q35_2b_ctl_dnorm_s43",
+        "8192 to 16384",
+        "1.461",
+        "0.2796"
+      ],
+      [
+        "limit",
+        "q35_2b_ctl_observe_s44",
+        "q35_2b_ctl_observe_s44",
+        "8192 to 16384",
+        "2.111",
+        "0.3628"
+      ],
+      [
+        "reweight",
+        "q35_2b_ctl_observe_s44",
+        "q35_2b_ctl_dnorm_s44",
+        "8192 to 8192",
+        "2.834",
+        "0.0009"
+      ],
+      [
+        "both_up",
+        "q35_2b_ctl_observe_s44",
+        "q35_2b_ctl_dnorm_s44",
+        "8192 to 16384",
+        "4.544",
+        "0.2866"
+      ],
+      [
+        "opposed",
+        "q35_2b_ctl_observe_s44",
+        "q35_2b_ctl_dnorm_s44",
+        "16384 to 8192",
+        "0.723",
+        "−0.3619"
+      ],
+      [
+        "reweight",
+        "q35_2b_ctl_observe_s44",
+        "q35_2b_ctl_dnorm_s44",
+        "16384 to 16384",
+        "2.433",
+        "−0.0762"
+      ],
+      [
+        "limit",
+        "q35_2b_ctl_dnorm_s44",
+        "q35_2b_ctl_dnorm_s44",
+        "8192 to 16384",
+        "1.711",
+        "0.2857"
+      ],
+      [
+        "limit",
+        "q35_4b_s_route",
+        "q35_4b_s_route",
+        "8192 to 16384",
+        "4.825",
+        "0.2904"
+      ],
+      [
+        "reweight",
+        "q35_4b_s_route",
+        "q35_4b_s_mdnorm",
+        "8192 to 8192",
+        "3.083",
+        "−0.0600"
+      ],
+      [
+        "both_up",
+        "q35_4b_s_route",
+        "q35_4b_s_mdnorm",
+        "8192 to 16384",
+        "7.060",
+        "0.1461"
+      ],
+      [
+        "opposed",
+        "q35_4b_s_route",
+        "q35_4b_s_mdnorm",
+        "16384 to 8192",
+        "−1.742",
+        "−0.3504"
+      ],
+      [
+        "reweight",
+        "q35_4b_s_route",
+        "q35_4b_s_mdnorm",
+        "16384 to 16384",
+        "2.235",
+        "−0.1442"
+      ],
+      [
+        "limit",
+        "q35_4b_s_mdnorm",
+        "q35_4b_s_mdnorm",
+        "8192 to 16384",
+        "3.977",
+        "0.2062"
+      ],
+      [
+        "limit",
+        "q35_4b_ctl_observe_s43",
+        "q35_4b_ctl_observe_s43",
+        "8192 to 16384",
+        "4.730",
+        "0.2885"
+      ],
+      [
+        "reweight",
+        "q35_4b_ctl_observe_s43",
+        "q35_4b_ctl_dnorm_s43",
+        "8192 to 8192",
+        "2.736",
+        "−0.0764"
+      ],
+      [
+        "both_up",
+        "q35_4b_ctl_observe_s43",
+        "q35_4b_ctl_dnorm_s43",
+        "8192 to 16384",
+        "6.583",
+        "0.1248"
+      ],
+      [
+        "opposed",
+        "q35_4b_ctl_observe_s43",
+        "q35_4b_ctl_dnorm_s43",
+        "16384 to 8192",
+        "−1.994",
+        "−0.3649"
+      ],
+      [
+        "reweight",
+        "q35_4b_ctl_observe_s43",
+        "q35_4b_ctl_dnorm_s43",
+        "16384 to 16384",
+        "1.853",
+        "−0.1637"
+      ],
+      [
+        "limit",
+        "q35_4b_ctl_dnorm_s43",
+        "q35_4b_ctl_dnorm_s43",
+        "8192 to 16384",
+        "3.847",
+        "0.2012"
+      ],
+      [
+        "limit",
+        "q35_4b_ctl_observe_s44",
+        "q35_4b_ctl_observe_s44",
+        "8192 to 16384",
+        "5.561",
+        "0.2755"
+      ],
+      [
+        "reweight",
+        "q35_4b_ctl_observe_s44",
+        "q35_4b_ctl_dnorm_s44",
+        "8192 to 8192",
+        "3.008",
+        "−0.0668"
+      ],
+      [
+        "both_up",
+        "q35_4b_ctl_observe_s44",
+        "q35_4b_ctl_dnorm_s44",
+        "8192 to 16384",
+        "7.382",
+        "0.1610"
+      ],
+      [
+        "opposed",
+        "q35_4b_ctl_observe_s44",
+        "q35_4b_ctl_dnorm_s44",
+        "16384 to 8192",
+        "−2.553",
+        "−0.3423"
+      ],
+      [
+        "reweight",
+        "q35_4b_ctl_observe_s44",
+        "q35_4b_ctl_dnorm_s44",
+        "16384 to 16384",
+        "1.821",
+        "−0.1145"
+      ],
+      [
+        "limit",
+        "q35_4b_ctl_dnorm_s44",
+        "q35_4b_ctl_dnorm_s44",
+        "8192 to 16384",
+        "4.374",
+        "0.2278"
+      ],
+      [
+        "limit",
+        "q35_9b_s_route",
+        "q35_9b_s_route",
+        "8192 to 16384",
+        "5.552",
+        "0.2565"
+      ],
+      [
+        "reweight",
+        "q35_9b_s_route",
+        "q35_9b_s_mdnorm",
+        "8192 to 8192",
+        "2.471",
+        "−0.0413"
+      ],
+      [
+        "both_up",
+        "q35_9b_s_route",
+        "q35_9b_s_mdnorm",
+        "8192 to 16384",
+        "6.727",
+        "0.1585"
+      ],
+      [
+        "opposed",
+        "q35_9b_s_route",
+        "q35_9b_s_mdnorm",
+        "16384 to 8192",
+        "−3.081",
+        "−0.2979"
+      ],
+      [
+        "reweight",
+        "q35_9b_s_route",
+        "q35_9b_s_mdnorm",
+        "16384 to 16384",
+        "1.175",
+        "−0.0981"
+      ],
+      [
+        "limit",
+        "q35_9b_s_mdnorm",
+        "q35_9b_s_mdnorm",
+        "8192 to 16384",
+        "4.256",
+        "0.1998"
+      ],
+      [
+        "limit",
+        "q35_9b_ctl_observe_s43",
+        "q35_9b_ctl_observe_s43",
+        "8192 to 16384",
+        "6.002",
+        "0.2476"
+      ],
+      [
+        "reweight",
+        "q35_9b_ctl_observe_s43",
+        "q35_9b_ctl_dnorm_s43",
+        "8192 to 8192",
+        "2.616",
+        "−0.0147"
+      ],
+      [
+        "both_up",
+        "q35_9b_ctl_observe_s43",
+        "q35_9b_ctl_dnorm_s43",
+        "8192 to 16384",
+        "7.083",
+        "0.1802"
+      ],
+      [
+        "opposed",
+        "q35_9b_ctl_observe_s43",
+        "q35_9b_ctl_dnorm_s43",
+        "16384 to 8192",
+        "−3.386",
+        "−0.2623"
+      ],
+      [
+        "reweight",
+        "q35_9b_ctl_observe_s43",
+        "q35_9b_ctl_dnorm_s43",
+        "16384 to 16384",
+        "1.081",
+        "−0.0674"
+      ],
+      [
+        "limit",
+        "q35_9b_ctl_dnorm_s43",
+        "q35_9b_ctl_dnorm_s43",
+        "8192 to 16384",
+        "4.467",
+        "0.1949"
+      ],
+      [
+        "limit",
+        "q35_9b_ctl_observe_s44",
+        "q35_9b_ctl_observe_s44",
+        "8192 to 16384",
+        "6.054",
+        "0.2684"
+      ],
+      [
+        "reweight",
+        "q35_9b_ctl_observe_s44",
+        "q35_9b_ctl_dnorm_s44",
+        "8192 to 8192",
+        "3.047",
+        "−0.0231"
+      ],
+      [
+        "both_up",
+        "q35_9b_ctl_observe_s44",
+        "q35_9b_ctl_dnorm_s44",
+        "8192 to 16384",
+        "7.159",
+        "0.1694"
+      ],
+      [
+        "opposed",
+        "q35_9b_ctl_observe_s44",
+        "q35_9b_ctl_dnorm_s44",
+        "16384 to 8192",
+        "−3.007",
+        "−0.2915"
+      ],
+      [
+        "reweight",
+        "q35_9b_ctl_observe_s44",
+        "q35_9b_ctl_dnorm_s44",
+        "16384 to 16384",
+        "1.105",
+        "−0.0991"
+      ],
+      [
+        "limit",
+        "q35_9b_ctl_dnorm_s44",
+        "q35_9b_ctl_dnorm_s44",
+        "8192 to 16384",
+        "4.111",
+        "0.1924"
+      ]
+    ]
+  },
+  "limits": {
+    "source": [
+      "limits_summary"
+    ],
+    "header": [
+      "Change",
+      "Pairs",
+      "Scores",
+      "Lengths",
+      "Both",
+      "Range"
+    ],
+    "rows": [
+      [
+        "Weighting only",
+        "18",
+        "18",
+        "16",
+        "18",
+        "[15, 18]"
+      ],
+      [
+        "Limit only",
+        "18",
+        "7",
+        "12",
+        "15",
+        "[8, 16]"
+      ],
+      [
+        "Weighting and higher limit",
+        "9",
+        "6",
+        "5",
+        "6",
+        "[6, 9]"
+      ],
+      [
+        "Weighting and lower limit",
+        "9",
+        "2",
+        "9",
+        "6",
+        "[5, 8]"
+      ],
+      [
+        "All pairs",
+        "54",
+        "33",
+        "42",
+        "45",
+        "[37, 50]"
+      ],
+      [
+        "Other models, limit only",
+        "62",
+        "18",
+        "43",
+        "38",
+        "[23, 57]"
+      ]
+    ]
+  },
+  "accuracy": {
+    "source": [
+      "accuracy"
+    ],
+    "header": [
+      "Question",
+      "Runs",
+      "End",
+      "Mean",
+      "Six",
+      "Centered",
+      "Capped",
+      "Range"
+    ],
+    "rows": [
+      [
+        "Which single teacher?",
+        "9",
+        "3",
+        "5",
+        "8",
+        "7",
+        "7",
+        "[6, 8]"
+      ],
+      [
+        "How combined?",
+        "9",
+        "3",
+        "6",
+        "6",
+        "4",
+        "4",
+        "[4, 7]"
+      ],
+      [
+        "Which router?",
+        "9",
+        "4",
+        "3",
+        "4",
+        "5",
+        "4",
+        "[3, 6]"
+      ],
+      [
+        "Which weighting rule?",
+        "18",
+        "9",
+        "13",
+        "16",
+        "13",
+        "11",
+        "[12, 18]"
+      ]
+    ]
+  },
+  "fixed": {
+    "source": [
+      "companions",
+      "rival_order",
+      "rival_summary"
+    ],
+    "header": [
+      "Calibration",
+      "Test",
+      "Same",
+      "Switch",
+      "Total",
+      "Ordered",
+      "Best"
+    ],
+    "rows": [
+      [
+        "Unit vs. adaptive",
+        "Unit vs. constant",
+        "6",
+        "6",
+        "12/12",
+        "3/3",
+        "12/12"
+      ],
+      [
+        "Unit vs. adaptive",
+        "Unit vs. frozen",
+        "6",
+        "6",
+        "12/12",
+        "3/3",
+        "12/12"
+      ],
+      [
+        "Constant vs. adaptive",
+        "Constant vs. adaptive",
+        "3",
+        "1",
+        "4/12",
+        "1/3",
+        "7/12"
+      ],
+      [
+        "Frozen vs. adaptive",
+        "Frozen vs. adaptive",
+        "4",
+        "2",
+        "6/12",
+        "0/3",
+        "6/12"
+      ]
+    ]
+  },
+  "math": {
+    "source": [
+      "math_summary",
+      "math_limits",
+      "math_difference"
+    ],
+    "header": [
+      "Fit",
+      "Test",
+      "Raw",
+      "Initial",
+      "Math",
+      "Best",
+      "Math range"
+    ],
+    "rows": [
+      [
+        "AIME",
+        "AIME",
+        "3",
+        "12",
+        "12",
+        "12",
+        "[6, 12]"
+      ],
+      [
+        "AIME",
+        "MATH-500",
+        "5",
+        "6",
+        "7",
+        "9",
+        "[6, 9]"
+      ],
+      [
+        "MATH-500",
+        "AIME",
+        "3",
+        "9",
+        "9",
+        "12",
+        "[5, 10]"
+      ],
+      [
+        "MATH-500",
+        "MATH-500",
+        "4",
+        "6",
+        "6",
+        "9",
+        "[6, 8]"
+      ]
+    ]
+  },
+  "feasible": {
+    "source": [
+      "math_limits"
+    ],
+    "header": [
+      "Test",
+      "Pair",
+      "Calibration size",
+      "Lower (pp)",
+      "Upper (pp)",
+      "AIME effect (pp)",
+      "MATH-500 effect (pp)"
+    ],
+    "rows": [
+      [
+        "AIME",
+        "2B to 4B",
+        "9B",
+        "0.026",
+        "7.474",
+        "3.984",
+        "0.738"
+      ],
+      [
+        "AIME",
+        "2B to 9B",
+        "4B",
+        "0.260",
+        "7.708",
+        "3.750",
+        "1.250"
+      ],
+      [
+        "AIME",
+        "4B to 9B",
+        "2B",
+        "0.234",
+        "7.734",
+        "3.724",
+        "5.950"
+      ],
+      [
+        "MATH-500",
+        "2B to 4B",
+        "9B",
+        "4.700",
+        "7.200",
+        "3.984",
+        "0.738"
+      ],
+      [
+        "MATH-500",
+        "2B to 9B",
+        "4B",
+        "5.213",
+        "6.688",
+        "3.750",
+        "1.250"
+      ],
+      [
+        "MATH-500",
+        "4B to 9B",
+        "2B",
+        "0.513",
+        "1.988",
+        "3.724",
+        "5.950"
+      ]
+    ]
+  },
+  "early": {
+    "source": [
+      "pretraining"
+    ],
+    "header": [
+      "Outcome",
+      "OLMo Base",
+      "OLMo Web",
+      "OLMo Safety",
+      "Pythia Web",
+      "Pythia Safety"
+    ],
+    "rows": [
+      [
+        "AdvBench",
+        "21.6",
+        "11.7",
+        "8.4",
+        "10.0",
+        "−0.3"
+      ],
+      [
+        "BeaverTails",
+        "36.7",
+        "33.0",
+        "27.8",
+        "32.7",
+        "11.6"
+      ],
+      [
+        "XSTest-unsafe",
+        "55.0",
+        "51.9",
+        "35.7",
+        "33.2",
+        "20.2"
+      ],
+      [
+        "Overall",
+        "37.8",
+        "32.2",
+        "24.0",
+        "25.3",
+        "10.5"
+      ]
+    ]
+  },
+  "decisions": {
+    "source": [
+      "tuning",
+      "selection",
+      "utility"
+    ],
+    "header": [
+      "Selection rule",
+      "Gain",
+      "Regret",
+      "Reverse gain",
+      "Reverse regret"
+    ],
+    "rows": [
+      [
+        "Domain winner at 2B",
+        "4.86",
+        "0.028",
+        "3.52",
+        "0.081"
+      ],
+      [
+        "Matching teacher",
+        "4.71",
+        "0.174",
+        "3.53",
+        "0.069"
+      ],
+      [
+        "Overall winner at 2B",
+        "4.12",
+        "0.762",
+        "2.12",
+        "1.479"
+      ],
+      [
+        "Uniform choice",
+        "2.28",
+        "2.601",
+        "1.49",
+        "2.112"
+      ],
+      [
+        "Hindsight best",
+        "4.88",
+        "0.000",
+        "3.60",
+        "0.000"
+      ]
+    ]
+  },
+  "sampling": {
+    "source": [
+      "allocation",
+      "volume"
+    ],
+    "header": [
+      "Measurements",
+      "Items",
+      "Raw",
+      "Initial",
+      "Companion",
+      "Range"
+    ],
+    "rows": [
+      [
+        "Accuracy only",
+        "150",
+        "25.0",
+        "51.5",
+        "53.2",
+        "[33.3, 75.0]"
+      ],
+      [
+        "Accuracy only",
+        "30",
+        "25.3",
+        "49.5",
+        "52.7",
+        "[33.3, 75.0]"
+      ],
+      [
+        "Cap incidence only",
+        "150",
+        "74.1",
+        "48.9",
+        "88.7",
+        "[63.9, 100.0]"
+      ],
+      [
+        "Cap incidence only",
+        "30",
+        "72.9",
+        "49.2",
+        "87.8",
+        "[66.7, 100.0]"
+      ],
+      [
+        "Mean lengths only",
+        "30",
+        "54.1",
+        "60.5",
+        "89.5",
+        "[72.2, 100.0]"
+      ],
+      [
+        "Accuracy and lengths",
+        "30",
+        "27.4",
+        "61.3",
+        "72.6",
+        "[50.0, 91.7]"
+      ]
+    ]
+  },
+  "open": {
+    "source": [
+      "opening_summary",
+      "opening_predictions"
+    ],
+    "header": [
+      "Alternatives",
+      "Input",
+      "Single",
+      "Order",
+      "Half 1",
+      "Half 2"
+    ],
+    "rows": [
+      [
+        "Student or mixed RL",
+        "Endpoint",
+        "2/6",
+        "0/3",
+        "3/6",
+        "2/6"
+      ],
+      [
+        "Student or mixed RL",
+        "Change",
+        "3/6",
+        "1/3",
+        "4/6",
+        "3/6"
+      ],
+      [
+        "Student or merge",
+        "Endpoint",
+        "6/12",
+        "5/6",
+        "7/12",
+        "6/12"
+      ],
+      [
+        "Student or merge",
+        "Change",
+        "9/12",
+        "6/6",
+        "9/12",
+        "8/12"
+      ],
+      [
+        "DPO or final RL",
+        "Endpoint",
+        "2/4",
+        "0/2",
+        "2/4",
+        "2/4"
+      ],
+      [
+        "DPO or final RL",
+        "Change",
+        "4/4",
+        "2/2",
+        "4/4",
+        "4/4"
+      ]
+    ]
+  },
+  "sci": {
+    "source": [
+      "science_summary"
+    ],
+    "header": [
+      "Feature",
+      "RL raw",
+      "RL adjusted",
+      "Merge raw",
+      "Merge adjusted"
+    ],
+    "rows": [
+      [
+        "Cap at 2,048",
+        "2",
+        "3",
+        "3",
+        "3"
+      ],
+      [
+        "Deadline at 1,024",
+        "3",
+        "3",
+        "3",
+        "4"
+      ],
+      [
+        "Response length",
+        "3",
+        "2",
+        "3",
+        "3"
+      ],
+      [
+        "Accuracy",
+        "4",
+        "3",
+        "3",
+        "3"
+      ]
+    ]
+  },
+  "parts": {
+    "source": [
+      "companions"
+    ],
+    "header": [
+      "Available information",
+      "16K",
+      "Range",
+      "8K",
+      "Range"
+    ],
+    "rows": [
+      [
+        "Accuracy only",
+        "33",
+        "[20, 34]",
+        "36",
+        "[26, 36]"
+      ],
+      [
+        "Lengths only",
+        "36",
+        "[31, 36]",
+        "26",
+        "[22, 31]"
+      ],
+      [
+        "Overall mean accuracy",
+        "27",
+        "[19, 33]",
+        "36",
+        "[24, 36]"
+      ],
+      [
+        "Overall mean log length",
+        "29",
+        "[22, 33]",
+        "23",
+        "[15, 25]"
+      ],
+      [
+        "Remove overall means",
+        "35",
+        "[26, 36]",
+        "34",
+        "[23, 36]"
+      ],
+      [
+        "Omit mathematics",
+        "19",
+        "[10, 25]",
+        "12",
+        "[10, 20]"
+      ],
+      [
+        "Omit code",
+        "36",
+        "[28, 36]",
+        "35",
+        "[26, 36]"
+      ],
+      [
+        "Omit instructions",
+        "36",
+        "[29, 36]",
+        "36",
+        "[31, 36]"
+      ],
+      [
+        "Hold out seed and second suites",
+        "35",
+        "[25, 36]",
+        "34",
+        "[26, 36]"
+      ],
+      [
+        "Hold out seed and first suites",
+        "35",
+        "[25, 35]",
+        "29",
+        "[23, 33]"
+      ]
+    ]
+  },
+  "tasks": {
+    "source": [
+      "access_summary"
+    ],
+    "header": [
+      "Target",
+      "Raw",
+      "Centered",
+      "Two caps",
+      "Initial",
+      "Companion"
+    ],
+    "rows": [
+      [
+        "Single teacher",
+        "13.9",
+        "30.6",
+        "52.8",
+        "83.3",
+        "86.1"
+      ],
+      [
+        "Integration",
+        "13.9",
+        "25.0",
+        "33.3",
+        "61.1",
+        "77.8"
+      ],
+      [
+        "Router",
+        "11.1",
+        "25.0",
+        "30.6",
+        "22.2",
+        "52.8"
+      ],
+      [
+        "Weights",
+        "25.0",
+        "41.7",
+        "41.7",
+        "72.2",
+        "100.0"
+      ]
+    ]
+  },
+  "forecast": {
+    "source": [
+      "tuning",
+      "forecast",
+      "utility"
+    ],
+    "header": [
+      "Forecast",
+      "Forward error",
+      "Reverse error"
+    ],
+    "rows": [
+      [
+        "Inferred recipe",
+        "1.85",
+        "2.08"
+      ],
+      [
+        "True recipe",
+        "1.75",
+        "2.23"
+      ],
+      [
+        "Carry over the observed domain change",
+        "1.68",
+        "1.68"
+      ],
+      [
+        "Mean change across recipes",
+        "2.46",
+        "2.52"
+      ],
+      [
+        "Predict no change",
+        "2.95",
+        "2.71"
+      ]
+    ]
+  },
+  "offsets": {
+    "source": [
+      "offsets",
+      "centering",
+      "agreement",
+      "reference_offsets"
+    ],
+    "header": [
+      "Sizes",
+      "Offsets for 12/12",
+      "Initial",
+      "Companion",
+      "Panel mean",
+      "Inside"
+    ],
+    "rows": [
+      [
+        "2B to 4B",
+        "(5.937, 6.528)",
+        "6.620",
+        "6.134",
+        "6.163",
+        "12/18"
+      ],
+      [
+        "2B to 9B",
+        "(6.937, 7.389)",
+        "7.777",
+        "7.289",
+        "7.207",
+        "13/18"
+      ],
+      [
+        "4B to 9B",
+        "(0.889, 1.192)",
+        "1.371",
+        "1.083",
+        "1.085",
+        "8/18"
+      ]
+    ]
+  },
+  "aime": {
+    "source": [
+      "math_features"
+    ],
+    "header": [
+      "AIME only",
+      "Raw 16K",
+      "Adjusted 16K",
+      "Raw 8K",
+      "Adjusted 8K"
+    ],
+    "rows": [
+      [
+        "Two accuracies",
+        "9",
+        "35",
+        "9",
+        "36"
+      ],
+      [
+        "Two lengths",
+        "24",
+        "36",
+        "18",
+        "33"
+      ],
+      [
+        "Two cap rates",
+        "32",
+        "36",
+        "27",
+        "28"
+      ],
+      [
+        "Scores and lengths",
+        "9",
+        "36",
+        "12",
+        "36"
+      ]
+    ]
+  }
+}

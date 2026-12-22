@@ -1,0 +1,174 @@
+"""Generate a reflowable reading edition with figures as tables and linked sources."""
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "generated"
+
+
+def bib_read():
+    raw = (ROOT / "references.bib").read_text()
+    data = {}
+    for item in re.split(r"\n\s*\n(?=@)", raw.strip()):
+        code = re.search(r"@\w+\{(\w+),", item)[1]
+        title = re.search(r"title\s*=\s*\{(.+)\},", item)[1]
+        title = title.replace("{", "").replace("}", "").replace(r"\"u", "ü")
+        year = re.search(r"year\s*=\s*\{(\d+)\}", item)[1]
+        who = re.search(r"author\s*=\s*\{(.+)\},", item)[1].split(" and ")
+        author = who[0].replace("{", "").replace("}", "")
+        if len(who) > 1:
+            author = author.split(",")[0] if "," in author else author.split()[-1]
+            author += " et al." if len(who) > 2 else " and " + who[-1].split()[-1]
+        url = re.search(r"\\href\{([^}]+)\}", item)[1]
+        data[code] = (author + " (" + year + ")", title, url)
+    return data
+
+
+def build():
+    paper = (ROOT / "paper.tex").read_text()
+    title = re.search(r"pdftitle=\{([^}]+)\}", paper)[1]
+    aliases = {
+        k: v
+        for k, v in re.findall(r"\\newcommand\{\\(study|sources)\}\{([^}]+)\}", paper)
+    }
+    inputs = re.findall(r"\\input\{(\w+)\}", paper)
+    first_app = len(re.findall(r"\\input\{(\w+)\}", paper.split(r"\appendix")[0]))
+    bib = bib_read()
+    figures = json.loads((OUT / "tables.json").read_text())
+    refs = {}
+    headers = {}
+    tables = {}
+    seen = set()
+    sections = 0
+    counters = {"tableart": 0, "plotart": 0}
+    pages = []
+    for i, key in enumerate(inputs):
+        lines = (ROOT / f"{key}.tex").read_text().splitlines()
+        pages.append(lines)
+        for j, line in enumerate(lines):
+            if line.startswith(r"\section{"):
+                sections += 1
+                chapter = str(sections) if i < first_app else chr(65 + i - first_app)
+                headers[i, j] = "## " + chapter + ". " + line[9:-1]
+                sub = 0
+            elif line.startswith(r"\subsection{"):
+                sub += 1
+                headers[i, j] = "### " + chapter + "." + str(sub) + " " + line[12:-1]
+            elif line.startswith(r"\label{"):
+                refs[line[7:-1]] = chapter if sub == 0 else chapter + "." + str(sub)
+            else:
+                match = re.fullmatch(r"\\(plotart|tableart)\{(\w+)\}\{(.*)\}", line)
+                if match:
+                    kind, ident, caption = match.groups()
+                    counters[kind] += 1
+                    tag = "fig" if kind == "plotart" else "tab"
+                    refs[tag + ":" + ident] = str(counters[kind])
+                    tables[i, j] = (
+                        "Figure" if tag == "fig" else "Table",
+                        counters[kind],
+                        ident,
+                        caption,
+                    )
+
+    def cite(x):
+        def one(k):
+            seen.add(k)
+            author, _, url = bib[k]
+            if x[1] == "p":
+                author = author.replace(" (", ", ").rstrip(")")
+            return "[" + author + "](" + url + ")"
+
+        v = ", ".join(one(k.strip()) for k in x[3].split(","))
+        if x[2]:
+            v += ", " + x[2]
+        return "(" + v + ")" if x[1] == "p" else v
+
+    def clean(s):
+        s = s.replace("~", " ").replace(r"\%", "%")
+        for k, v in aliases.items():
+            s = s.replace("\\" + k, v)
+        s = re.sub(r"\\cite([tp])(?:\[\]\[([^\]]*)\])?\{([^}]+)\}", cite, s)
+        s = re.sub(r"\\href\{([^}]+)\}\{([^}]+)\}", r"[\2](\1)", s)
+        s = re.sub(r"\\ref\{([^}]+)\}", lambda m: refs[m[1]], s)
+        s = re.sub(r"\\(?:textbf|lead)\{([^}]+)\}", r"**\1**", s)
+        s = re.sub(r"\\texttt\{([^}]+)\}", r"`\1`", s)
+        s = re.sub(r"\\emph\{([^}]+)\}", r"*\1*", s)
+
+        def formula(m):
+            expr = m[1].replace("10^{-8}", "10⁻⁸")
+            for k, v in [
+                ("t_a", "t (accuracy)"),
+                ("t_l", "t (length)"),
+                ("d_a", "d (accuracy)"),
+                ("d_l", "d (length)"),
+            ]:
+                expr = expr.replace(k, v)
+            return expr.replace("-", "−")
+
+        s = re.sub(r"\$([^$]+)\$", formula, s)
+        if any(c in s for c in ("\\", "{", "}", "$")):
+            raise ValueError(s)
+        return s
+
+    def exhibit(ident):
+        table = figures[ident]
+
+        def row(xs):
+            return "| " + " | ".join(xs) + " |"
+
+        result = [row(table["header"]), row(["---"] * len(table["header"]))]
+        result.extend(row(vals) for vals in table["rows"])
+
+        def link(file):
+            f = file if file.endswith(".gz") else file + ".csv"
+            return "[" + f + "](" + aliases["sources"] + "/results/" + f + ")"
+
+        result.extend(["", "Source data · " + " · ".join(map(link, table["source"]))])
+        return "\n".join(result)
+
+    body = [
+        "# " + title,
+        "OpenBench · Working paper · December 2026 · [PDF](../paper.pdf) · [Data and code]("
+        + aliases["study"]
+        + ")",
+        "## Abstract",
+    ]
+    for i, lines in enumerate(pages):
+        if i == first_app:
+            body.append("## References")
+            for author, title0, url in sorted(bib.values()):
+                body.append("- " + author + ". [" + title0 + "](" + url + ")")
+        formula = False
+        for j, line in enumerate(lines):
+            if line == r"\[":
+                formula = True
+                continue
+            if line == r"\]":
+                formula = False
+                continue
+            if line.startswith("%alt "):
+                body.append(line[5:])
+                continue
+            if not line or formula or line.startswith((r"\label", "%")):
+                continue
+            if (i, j) in headers:
+                body.append(clean(headers[i, j]))
+            elif (i, j) in tables:
+                kind, no, key, c = tables[i, j]
+                label = f"**{kind} {no}.** " + clean(c)
+                body.append(label)
+                body.append(exhibit(key))
+            else:
+                body.append(clean(line))
+    if seen != set(bib):
+        raise ValueError(set(bib) - seen)
+    if {t[2] for t in tables.values()} != set(figures):
+        raise ValueError("Unmatched table or plot")
+    (OUT / "paper.md").write_text("\n\n".join(body) + "\n")
+    print(len(pages) - 1, "sections", counters, len(seen), "references")
+
+
+if __name__ == "__main__":
+    build()

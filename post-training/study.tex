@@ -1,0 +1,24 @@
+\section{What the observer sees}
+\label{sec:study}
+
+\subsection{A controlled change in teacher feedback}
+
+In multi-teacher on-policy distillation, a student generates a response and receives feedback on the tokens it produced \citep{ma,open}. In the study of \citet{dn}, the task selects a teacher. A mathematics teacher, for example, scores the student's own answer to a mathematics problem. A multiplier controls the strength of that feedback.
+
+\lead{Unit weighting.} Each domain has multiplier one. Identical multipliers can still yield different amounts of feedback because the teachers' token scores have different spreads.
+
+\lead{Adaptive weighting.} The same teacher selection is used. At each update the multiplier is the pooled standard deviation of token feedback divided by the domain's standard deviation, clipped to $[0.25,4]$. In these runs, mathematics typically received more weight and instruction following less. The authors report higher average scores and show that carefully chosen fixed multipliers can give similar gains \citep[][Section 3.2 and Appendix C.6]{dn}. We study the inverse question of which changes an observer could identify.
+
+\subsection{A pair of models is one prediction problem}
+
+We use three sizes of Qwen3.5, with 2, 4 and 9 billion parameters. At each size we have two rules and three student training seeds, giving 18 target checkpoints. Each student received 80 updates. Within a size, the initial model, training prompts and specialist pool are shared. Across sizes, both the starting model and the specialists change.
+
+For each pair of sizes, we use all four combinations of rules at matched seeds. Unit to unit and adaptive to adaptive count as no switch. Adaptive runs can have different realized weights even when the rule stays fixed. The other two combinations require opposite answers. Three size pairs, four combinations and three seeds give 36 comparisons. We always subtract the smaller endpoint from the larger. The pairs are constructed from separate runs.
+
+\lead{Example.} Consider two comparisons using seed-42 scores. Starting at 2B with unit weights, moving to a 4B unit student gains 23.70 points. Moving to a 4B adaptive student instead gains 25.93. The companion models gain 24.52 points even though their recipe stays the same.
+
+\tableart{example}{\textbf{Most of the gain occurs even when the weighting rule stays fixed.} Entries are mean accuracies in percent across six suites at 16,384 tokens. Differences use unrounded means. The companion uses unit weights with early imitation of teacher answers.}
+
+Subtracting the companion gain leaves $-0.82$ points for the unchanged rule and $+1.42$ for the switch. This illustrates the idea using one average. Our predictor keeps each suite separate and measures response lengths as well.
+
+\lead{Information available.} The primary predictor uses graded answers and output token counts, with no access to gradients, probabilities, teacher responses or training traces. It still needs labeled contrasts at another size. A developer may also be able to query a second pair trained under a common recipe. We call those models the reference pair. An outside user may have only the two target models.

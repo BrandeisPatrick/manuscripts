@@ -1,0 +1,108 @@
+\begin{thebibliography}{15}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[{Anthropic}(2026)]{cards}
+{Anthropic}.
+\newblock {Model system cards}.
+\newblock \href{https://www.anthropic.com/system-cards}{Claude Opus 4.8, 5 and
+  5.5}, Section 1.1 in each card, 2026.
+
+\bibitem[Dima et~al.(2025)Dima, Foulds, Pan, and Feldman]{dima}
+Alden Dima, James Foulds, Shimei Pan, and Philip Feldman.
+\newblock {You've Changed: Detecting Modification of Black-Box Large Language
+  Models}.
+\newblock \href{https://arxiv.org/abs/2504.12335}{arXiv:2504.12335}, 2025.
+
+\bibitem[Gao et~al.(2026)Gao, Chi, Yan, Feng, Wu, Jiang, He, Ma, Zhang, and
+  Zhou]{open}
+{Huan-ang} Gao, Haohan Chi, Yong Yan, Shiyuan Feng, Hanlin Wu, Zheng Jiang,
+  Bingxiang He, Wei-Ying Ma, Ya-Qin Zhang, and Hao Zhou.
+\newblock {Open-MOPD: Diagnosing and Fixing Capability Imbalance in
+  Multi-Teacher On-Policy Distillation}.
+\newblock \href{https://arxiv.org/abs/2608.19098v1}{arXiv:2608.19098v1}, 2026.
+
+\bibitem[Gao et~al.(2025)Gao, Liang, and Guestrin]{equality}
+Irena Gao, Percy Liang, and Carlos Guestrin.
+\newblock {Model Equality Testing: Which Model Is This API Serving?}
+\newblock In
+  \emph{\href{https://proceedings.iclr.cc/paper_files/paper/2025/file/d73234a13815fc1f9779dd17d89be9b4-Paper-Conference.pdf}{International
+  Conference on Learning Representations}}, 2025.
+
+\bibitem[Gretton et~al.(2012)Gretton, Borgwardt, Rasch, Sch{\"o}lkopf, and
+  Smola]{mmd}
+Arthur Gretton, Karsten~M. Borgwardt, Malte~J. Rasch, Bernhard Sch{\"o}lkopf,
+  and Alexander Smola.
+\newblock {A Kernel Two-Sample Test}.
+\newblock \emph{\href{https://jmlr.org/papers/v13/gretton12a.html}{Journal of
+  Machine Learning Research}}, 13\penalty0 (25):\penalty0 723--773, 2012.
+
+\bibitem[Jang et~al.(2026)Jang, Kim, Oh, Hwang, and Ok]{scout}
+Minwoo Jang, Jaechang Kim, Minhyeon Oh, Jeongyeon Hwang, and Jungseul Ok.
+\newblock {Retrospective Distillation Attribution via Normalized Response
+  Similarity}.
+\newblock \href{https://arxiv.org/abs/2609.32749}{arXiv:2609.32749}, 2026.
+
+\bibitem[Lambert et~al.(2024)Lambert, Morrison, Pyatkin, et~al.]{tulu}
+Nathan Lambert, Jacob Morrison, Valentina Pyatkin, et~al.
+\newblock {T\"ulu 3: Pushing Frontiers in Open Language Model Post-Training}.
+\newblock \href{https://arxiv.org/abs/2411.15124v5}{arXiv:2411.15124v5}, 2024.
+
+\bibitem[Li et~al.(2026)Li, Jiang, Gao, Wang, Xie, Guo, Qu, Zhang, and
+  Yuen]{dn}
+Xin Li, Hao Jiang, Xin Gao, Annan Wang, Yuchen Xie, Jinghao Guo, Xingwei Qu,
+  Yichi Zhang, and Chau Yuen.
+\newblock {Beyond Teacher Assignment: Domain-Normalized Multi-Teacher On-Policy
+  Distillation}.
+\newblock \href{https://arxiv.org/abs/2609.35347v1}{arXiv:2609.35347v1}, 2026.
+
+\bibitem[Lu et~al.(2026)Lu, Tang, and Cavallaro]{final}
+Cen Lu, Yung-Chen Tang, and Andrea Cavallaro.
+\newblock {Similar Models Learn Differently: Final-Window Pretraining Shapes
+  Post-Training Beyond SFT}.
+\newblock \href{https://arxiv.org/abs/2607.25063v1}{arXiv:2607.25063v1}, 2026.
+
+\bibitem[Ma et~al.(2026)Ma, Wei, Zhao, Zhang, Xiao, Li, Yang, Gao, Wang, Li,
+  Dong, Sui, and Luo]{ma}
+Wenhan Ma, Jianyu Wei, Liang Zhao, Hailin Zhang, Bangjun Xiao, Lei Li, Qibin
+  Yang, Bofei Gao, Yudong Wang, Rang Li, Jinhao Dong, Zhifang Sui, and Fuli
+  Luo.
+\newblock {MOPD: Multi-Teacher On-Policy Distillation for Capability
+  Integration in LLM Post-Training}.
+\newblock \href{https://arxiv.org/abs/2606.30406v1}{arXiv:2606.30406v1}, 2026.
+
+\bibitem[Rawat et~al.(2026)Rawat, Chen, Anand, Duan, Rotsted, and Min]{rawat}
+Rajat Rawat, Sizhe Chen, Akshay Anand, Michael Duan, Bob Rotsted, and Sewon
+  Min.
+\newblock {Reference-Based Distillation Detection in LLMs}.
+\newblock \href{https://arxiv.org/abs/2607.09692}{arXiv:2607.09692}, 2026.
+
+\bibitem[{Team Olmo}(2025)]{olmo}
+{Team Olmo}.
+\newblock {Olmo 3}.
+\newblock \href{https://arxiv.org/abs/2512.13961v2}{arXiv:2512.13961v2}, 2025.
+
+\bibitem[Trung et~al.(2026)Trung, Phan, Sun, Zhang, and Aw]{trung}
+Nguyen~Quang Trung, Hoang Phan, Shuo Sun, Longyin Zhang, and AiTi Aw.
+\newblock {M3OPD-Reasoner: An Open Recipe for Post-Training Multimodal
+  Reasoning with Multi-Teacher On-Policy Distillation}.
+\newblock \href{https://arxiv.org/abs/2611.23034v2}{arXiv:2611.23034v2}, 2026.
+
+\bibitem[Wu et~al.(2026)Wu, Yang, Cai, Xu, Wang, Wang, Liu, Lyu, Chen, Yang,
+  and Xiao]{wu}
+Siye Wu, Kai Yang, Yuchen Cai, Xin Xu, Peng-Yuan Wang, Jiaxuan Wang, Jiashun
+  Liu, Jiafei Lyu, Yangkun Chen, Saiyong Yang, and Yanghua Xiao.
+\newblock {Consolidating RLVR Capabilities Across Domains: A Deep Dive into
+  Fusion Paradigms}.
+\newblock \href{https://arxiv.org/abs/2608.27409v2}{arXiv:2608.27409v2}, 2026.
+
+\bibitem[Zhou and Li(2026)]{zhou}
+Yufa Zhou and Yu~Li.
+\newblock {The Arithmetic of LLM Post-Training: Merging and Distillation on a
+  Moving Recipient}.
+\newblock \href{https://arxiv.org/abs/2612.17722v1}{arXiv:2612.17722v1}, 2026.
+
+\end{thebibliography}
