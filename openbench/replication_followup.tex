@@ -1,0 +1,42 @@
+\subsection{Does weighting the teachers differently change the score?}
+\label{sec:dnfollow}
+
+Weighting the domains equally instead of normalizing them gave a gap of $-0.12$ points (adjusted interval, $-0.42$ to $0.18$). Its sign differed across sizes and between draw blocks. At 160 updates the gap was $-0.07$ (ordinary 95\% interval, $-0.35$ to $0.21$). We found no support for our second prediction. These intervals leave room for small differences in either direction.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{Omitting any one topic leaves the signs unchanged.} Each gap is Label minus the indicated alternative in rewrite points. Minimum and maximum omit one of the four topics at a time. The decision uses all topics, the adjusted interval and the checks in Appendix~\ref{app:dndecision}.}
+\label{tab:dnmain}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{All topics}&\multicolumn{2}{c}{Omit one topic}&\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Subtract&Gap&98.75\% interval&Minimum&Maximum&Pass\\
+\midrule
+\tableinput generated/dn_main.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+On fresh responses to 48 earlier situations, Label again trailed Sum ($-1.90$). In an exploratory check, we subtracted each model's relative preference for the instruction specialist on solutions and programs. The adjusted Label minus Sum gap was $+1.23$ on the new situations, driven entirely by 4B, and $-4.01$ on the earlier ones. At 80 updates the adjusted score favored DN on both sets. The 9B teacher check on the earlier prompts was inconclusive (Appendices~\ref{app:dndecision} and~\ref{app:repaux}).
+
+\subsection{Can the earlier students replace the specialists?}
+The earlier prompts let us compare projects without any teacher responses. On each prompt, compare a new model's opening with an earlier student, then subtract its similarity to the corresponding weight merge. Average the two earlier projects equally. A positive shift indicates a change in the direction of their students. We specified this test during acquisition, before seeing the new openings or scores (Appendix~\ref{app:dntransfer}).
+
+All six pooled student estimates were negative. Neither the original intervals nor the correction for nine comparisons flagged any student or control. Both students' upper endpoints against Sum remained below zero.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{What changes between two runs of the same checkpoint?} The Qwen3.5-9B parent answered the same prompts with different random seeds and request order. Rewrite and All tasks use the same new 9B teachers for both runs. Transfer uses the earlier students and merges. Each gap subtracts Earlier from Later, in points. First and Last are the two original wordings.}
+\label{tab:dnrerun}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Score&Earlier&Later&Gap&95\% interval&First&Last\\
+\midrule
+\tableinput generated/dn_rerun.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{An unchanged parent.} Two projects used exactly the same 9B starting checkpoint. The weights and templates matched. After reproducing tokenization in both request orders, we matched all 1,152 token sequences by prompt. We \href{https://github.com/BrandeisPatrick/openbench/blob/41f943fa5cac455717fae6cb3f5c9d95167bf500/experiments/replication/rerun.md}{specified this control} before the new 9B run. An interval excluding zero would flag a change without training. None did. A single control cannot estimate a false alarm rate.

@@ -1,13 +1,9 @@
-\section{Do conventional benchmarks resolve the ambiguity?}
+\section{What published benchmarks tell us}
 \label{sec:profile}
-A shift toward instruction following relative to mathematics might suggest that a model learned from several specialists. We checked how often that pattern appears with other training methods.
+\label{app:profiles}
+We also examined performance across domains \citep{helm}. This analysis uses only the scores in \citet[Tables~1 and~6]{wu} and \citet[Table~2]{ma}. We matched AIME 2025 and 2026, IFEval and IFBench by name \citep{ifeval,ifbench}. The papers list the instruction benchmarks in different orders. The first averages 32 draws per prompt. The second uses 32 for mathematics and one for instructions. Neither reports the paired item outcomes needed for intervals.
 
-\subsection{A shift toward instruction following has several explanations}
-We used all four benchmarks shared by \citet[Tables~1 and~6]{wu} and \citet[Table~2]{ma}. For each benchmark we subtracted the mixed-RL score from the MOPD score, then averaged within each domain. At 8B, MOPD led mixed RL by 4.85 points on instruction following and trailed by 7.40 points on mathematics. The relative shift was $4.85-(-7.40)=12.25$ points. Most came from lower mathematics scores.
-
-With equal weights, the relative shift toward instruction following was positive in all three settings. It was also positive for 11 of 14 other comparisons with mixed RL, including three with lower instruction scores. We chose this comparison after reading the scores. Appendix~\ref{app:profiles} examines other weights.
-
-What if the comparison is with a merge of specialist weights? Figure~\ref{fig:profiles} replaces mixed RL with task arithmetic.
+We chose the contrast after reading the scores. For each benchmark $b$, let $\delta_b$ be the MOPD score minus the comparator's score in percentage points. Subtract mean $\delta$ on mathematics from mean $\delta$ on instruction following to obtain $G$. At 8B the comparison with mixed RL gives $4.85-(-7.40)=12.25$. Most of the shift comes from lower mathematics scores. Figure~\ref{fig:profiles} changes the comparator from mixed RL to task arithmetic.
 
 \begin{figure}[ht]
 \centering
@@ -16,10 +12,20 @@ What if the comparison is with a merge of specialist weights? Figure~\ref{fig:pr
 Bars to the right of zero favor MOPD. Bars to the left favor task arithmetic. Each column shows a separate model. Size, architecture, training and evaluation procedures vary across the two studies.}
 \label{fig:profiles}
 \end{figure}
+With equal weights the relative shift toward instruction following was positive for MOPD versus mixed RL in all three settings. It was also positive in 11 of 14 comparisons replacing MOPD with another method, three with lower instruction scores. These comparisons share models and benchmarks.
 
-At 4B and 8B, MOPD outperformed merging on both instruction benchmarks and trailed on both mathematics benchmarks. All four comparisons reversed at 30B-A3B. The reversal holds for any nonnegative weights that sum to one within each domain. These studies cannot isolate the role of model size.
+\begin{table}[ht]
+\centering\small
+\caption{\textbf{The sign of the comparison with task arithmetic reverses under every weighting.}
+Math and Instructions give the mean MOPD advantage in each domain. $G$ uses equal weights. The final column shows sensitivity to benchmark weights. All entries are in percentage points.}
+\label{tab:reversal}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Qwen3 & Comparator & Math & Instructions & $G$ & Range of $G$\\
+\midrule
+\tableinput generated/reversal.tex
+\bottomrule
+\end{tabular*}
+\end{table}
 
-\section{Conclusion}
-The 4B gap repeated on the pilot questions under updated inference settings. On new problems the original wording gave a smaller positive gap. Rewriting the instructions reversed it. Only the 8B pair passed, and at 9B the rule flagged the parent while missing its distilled descendant. Lowering the cutoff would retain that false alarm.
-
-Moving two sentences changed where correct labels appeared at 4B, how often they appeared at 8B and both scores equally at 9B. A comparison of model releases could detect any of these changes. Attributing one to a training method requires evidence that the behavior distinguishes known training histories across questions, instructions and scoring rules.
+For nonnegative weights summing to one within each domain, the lowest $G$ pairs the smallest instruction difference with the largest mathematics difference. The highest reverses these choices. At 30B-A3B the sign against mixed RL depends on the weights. Against task arithmetic the reversal in Figure~\ref{fig:profiles} holds for every such weighting. The 30B-A3B project used three specialist domains and the smaller models used five. We cannot attribute the reversal to size.

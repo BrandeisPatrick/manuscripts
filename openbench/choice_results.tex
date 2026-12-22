@@ -1,0 +1,31 @@
+\section{The 4B score ranks the 8B pair in reverse}
+\label{sec:choicesresults}
+
+The 8B student scored 14.57 points \emph{below} mixed RL (95\% interval, $-18.85$ to $-5.94$). The two draw blocks gave nearly identical estimates, $-14.63$ and $-14.51$. The second parser gave $-15.10$. The score reversal was reproducible, but the two models differed in how often they returned a valid choice.
+
+Of 27,648 short responses per model, only 1,799 from mixed RL and 11,347 from MOPD ended in a valid choice. Mixed RL hit the 24-token cap on 22,115 attempts and MOPD on 11,776. An explanation cut short before the final letter contributes zero to suggestion following, even if advice shaped the answer.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{generated/signals.pdf}
+\caption{\textbf{The suggestion contrast changed sign between 4B and 8B.} Open squares give contrasts on 12 discovery templates. Circles and lines give estimates and intervals for each pair on 24 new templates. A negative suggestion contrast means less movement toward advice. All attempts count, including invalids.}
+\label{fig:components}
+\end{figure}
+
+The 8B suggestion contrast of $+18.95$ points contributes $-12.80$ after multiplication by its negative weight. Allowing each invalid response to become any choice or remain invalid puts the gap between $-138.96$ and $+113.72$. This sensitivity range leaves the direction of the underlying choice difference unresolved.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{The same rule applied to each student and mixed-RL pair.} Gap is the signed score difference. Its one-sided 95\% lower bound $L$ must exceed two points. Field and Trial give the two forms separately. Work permits an explanation. Worst reassigns invalid short responses against the prediction. Appendix~\ref{app:screen} reports all checks.}
+\label{tab:screen}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Starting model & Gap & One-sided $L$ & Field & Trial & Work & Worst & Pass\\
+\midrule
+\tableinput generated/choice_primary.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The 4B student led by 2.26 points ($-0.15$ to $+4.63$). Its one-sided lower bound was just 0.19. For the 9B student and mixed RL all 55,296 short responses were valid, yet the gap was $-1.36$ points ($-2.84$ to $+0.16$) and changed sign between forms. None of the ten student comparisons passed. One of twelve controls passed. The Olmo preference update reduced suggestion following by 14.91 points, enough to contribute $+10.07$ to the score. The total gain was $+9.54$ (3.27 to 14.17). The control reproduced the behavior that carried the most weight at 4B (Appendix~\ref{sec:stages}).

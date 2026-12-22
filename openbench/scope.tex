@@ -1,0 +1,21 @@
+\section{Discussion}
+\label{sec:scope}
+
+\subsection{What can resemblance tell us?}
+The student's apparent advantage depended on which merge we used. Tripling the update raised the merge's rewrite score by 2.52 points on average. At every size the two merges fell on opposite sides of the student.
+
+When we ask who taught a model, we can examine syntactic patterns in its outputs \citep{wadhwa,scout} or compare its agreement with a candidate teacher against an earlier checkpoint \citep{rawat}. We asked how the model combined several specialists. A merge inherits parameters from all of them. It can reproduce even the tendency to match a particular specialist on a particular problem (Appendix~\ref{app:swaps}). A developer can also use a merge to initialize distillation \citep{mergefirst}. Reward training can preserve answers learned by imitation when a policy rarely explores an alternative \citep{selection}.
+
+For the two Qwen3 student pairs, substituting the other size's teachers left rewrite gaps of just 0.17 and 0.14 points against mixed RL. An observer with access only to the two target versions would have to find suitable references.
+
+\subsection{Would more responses resolve the ambiguity?}
+The published grades illustrate two different limits. With more questions, gains under adaptive weighting aligned more consistently with the reference from two other training seeds. A fixed weighting rule aligned just as often with the same reference. The direct comparison remained close to an even split (Figure~\ref{fig:subsamples}). Two sets of gains can have the same slope against one reference while differing on many questions.
+
+There are useful questions that require no teacher access. One can test whether a served model still produces the expected distribution \citep{equality} or search for changes beyond a fixed question set \citep{diff}. We detected a difference between the 9B student and mixed RL even though both always gave valid short answers. When each model read its own calculation, requiring a letter reduced the 8B student's lead on evidence tracking from 15.10 to 0.43 points (Appendix~\ref{sec:own}). Even increased agreement has multiple explanations. In T\"ulu, repeating the same error accounted for 6.09 of the 7.55 points gained in agreement after final RL (Appendix~\ref{app:repeats}).
+
+\subsection{Limits and a test on new releases}
+The 4B and 8B Qwen3 groups share a project. The visual 9B project used images that we omitted. Training duration can differ even within a group. For the same 87,699 prompts, \citet[Section~4.1 and Table~4]{wu} report 800 steps of mixed RL and 300 of distillation. The opening studies resample hand-written situations within chosen topics, holding instructions and training runs fixed.
+
+A stronger test would hold out a project with distilled and mixed-RL models trained from one parent under matched budgets, along with several merges. An observer would have to rank the models using only external references, then repeat the result under new training seeds. We have no basis for attributing a change in a proprietary model to distillation from these scores.
+
+\lead{Reproducibility.} We collected 1,650,816 responses. The \href{\evidencerepo}{five studies} of choices, written calculations, forced letters, openings and length requests contributed 1,401,984, the \href{\repstudy}{replication} 172,800 and the earlier reporting studies 76,032. The \href{\seedfiles/README.md}{published grades} are separate. A \href{https://github.com/BrandeisPatrick/manuscripts/blob/main/openbench/generated/figures.md}{text guide} gives the plotted values and links to the numerical data.

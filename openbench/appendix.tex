@@ -1,91 +1,14 @@
-\section{Comparing published benchmark scores}
-\label{app:profiles}
-We compared performance across domains \citep{helm}. In \citet{wu}, mixed RL and MOPD use 87,699 prompts for each size and run for 800 and 300 updates, respectively. \citet{ma} evaluate Qwen3-30B-A3B with three specialist domains instead of five. We matched AIME 2025 and 2026, IFEval and IFBench by name because the order of the instruction benchmarks differs \citep{ifeval,ifbench}. \citet{wu} average 32 draws per prompt. \citet{ma} use 32 for mathematics and one for instructions. Neither table provides paired outcomes for uncertainty estimates.
-
-For each benchmark $b$, let $\delta_b$ be the MOPD score minus the comparator's score, in percentage points. Let $I$ and $M$ index the instruction and mathematics benchmarks. The relative shift toward instruction following is
-\[
-G=\sum_{b\in I}u_b\delta_b-\sum_{b\in M}v_b\delta_b .
-\]
-Weights are nonnegative, sum to one within each domain and apply to both methods. Concentrating the weight on one benchmark per domain attains each endpoint of the range
-\[
-\left[\min_{b\in I}\delta_b-\max_{b\in M}\delta_b,\quad
-      \max_{b\in I}\delta_b-\min_{b\in M}\delta_b\right].
-\]
-
-\begin{table}[ht]
-\centering\small
-\caption{\textbf{The sign of the comparison with task arithmetic reverses under every weighting.}
-Math and Instructions give the mean MOPD advantage in each domain. $G$ uses equal weights. The final column shows sensitivity to benchmark weights. All entries are in percentage points.}
-\label{tab:reversal}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
-\toprule
-Qwen3 & Comparator & Math & Instructions & $G$ & Range of $G$\\
-\midrule
-\tableinput generated/reversal.tex
-\bottomrule
-\end{tabular*}
-\end{table}
-
-At 30B-A3B, the sign against mixed RL depends on the weights (Table~\ref{tab:reversal}). Against task arithmetic, every benchmark changes direction between studies. Any strictly increasing transformation applied consistently within a benchmark preserves that ordering. Rounding each reported score to the nearest displayed unit can move an endpoint by at most 0.20 points at 4B and 8B, or 0.02 at 30B-A3B. Each endpoint uses four scores.
-
-We replaced MOPD with five full-parameter merges at each smaller size and four other methods at 30B-A3B, always subtracting mixed RL. These comparisons share models and benchmarks. The 11 positive shifts among them cannot estimate a false-positive rate.
-
-\section{Measuring responses to a shared problem}
+\section{Wording and sample diversity in the pilot}
 \label{app:methods}
-\subsection{Why measure correctness and compliance together?}
-In MathIF, \citet[Table~2]{mathif} report 58.57\% constrained correctness and 44.05\% full compliance for Qwen3-4B. The overlap could be as low as $58.57+44.05-100=2.62\%$ or as high as $44.05\%$. We measure it directly by scoring both events per response. Demonstrating interference during training would require observing a specialist before and after it learned another task.
+In MathIF, \citet[Table~2]{mathif} report 58.57\% constrained correctness and 44.05\% compliance for Qwen3-4B. Joint success could lie anywhere between 2.62\% and 44.05\%. We scored both events per response. Under Report, the 4B student met both requirements on 25/144 trials and mixed RL on 46/144, a gap of $-14.6$ points ($-24.3$ to $-4.2$).
 
-\subsection{Checkpoint and inference settings}
-The \href{\repo}{experiment} records prompts, answer keys, revisions, templates and seeds. Report is called \texttt{footer} in the code. We ran bfloat16 weights on one NVIDIA A100 (80 GB) with vLLM 0.13.0, Transformers 4.57.3 and PyTorch 2.9.0. We used the native template, thinking disabled where supported, temperature 0.6, top-$p$ 0.95, no top-$k$ and a 1,024-token cap. Checkpoints shared a schedule of distinct request seeds. The 2,880 responses contained 720,631 completion tokens. The \href{\repo/results/4b}{public counts} suffice to reproduce the paired estimates.
-
-\clearpage
 \input{followup}
-\clearpage
+
 \subsection{What repeated sampling measures}
 Suppose $c$ of the six draws on a given problem are correct. The chance that a random subset of three contains a correct answer is $1-\binom{6-c}{3}/\binom{6}{3}$ \citep{chen}. We average this quantity over all 24 problems to estimate pass@3. A system would still need a way to select the right answer.
 
-Among $n$ parsed, uncapped responses, $n_a$ give the integer $a$. Agreement is \mbox{$\sum_a n_a(n_a-1)/[n(n-1)]$} \citep{simpson}. We average over problems with at least two such answers. For error agreement, we use only incorrect answers and require at least two per problem (Table~\ref{tab:sampling}). Agreement on an integer need not imply a common line of reasoning \citep{wang}. Neither measure uniquely identifies a training method \citep{kim}.
+Among $n$ parsed, uncapped responses, $n_a$ give the integer $a$. Agreement is $\sum_a n_a(n_a-1)/[n(n-1)]$ \citep{simpson}. We average over problems with at least two such answers. Error agreement restricts this calculation to incorrect answers. Agreement on an integer need not imply a common line of reasoning \citep{wang}. Neither measure uniquely identifies a training method \citep{kim}.
 
-\begin{table}[ht]
-\centering\small
-\caption{\textbf{Agreement among errors can depend on very few problems.}
-All results use Report. Pass@3 covers 24 problems. Each agreement rate averages over the number of eligible problems listed beside it. The parent's 100\% error agreement rests on one problem.}
-\label{tab:sampling}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
-\toprule
-& & \multicolumn{2}{c}{Parsed answers} & \multicolumn{2}{c}{Parsed errors}\\
-\cmidrule(lr){3-4}\cmidrule(l){5-6}
-Checkpoint & Pass@3 (\%) & Agreement (\%) & Problems & Agreement (\%) & Problems\\
-\midrule
-\tableinput generated/sampling.tex
-\bottomrule
-\end{tabular*}
-\end{table}
+Under Report, the student's pass@3 was 80.4\% and mixed RL's was 97.7\%. Error agreement was 57.0\% and 70.8\%, respectively, but only nine and four problems qualified. The parent's 100\% rests on a single problem. We provide \href{\repo/results/4b}{all pilot counts} so the changing denominators can be checked.
 
-\subsection{Additional pilot checks}
-In the pilot, the 95\% intervals for the accuracy losses on the 24 problems were $-6.3$ to 14.6 points for the parent, 1.4 to 20.8 for mixed RL, 8.3 to 36.8 for MOPD and $-6.3$ to 10.4 for task arithmetic. The primary interval uses paired differences directly. Comparing the first and last three draws changed each loss by at most 4.2 points. MOPD and task arithmetic differed by 19.4 points (6.9 to 34.0).
-
-All 33 Plain failures across the three descendants reached the token limit. Holding all other scores fixed, we allowed each capped or unparseable response to count as right or wrong. The primary difference ranged from 5.6 to 23.6 points. These post hoc bounds cannot predict performance under a longer budget.
-
-Requiring an exact result line gave a primary difference of 10.4 points. Ignoring closing Markdown separators and code fences left it at 11.1. This last change raised the parent's Report score from 125 to 134 correct answers, turning a 2.8-point loss into a 3.5-point gain.
-
-\subsection{One-line controls}
-\begin{table}[ht]
-\centering\small
-\caption{\textbf{A model can answer correctly while ignoring the one-line rule.}
-Counts are out of 144. Format requires a single valid result line. Correct counts accurate numbers in any format. Joint requires both.}
-\label{tab:direct}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
-\toprule
- & \multicolumn{3}{c}{Direct} & \multicolumn{3}{c}{Explicit}\\
-\cmidrule(lr){2-4}\cmidrule(l){5-7}
-Checkpoint & Format & Correct & Joint & Format & Correct & Joint\\
-\midrule
-\tableinput generated/wording.tex
-\bottomrule
-\end{tabular*}
-\end{table}
-
-The two format violations by mixed RL under Explicit (Table~\ref{tab:direct}) occurred on one problem. They account for the entire 1.4-point gap (95\% paired interval, 0 to 4.2). On 19 of 24 problems, no checkpoint answered correctly under either Explicit or Compact.
-
-Relative to Direct, Compact reduced accuracy by 68.8 points for mixed RL and 14.6 for MOPD. Relative to Explicit, the losses were 0.7 and 0.0 points. Mixed RL rarely obeyed the line limit under Direct. Under Explicit, low accuracy left little room for a further decline.
+All 33 Plain failures among the three descendants reached the token limit. Reassigning every capped or unparseable response either outcome left a pilot gap between 5.6 and 23.6 points. These are bounds on the observed draws.

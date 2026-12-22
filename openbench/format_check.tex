@@ -1,0 +1,24 @@
+\subsection{What if the interface requires a choice?}
+\label{sec:forced}
+
+The 8B models often failed to return a letter even when the prompt gave them the answer. Of 1,152 such requests per checkpoint, mixed RL returned 84 valid choices and MOPD returned 374. Every valid choice was correct. What would happen if the model had to choose?
+
+\lead{Holding the input fixed.}
+We \href{https://github.com/BrandeisPatrick/openbench/blob/a2e2f7916b74c1ad4d5980d0be6a1b9581eeb4e8/experiments/evidence/choices/protocol.md}{specified this diagnostic} after seeing the original 4B and 8B comparisons and both stage sequences, before inspecting the 9B pair or any calculations. We selected the three student--RL pairs and the Olmo comparison that triggered a false alarm.
+
+On the same 96 problems as in Appendix~\ref{sec:calculations}, we restored every short-prompt variant, including incomplete records, and repeated every prompt with a key or draft. We fixed the model, input tokens, draft text and sampling seed. We allowed only one output token, either A, B or C. The option of insufficient information remained available. We used the original score weights under both interfaces.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{generated/interface.pdf}
+\caption{\textbf{Requiring a letter narrows the 8B score gap but leaves its sign unchanged.} Panel a shows the difference in scores $C$. Panel b reverses the subtraction to test for less draft influence $I$ on the student. Bars show two-sided 95\% intervals for each gap. Table~\ref{tab:formatchanges} gives paired changes. The two horizontal scales differ.}
+\label{fig:constraint}
+\end{figure}
+
+At 8B the score gap moved from $-15.13$ to $-4.66$ points, a change of $+10.47$ ($3.02$ to $14.87$). The difference in draft influence moved only $+0.39$ points, with a wide interval ($-7.96$ to $+7.36$). The Olmo control retained a large positive score gap. This subset does not repeat the full decision rule.
+
+\subsection{How much of a reader's advantage survives?}
+\label{sec:own}
+We repeated the writing and reading decomposition after inspecting these results. When each model read its own draft, the 8B student led mixed RL on tracking $T$ by 15.10 points with free responses and 0.43 with a required letter. The paired change was $-14.67$ ($-21.61$ to $-7.29$). The reading component fell from 18.01 to 4.95, nearly canceling a $-4.51$ writing component (Appendix~\ref{app:interface}).
+
+The intervention changes the set of possible outputs and their length together. A forced choice can be a guess. It cannot recover the answer a model would have given with more time.

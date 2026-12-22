@@ -1,0 +1,23 @@
+\section{Can a test detect an explicit length reward?}
+\label{sec:budget}
+
+A training objective can also name a behavior we can request directly. \citet{lone} trained a model to match a token count while solving a mathematics problem. This gives us a more specific test than asking whether the model writes longer solutions to harder problems.
+
+\subsection{One number, two meanings}
+We \href{https://github.com/BrandeisPatrick/openbench/blob/2b9eb1a4a928bf8e29a4587ba522517233f95686/experiments/evidence/budgets/protocol.md}{fixed this test} after seeing the choice and calculation results, while collecting the openings. On 48 familiar questions without answer options, the prompt ended with “Think for 512 tokens.” or “Think for 1536 tokens.” In a control, the same number served as an exercise identifier. We also paraphrased the request and tried an upper limit. The cap stayed at 2,560 tokens.
+
+A normal stop within 25\% of the requested count earns $+1$. A stop within 25\% of the opposite count earns $-1$. Other replies score zero. A constant response length averages zero over balanced targets. Subtracting the mean score on identifier trials from that on requests and multiplying by 100 gives our length tracking score. We count the whole continuation, including the answer.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{generated/budgets.pdf}
+\caption{\textbf{The advantage survives rewording only at 7B.} Circles show the wording of the original length request. Squares use a paraphrase. Bars show paired two-sided 95\% intervals. The lower endpoint must exceed ten points (dashed line). R1-D denotes DeepSeek-R1-Distill-Qwen. Appendix~\ref{app:budget} gives the remaining checks.}
+\label{fig:budgets}
+\end{figure}
+
+\subsection{A large response to a specific wording}
+With the published wording, L1-Exact at 1.5B scored 70.8 points and its parent DeepScaleR scored $-2.1$. Their gap of 72.9 points (59.4 to 87.0) passed the primary test. For the 512-token request, 56 of 96 L1-Exact responses stopped within range. With the paraphrase, none did. The gap with the parent fell to $-3.1$ points ($-16.1$ to $+9.9$).
+
+At 7B the corresponding gains were 75.0 and 43.2. The earlier mathematical RL step from R1-D to DeepScaleR at 1.5B passed on neither wording. Three of four L1 comparisons passed, falling short of the requirement for both wordings at both sizes. Both releases are from one project.
+
+We calculated the \href{\evidencefiles/budgets/results/wording.csv}{paired effect of rewording} after seeing these contrasts. Subtracting the second gap from the first gives 76.0 points (59.9 to 92.2) at 1.5B and 31.8 (18.2 to 45.3) at 7B. Identifier terms cancel. A large change on the training phrase can coexist with little change on a similar request.

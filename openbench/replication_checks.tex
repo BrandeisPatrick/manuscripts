@@ -1,0 +1,46 @@
+\subsection{What had to hold for a positive result?}
+\label{app:dndecision}
+
+\begingroup
+\setlength{\intextsep}{7pt}
+\renewcommand{\arraystretch}{1.0}
+
+
+\lead{Measurement check.} At each size, compare the instruction specialist with a uniform draw from the three specialists on rewrites. Use the disjoint halves of Appendix~\ref{app:openings}. A nonpositive 95\% lower endpoint on New at any size blocks all four comparisons.
+
+\begin{table}[!ht]
+\centering
+\caption{\textbf{All three instruction specialists pass the check on New.} Routed and Uniform give the two readers' scores in points on New. Gap subtracts Uniform from Routed. Repeat uses fresh responses to the 48 earlier situations.}
+\label{tab:dnassay}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{4}{c}{New}&\multicolumn{2}{c}{Repeat}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-7}
+Size&Routed&Uniform&Gap&95\% interval&Gap&95\% interval\\
+\midrule
+\tableinput generated/dn_assay.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{Joint resampling.} We draw whole situations with replacement within each topic. We keep all models and prompt variants paired in 20,000 replicates (NumPy PCG64, seed $20261222+n$, $n=96$ or $48$). Percentile intervals use ranks 500 and 19,500. For the four pooled primary comparisons on New, the Bonferroni intervals in Figure~\ref{fig:weighting} use ranks 125 and 19,875. Coverage is approximate and conditional on these training runs.
+
+\begin{table}[!ht]
+\centering
+\caption{\textbf{Which estimates enter the sign checks?} Subtract each alternative from Label at 80 updates. Intervals cover one gap at a time. First and Last place the instruction before and after the problem. Draws restrict both candidate and teacher samples. All entries are points on New.}
+\label{tab:dnsize}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}
+\toprule
+&&\multicolumn{2}{c}{All forms}&\multicolumn{2}{c}{Title}&\multicolumn{2}{c}{Two sentences}&\multicolumn{2}{c}{Draws}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
+Size&Subtract&Gap&95\% interval&First&Last&First&Last&1--2&3--4\\
+\midrule
+\tableinput generated/dn_by_size.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{Four decisions.} We require a positive adjusted lower endpoint and positive estimates at every size, in each pooled instruction condition and in both pooled draw blocks. Values within $10^{-6}$ points of zero count as zero. We set no minimum effect size. The ordering requires all three comparisons with the parent and merges. The comparison with DN tests reweighting separately. Within-size results by instruction are descriptive. Among twelve size-by-instruction combinations, only 2B with the title request last favored Label over Sum. The 9B check on Repeat spans zero.
+
+\endgroup

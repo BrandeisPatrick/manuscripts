@@ -7,7 +7,7 @@ No lower cutoff on the gap could admit the 9B distilled model while excluding it
 \begin{table}[ht]
 \centering\small
 \caption{\textbf{Would the same rule flag the starting model or a weight merge?}
-Each row substitutes the listed checkpoint for MOPD. Gap is its loss minus the mixed-RL loss in percentage points at 1,024 tokens. A and B separate the wordings. A flag requires all per-pair criteria in Section~\ref{sec:transfer}.}
+Each row substitutes the listed checkpoint for MOPD. Gap is its loss minus the mixed-RL loss in percentage points at 1,024 tokens. A and B separate the wordings. A flag requires all per-pair criteria in Appendix~\ref{sec:transfer}.}
 \label{tab:controls}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
 \toprule
@@ -39,4 +39,4 @@ Starting model & MOPD & Merge & Gap & 95\% interval & Gap\\
 \subsection{Limits of attribution}
 Changing the order of constraints can affect compliance \citep{sifo}. Answer extraction can also amplify differences between prompts \citep{hua}. Here both matter for a comparison between training methods. A user who needs to parse the final line has a reason to count a misplaced answer as a failure. A researcher interested in arithmetic needs to check whether the answer appeared elsewhere.
 
-Model comparisons can reveal behavioral changes \citep{diff}. Identifying a teacher can require additional information, such as access to candidate teachers and a reference checkpoint \citep{rawat}. Our evidence covers one checkpoint per method in each setting. The methods can also overlap. For example, \citet{mergefirst} initialize distillation with merged weights.
+These observations motivated the fixed alternatives in Appendix~\ref{sec:choices}. With only three answer options we can change the relevant facts without changing the required output format. We still retain an invalid category because models do not always follow a one-letter instruction.

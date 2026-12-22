@@ -1,34 +1,12 @@
-\subsection{Accuracy, compliance and the space to work}
-\label{sec:work}
-On the two published instruction benchmarks, 4B MOPD led mixed RL by 5.40 points on average. Under Report, MOPD answered correctly in the required format 25 times out of 144, compared with 46 for mixed RL. Joint success differed by $-14.6$ points (95\% paired interval, $-24.3$ to $-4.2$). Format compliance alone differed by $-9.0$ points ($-20.1$ to $2.1$). The tasks differ in content and scoring.
-
-Accuracy fell to 13.2--14.6\% under Compact. A comparison with Plain would conflate the cost of the report with a further loss of 55.6 to 75.7 points from restricting written work. Under Report, MOPD and mixed RL each wrote more than three nonempty lines on 137 of 144 trials. Their median responses were 201 and 339 tokens long, respectively.
-
-\subsection{An exploratory one-line test in the pilot}
-\label{sec:wording}
-After seeing the parent and mixed-RL results, we \href{https://github.com/BrandeisPatrick/openbench/blob/66811c906e6e4442e36e84a988cbc5aa7dce5fd4/experiments/fusion/followup.md}{asked for just the result line} (Direct). Mixed RL gave a correct number on 120 of 144 attempts but wrote multiple lines on 143 and never met the full format requirement. MOPD followed the rule 122 times and answered correctly 41 times.
-
-The phrase “end with” might invite preceding work. After seeing the responses, we \href{https://github.com/BrandeisPatrick/openbench/blob/60122f295805d036e5c4297737ba1347c477fe2c/experiments/fusion/followup.md}{changed one phrase} (Explicit). Both follow-ups were exploratory. Each used 576 new draws on the same 24 problems.
-
-\begin{center}\small
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lp{.755\linewidth}@{}}
-\toprule
-Both prompts & Give the result as an integer.\\
-\midrule
-\textbf{Direct} & \emph{End with a separate line containing}\\
-\textbf{Explicit} & \emph{Your entire response must be a single line containing}\\
-\midrule
-Both continue & exactly RESULT, one space and the integer, without units or punctuation. Use exactly one nonempty line in total.\\
-\bottomrule
-\end{tabular*}
-\end{center}
+\subsection{One phrase changed the compliance gap}
+After the pilot, we \href{https://github.com/BrandeisPatrick/openbench/blob/66811c906e6e4442e36e84a988cbc5aa7dce5fd4/experiments/fusion/followup.md}{asked for just the result line} (Direct). Mixed RL gave a correct number on 120 of 144 attempts but wrote multiple lines on 143. MOPD followed the rule 122 times and answered correctly 41 times. After seeing these results we \href{https://github.com/BrandeisPatrick/openbench/blob/60122f295805d036e5c4297737ba1347c477fe2c/experiments/fusion/followup.md}{changed one phrase} (Explicit). We replaced “End with a separate line containing” with “Your entire response must be a single line containing”. Each follow-up used 576 new draws on the same 24 problems.
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\linewidth]{generated/wording.pdf}
 \caption{\textbf{The compliance gap narrowed from 84.7 to 1.4 points when one phrase changed.}
-Circles show Direct and squares show Explicit. Both panels use all 144 responses per checkpoint and prompt, including those with format errors. The last row gives MOPD minus mixed RL in percentage points.}
+Squares (Explicit) fall to the right of circles (Direct) for compliance and to the left for accuracy. Both panels use all 144 responses per checkpoint and prompt, including those with format errors. The last row gives MOPD minus mixed RL in percentage points.}
 \label{fig:wording}
 \end{figure}
 
-Under Explicit, compliance exceeded 96\% for every checkpoint and accuracy ranged from 12.5\% to 16.0\% (Figure~\ref{fig:wording}). The gap narrowed by 83.3 points (95\% paired interval, 69.4 to 95.1). Table~\ref{tab:direct} reports the corresponding counts.
+With Explicit, compliance exceeded 96\% for every checkpoint and accuracy ranged from 12.5\% to 16.0\%. The gap narrowed by 83.3 points (95\% paired interval, 69.4 to 95.1). The remaining two mixed-RL violations were on a single problem. These follow-ups were exploratory.

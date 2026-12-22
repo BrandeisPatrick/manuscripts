@@ -7,7 +7,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+from calibration_tables import exhibits as calibration_exhibits
+from figure_guide import guide
 from figures import MODEL_ORDER, NAMES, RECIPES, loss_plot, profile_plot, wording_plot
+from replication_tables import exhibits as replication_exhibits
+from seed_tables import exhibits as seed_exhibits
 from transfer_figures import exhibits
 
 ROOT = Path(__file__).resolve().parent
@@ -192,6 +196,9 @@ def main():
             "--",
             "experiments/fusion",
             "experiments/transfer",
+            "experiments/evidence",
+            "experiments/replication",
+            "experiments/weighting",
         ],
         cwd=ob,
         text=True,
@@ -227,6 +234,10 @@ def main():
     pilot_tables(read)
     wording_tables(read)
     exhibits(ob, OUT, table, read)
+    matrices = calibration_exhibits(ob, OUT, table, manifest["openbench_revision"])
+    replication_exhibits(ob, OUT, table, manifest["openbench_revision"])
+    seed_exhibits(ob, OUT, table, manifest["openbench_revision"])
+    guide(ob, OUT, manifest["openbench_revision"], matrices)
     (OUT / "inputs.json").write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n"
     )

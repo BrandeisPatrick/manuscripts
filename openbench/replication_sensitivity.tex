@@ -1,0 +1,42 @@
+\subsection{Do alternative scores give the same conclusion?}
+\label{app:repaux}
+\begingroup
+\setlength{\intextsep}{7pt}
+\renewcommand{\arraystretch}{1.02}
+
+We specified these diagnostics without a directional decision rule. We chose the comparisons below after inspecting the results. Each row subtracts the second checkpoint from the first in points. New and Repeat use the same checkpoints but change both the problems and the instructions. The intervals are pointwise.
+
+\begin{table}[!ht]
+\centering
+\caption{\textbf{One size drives the positive adjusted gap against Sum.} The adjusted score $H$ subtracts the instruction specialist's relative similarity on the two other tasks from the rewrite score. New has 96 situations and Repeat has 48.}
+\label{tab:residual}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+&&\multicolumn{2}{c}{New}&\multicolumn{2}{c}{Repeat}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+First vs. second&Size&Gap&95\% interval&Gap&95\% interval\\
+\midrule
+\tableinput generated/dn_adjustment.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At 4B, Label exceeded Sum by 8.52 points on New after adjustment. At 2B and 9B the same contrast favored Sum. On Repeat the signs reversed at 4B and 9B. The 2B comparison still favored Sum. At 80 updates, Label had a lower adjusted score than DN at all three sizes on both panels. This direction runs against the simple expectation that reducing the weight on instruction feedback would reduce task-specific resemblance to that teacher.
+
+\begin{table}[!ht]
+\centering
+\caption{\textbf{A score using only repeated draws also changes with the merge.} Concentration compares similarity among four openings for the same rewrite with the corresponding average for solutions and programs. Larger values indicate greater agreement on rewrites relative to the other tasks.}
+\label{tab:repconcentration}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+&&\multicolumn{2}{c}{New}&\multicolumn{2}{c}{Repeat}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+First vs. second&Size&Gap&95\% interval&Gap&95\% interval\\
+\midrule
+\tableinput generated/dn_concentration.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The pooled concentration gap between Label and DN was positive at both training durations on both panels. All four 9B intervals for Label versus DN included zero. Switching from Mean to Sum changed concentration by $-2.80$ points on New. A change in this measure can therefore arise even with no student training. It also need not indicate any change in answer accuracy.
+\endgroup

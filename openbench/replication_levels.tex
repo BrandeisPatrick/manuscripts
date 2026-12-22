@@ -1,0 +1,59 @@
+\subsection{Scores, training duration and output length}
+\label{app:dnlevels}
+
+\begingroup
+\setlength{\intextsep}{7pt}
+\renewcommand{\arraystretch}{1.0}
+
+
+\begin{table}[!ht]
+\centering
+\caption{\textbf{Sum outranks both 80-update students on New.} Each $W$ is expressed in points using specialists at the candidate's size. New uses 96 situations and four forms. Repeat uses the 48 earlier situations and two forms. Student names include the update count.}
+\label{tab:dnlevels}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+&\multicolumn{4}{c}{New}&\multicolumn{4}{c}{Repeat}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Model&2B&4B&9B&Pooled&2B&4B&9B&Pooled\\
+\midrule
+\tableinput generated/dn_levels.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[!ht]
+\centering
+\caption{\textbf{Both students gain with further training on New.} Subtract the second model from the first in rewrite points. Intervals refer to the pooled estimates. The continuations share the first 80 updates with their respective students.}
+\label{tab:dnrep}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+&&\multicolumn{5}{c}{New}&\multicolumn{2}{c}{Repeat}\\
+\cmidrule(lr){3-7}\cmidrule(l){8-9}
+First&Second&Pooled&95\% interval&2B&4B&9B&Pooled&95\% interval\\
+\midrule
+\tableinput generated/dn_repeated.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[!ht]
+\centering
+\caption{\textbf{All requests contribute to the estimates.} Counts sum over 30 configurations. Short includes all replies under 128 normalized characters. These can also reach the 64-token cap. Input and Output count tokens.}
+\label{tab:dnuse}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Panel&Task&Requests&Empty&Short&Capped&Input&Output\\
+\midrule
+\tableinput generated/dn_usage.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+All 115,200 solutions and programs reached the cap. Each still supplied the full 128 characters. Of 57,600 rewrites, 1,930 supplied fewer characters. All estimates describe openings.
+
+\lead{Reproduction.} See the \href{\repfiles/situations.tsv}{situations}, \href{\repfiles/pins.json}{revisions}, \href{\repfiles/results/counts.csv}{counts}, \href{\repfiles/results/provenance.json}{hashes} and \href{\repfiles/results/comparisons.csv}{152 comparisons}. Check the numerical results offline with \texttt{python -m experiments.replication --check}.
+
+\endgroup

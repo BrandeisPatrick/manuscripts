@@ -252,8 +252,8 @@ def wording_plot(out, check, changes):
         out / "wording.pdf", 192, "Compliance and numerical accuracy under two wordings"
     )
     for k, x, prose in [
-        ("direct", 76, "Direct wording"),
-        ("explicit", 302, "Explicit wording"),
+        ("direct", 132, "Direct wording"),
+        ("explicit", 254, "Explicit wording"),
     ]:
         marker(c, x, 183, k)
         text(c, x + 10, 179.5, prose, 10.5, bold=True)

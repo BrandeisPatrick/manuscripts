@@ -1,4 +1,4 @@
-\begin{thebibliography}{28}
+\begin{thebibliography}{41}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -19,11 +19,11 @@ Pranjal Aggarwal and Sean Welleck.
   Platform documentation}, 2026{\natexlab{a}}.
 \newblock Accessed December 2026.
 
-\bibitem[{Anthropic}(2026{\natexlab{b}})]{migration}
+\bibitem[{Anthropic}(2026{\natexlab{b}})]{counting}
 {Anthropic}.
-\newblock {Claude Opus 5.5 migration guide}.
+\newblock {Token counting}.
 \newblock
-  \href{https://platform.claude.com/docs/en/models/opus-5-5/migration-guide}{Claude
+  \href{https://platform.claude.com/docs/en/build-with-claude/token-counting}{Claude
   Platform documentation}, 2026{\natexlab{b}}.
 \newblock Accessed December 2026.
 
@@ -53,6 +53,15 @@ Xinyi Chen, Baohao Liao, Jirui Qi, Panagiotis Eustratiadis, Christof Monz,
   Intelligence}.
 \newblock \href{https://arxiv.org/abs/2606.19348}{arXiv:2606.19348}, 2026.
 
+\bibitem[Diedrichsen et~al.(2021)Diedrichsen, Berlot, Mur, Sch{\"u}tt,
+  Shahbazi, and Kriegeskorte]{cross}
+J{\"o}rn Diedrichsen, Eva Berlot, Marieke Mur, Heiko~H. Sch{\"u}tt, Mahdiyar
+  Shahbazi, and Nikolaus Kriegeskorte.
+\newblock {Comparing representational geometries using whitened
+  unbiased-distance-matrix similarity}.
+\newblock \emph{\href{https://doi.org/10.51628/001c.27664}{Neurons, Behavior,
+  Data Analysis, and Theory}}, 5\penalty0 (3):\penalty0 1--31, 2021.
+
 \bibitem[Fu et~al.(2026)Fu, Li, Gu, Qu, and Cheng]{mathif}
 Tingchen Fu, Yafu Li, Jiawei Gu, Xiaoye Qu, and Yu~Cheng.
 \newblock {Scaling Reasoning, Losing Control: Evaluating Instruction Following
@@ -69,12 +78,37 @@ Tingchen Fu, Yafu Li, Jiawei Gu, Xiaoye Qu, and Yu~Cheng.
   Multi-Teacher On-Policy Distillation}.
 \newblock \href{https://arxiv.org/abs/2608.19098v1}{arXiv:2608.19098v1}, 2026.
 
+\bibitem[Gao et~al.(2025)Gao, Liang, and Guestrin]{equality}
+Irena Gao, Percy Liang, and Carlos Guestrin.
+\newblock {Model Equality Testing: Which Model Is This API Serving?}
+\newblock In
+  \emph{\href{https://proceedings.iclr.cc/paper_files/paper/2025/file/d73234a13815fc1f9779dd17d89be9b4-Paper-Conference.pdf}{International
+  Conference on Learning Representations}}, 2025.
+
+\bibitem[Gardner et~al.(2020)Gardner, Artzi, Basmov, et~al.]{contrast}
+Matt Gardner, Yoav Artzi, Victoria Basmov, et~al.
+\newblock {Evaluating Models' Local Decision Boundaries via Contrast Sets}.
+\newblock In
+  \emph{\href{https://aclanthology.org/2020.findings-emnlp.117/}{Findings of
+  EMNLP}}, pages 1307--1323, 2020.
+
 \bibitem[Hua et~al.(2025)Hua, Tang, Gu, Gu, Wong, and Qin]{hua}
 Andong Hua, Kenan Tang, Chenhe Gu, Jindong Gu, Eric Wong, and Yao Qin.
 \newblock {Flaw or Artifact? Rethinking Prompt Sensitivity in Evaluating LLMs}.
 \newblock In
   \emph{\href{https://aclanthology.org/2025.emnlp-main.1006/}{Proceedings of
   EMNLP}}, 2025.
+
+\bibitem[Jang et~al.(2026)Jang, Kim, Oh, Hwang, and Ok]{scout}
+Minwoo Jang, Jaechang Kim, Minhyeon Oh, Jeongyeon Hwang, and Jungseul Ok.
+\newblock {Retrospective Distillation Attribution via Normalized Response
+  Similarity}.
+\newblock \href{https://arxiv.org/abs/2609.32749}{arXiv:2609.32749}, 2026.
+
+\bibitem[Karouzos et~al.(2026)Karouzos, Tan, and Aletras]{postdiv}
+Constantinos Karouzos, Xingwei Tan, and Nikolaos Aletras.
+\newblock {Where Does Output Diversity Collapse in Post-Training?}
+\newblock \href{https://arxiv.org/abs/2604.16027v1}{arXiv:2604.16027v1}, 2026.
 
 \bibitem[Kempf et~al.(2026)Kempf, Schrodi, Cywi{\'n}ski, Brox, Nanda, and
   Conmy]{diff}
@@ -92,9 +126,7 @@ Minwu Kim, Anubhav Shrestha, Safal Shrestha, Aadim Nepal, and Keith Ross.
 \bibitem[{Kimi Team}(2026)]{kimi}
 {Kimi Team}.
 \newblock {Kimi K3: Open Frontier Intelligence}.
-\newblock
-  \href{https://github.com/MoonshotAI/Kimi-K3/blob/main/k3_tech_report.pdf}{Technical
-  report, Moonshot AI}, 2026.
+\newblock \href{https://arxiv.org/abs/2607.24653v2}{arXiv:2607.24653v2}, 2026.
 
 \bibitem[Kirichenko et~al.(2025)Kirichenko, Ibrahim, Chaudhuri, and
   Bell]{abstain}
@@ -107,6 +139,19 @@ Aviral Kumar, Vincent Zhuang, Rishabh Agarwal, et~al.
 \newblock {Training Language Models to Self-Correct via Reinforcement
   Learning}.
 \newblock \href{https://arxiv.org/abs/2409.12917}{arXiv:2409.12917}, 2024.
+
+\bibitem[Lambert et~al.(2024)Lambert, Morrison, Pyatkin, et~al.]{tulu}
+Nathan Lambert, Jacob Morrison, Valentina Pyatkin, et~al.
+\newblock {T\"ulu 3: Pushing Frontiers in Open Language Model Post-Training}.
+\newblock \href{https://arxiv.org/abs/2411.15124v5}{arXiv:2411.15124v5}, 2024.
+
+\bibitem[Li et~al.(2026)Li, Jiang, Gao, Wang, Xie, Guo, Qu, Zhang, and
+  Yuen]{dn}
+Xin Li, Hao Jiang, Xin Gao, Annan Wang, Yuchen Xie, Jinghao Guo, Xingwei Qu,
+  Yichi Zhang, and Chau Yuen.
+\newblock {Beyond Teacher Assignment: Domain-Normalized Multi-Teacher On-Policy
+  Distillation}.
+\newblock \href{https://arxiv.org/abs/2609.35347v1}{arXiv:2609.35347v1}, 2026.
 
 \bibitem[Liang et~al.(2022)Liang, Bommasani, Lee, et~al.]{helm}
 Percy Liang, Rishi Bommasani, Tony Lee, et~al.
@@ -128,6 +173,14 @@ Evan Miller.
   Evaluations}.
 \newblock \href{https://arxiv.org/abs/2411.00640}{arXiv:2411.00640}, 2024.
 
+\bibitem[Pezeshkpour and Hruschka(2024)]{options}
+Pouya Pezeshkpour and Estevam Hruschka.
+\newblock {Large Language Models Sensitivity to The Order of Options in
+  Multiple-Choice Questions}.
+\newblock In
+  \emph{\href{https://aclanthology.org/2024.findings-naacl.130/}{Findings of
+  NAACL}}, pages 2006--2017, 2024.
+
 \bibitem[Pyatkin et~al.(2025)Pyatkin, Malik, Graf, Ivison, Huang, Dasigi,
   Lambert, and Hajishirzi]{ifbench}
 Valentina Pyatkin, Saumya Malik, Victoria Graf, Hamish Ivison, Shengyi Huang,
@@ -140,6 +193,11 @@ Rajat Rawat, Sizhe Chen, Akshay Anand, Michael Duan, Bob Rotsted, and Sewon
   Min.
 \newblock {Reference-Based Distillation Detection in LLMs}.
 \newblock \href{https://arxiv.org/abs/2607.09692}{arXiv:2607.09692}, 2026.
+
+\bibitem[Sharma et~al.(2023)Sharma, Tong, Korbak, et~al.]{suggest}
+Mrinank Sharma, Meg Tong, Tomasz Korbak, et~al.
+\newblock {Towards Understanding Sycophancy in Language Models}.
+\newblock \href{https://arxiv.org/abs/2310.13548}{arXiv:2310.13548}, 2023.
 
 \bibitem[Simpson(1949)]{simpson}
 Edward~H. Simpson.
@@ -154,11 +212,23 @@ Charlie Snell, Jaehoon Lee, Kelvin Xu, and Aviral Kumar.
   Scaling Model Parameters}.
 \newblock \href{https://arxiv.org/abs/2408.03314}{arXiv:2408.03314}, 2024.
 
+\bibitem[{Team Olmo}(2025)]{olmo}
+{Team Olmo}.
+\newblock {Olmo 3}.
+\newblock \href{https://arxiv.org/abs/2512.13961v2}{arXiv:2512.13961v2}, 2025.
+
 \bibitem[Trung et~al.(2026)Trung, Phan, Sun, Zhang, and Aw]{m3opd}
 Nguyen~Quang Trung, Hoang Phan, Shuo Sun, Longyin Zhang, and AiTi Aw.
 \newblock {M$^3$OPD-Reasoner: An Open Recipe for Post-Training Multimodal
   Reasoning with Multi-Teacher On-Policy Distillation}.
 \newblock \href{https://arxiv.org/abs/2611.23034v2}{arXiv:2611.23034v2}, 2026.
+
+\bibitem[Wadhwa et~al.(2025)Wadhwa, Shaib, Amir, and Wallace]{wadhwa}
+Somin Wadhwa, Chantal Shaib, Silvio Amir, and Byron~C. Wallace.
+\newblock {Who Taught You That? Tracing Teachers in Model Distillation}.
+\newblock In
+  \emph{\href{https://aclanthology.org/2025.findings-acl.173/}{Findings of
+  ACL}}, 2025.
 
 \bibitem[Wang et~al.(2022)Wang, Wei, Schuurmans, Le, Chi, Narang, Chowdhery,
   and Zhou]{wang}
@@ -181,6 +251,17 @@ Siye Wu, Kai Yang, Yuchen Cai, Xin Xu, Peng-Yuan Wang, Jiaxuan Wang, Jiashun
 \newblock {Consolidating RLVR Capabilities Across Domains: A Deep Dive into
   Fusion Paradigms}.
 \newblock \href{https://arxiv.org/abs/2608.27409v2}{arXiv:2608.27409v2}, 2026.
+
+\bibitem[Yue et~al.(2026)Yue, Chen, Vance, Velasquez, and Trivedi]{selection}
+Liang Yue, Lekai Chen, Eric~A. Vance, Alvaro Velasquez, and Ashutosh Trivedi.
+\newblock {What Verified RL Cannot See}.
+\newblock \href{https://arxiv.org/abs/2612.11691v2}{arXiv:2612.11691v2}, 2026.
+
+\bibitem[Zhang et~al.(2026)Zhang, Yue, Yan, Bao, Zhang, and Zhang]{convergence}
+Hongbo Zhang, Yang Yue, Jianhao Yan, Guangsheng Bao, Yue Zhang, and Yue Zhang.
+\newblock {Detecting RLVR Training Data via Structural Convergence of
+  Reasoning}.
+\newblock \href{https://arxiv.org/abs/2602.11792v1}{arXiv:2602.11792v1}, 2026.
 
 \bibitem[Zheng et~al.(2024)Zheng, Zhang, Zhang, Lin, Lu, Yu, Liu, Zhou, and
   Lin]{zheng}

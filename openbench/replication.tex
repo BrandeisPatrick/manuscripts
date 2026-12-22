@@ -1,7 +1,7 @@
 \section{The pilot result depends on the evaluation}
 \label{sec:replication}
 \subsection{Repeating the questions and replacing them}
-At 4B, a rerun on the 24 pilot questions under updated inference settings gave a gap of 13.9 points (95\% interval, 0.7 to 26.4), compared with 11.1 in the pilot (Appendix~\ref{app:models}).
+At 4B, a rerun on the 24 pilot questions under updated inference settings gave a gap of 13.9 points (95\% interval, 0.7 to 26.4), compared with 11.1 in the pilot (Appendix~\ref{sec:experiment}).
 
 On 150 new problems, the gap fell to $+3.7$ points with wording A and reversed to $-9.7$ with B (Figure~\ref{fig:stability}). Both models scored 1,763/1,800 under Plain. Under Report, MOPD scored 1,032 and mixed RL scored 978. The pooled gap was $-3.0$ points ($-6.0$ to $-0.1$).
 
@@ -9,7 +9,7 @@ On 150 new problems, the gap fell to $+3.7$ points with wording A and reversed t
 \centering
 \includegraphics[width=\linewidth]{generated/contrast.pdf}
 \caption{\textbf{The rewrite reversed the gap at 4B and widened it at 8B.}
-Gaps are MOPD loss minus mixed-RL loss in percentage points. Lines show 95\% paired intervals over 150 problems. The final columns pool both wordings for each half of the six draws at 1,024 tokens.}
+Gaps are MOPD loss minus mixed-RL loss in percentage points. The plot shows the 1,024-token gaps and paired 95\% intervals over 150 problems. The final columns pool both wordings for each half of the six draws at 1,024 tokens.}
 \label{fig:stability}
 \end{figure}
 

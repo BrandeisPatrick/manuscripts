@@ -1,0 +1,19 @@
+\subsection{Would 150 questions preserve the ordering?}
+\label{sec:subset}
+
+Would asking more questions help us tell two training rules apart? We repeatedly set aside part of the published evaluation. Even on the full set of questions, each selection varies which draws supply the target and reference. Each selection gives a new reference SD.
+
+\lead{A smaller evaluation.} We sampled 25 questions without replacement from each benchmark. We say that DN ranks above Label if the change from Label to DN has a positive slope against the reference. This is an ordering by agreement with a pattern of gains, irrespective of average accuracy. We kept four answers per target checkpoint on each of these 150 questions. The reference used the other training seeds and the remaining draw positions. A paired calculation used the same draw assignments on all 1,243 questions. Target volume rose from 600 to 4,972 answers per checkpoint. The same-size reference used four other checkpoints per size, each contributing 3,700 or 14,376 answers, respectively. We repeated the procedure 5,000 times at the 16,384-token cap (Appendix~\ref{app:subsamples}).
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{generated/subsamples.pdf}
+\caption{\textbf{With same-size references, DN and Common both outrank Label more often on the larger set.} The symbol $>$ denotes a positive slope after averaging over sizes. A circle uses 150 questions and a square uses all 1,243. DN above all three requires positive pooled gaps against Label, Common and Initial in one selection. Rerun repeats Label at the same training seed. For pairs the center line marks an even split. The joint event has no such benchmark.}
+\label{fig:subsamples}
+\end{figure}
+
+With same-size references, DN ranked above Label in 4,142 of 5,000 selections (82.8\%). On all questions the count rose to 4,960 (99.2\%). Common rose from 82.2\% to 99.3\%. Pooling hides large differences. At 9B alone, DN ranked above Label in 56.8\% and 67.0\% of selections, respectively.
+
+\lead{A direct comparison.} We then asked whether the same score placed DN above Common. Its share changed from 50.2\% to 49.7\%. The central 95\% of the sampled slopes narrowed from $[-2.35,2.29]$ to $[-0.95,0.96]$. Even with all questions, DN ranked above all three alternatives in 45.9\% of selections. Changing the reference size reduced this fraction to 12.6\%.
+
+Unlike Figure~\ref{fig:seeds}, we separate target and reference draw positions. The percentages describe sign stability on these grades. The 5,000 selections share questions and training runs. They do not measure power on a new release. An observer without a matched reference would face the additional problem of finding one.

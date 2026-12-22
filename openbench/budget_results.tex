@@ -1,0 +1,57 @@
+\subsection{Stopping behavior and accuracy}
+\label{app:budgetresults}
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{What changes when the number is a length request?} Each target has 96 replies per row. Len is mean length observed under the 2,560-token cap. Hit, correct boxed answer (Acc) and capped replies (Cap) are percentages of all replies. Raw is the difference in points between stopping in the assigned and opposite windows, averaged over targets. Net subtracts the model's identifier row.}
+\label{tab:budgetlevels}
+\setlength{\tabcolsep}{1.6pt}
+\renewcommand{\arraystretch}{1.01}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrrrrrrrr@{}}
+\toprule
+&&&\multicolumn{4}{c}{512 tokens}&\multicolumn{4}{c}{1,536 tokens}&\multicolumn{2}{c}{Score}\\
+\cmidrule(lr){4-7}\cmidrule(lr){8-11}\cmidrule(l){12-13}
+Size & Model & Instruction & Len & Hit & Acc & Cap & Len & Hit & Acc & Cap & Raw & Net\\
+\midrule
+\tableinput generated/budget_levels.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{Reading the prompt.} We append one sentence after the box instruction, replacing $n$ by 512 or 1536. The first wording reproduces the request in \citet{lone}. A maximum is an upper limit. A model can satisfy that request while missing the target window.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Original & Think for $n$ tokens.\\
+Paraphrase & Aim to use exactly $n$ tokens for your reasoning.\\
+Maximum & Think for a maximum of $n$ tokens.\\
+Identifier & The identifier for this exercise is $n$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\subsubsection{Sensitivity to the tolerance and stopping rule}
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{Change in net score.} Gap uses a 25\% tolerance. We give both draw blocks, the minimum on dropping a topic, gaps at two other tolerances and changes in capped mean length response (Tok). This last contrast subtracts low from high target, identifier from request and the second model from the first. Rule checks the 25\% window. Maximum is descriptive even if the criterion is met.}
+\label{tab:budgetgaps}
+\setlength{\tabcolsep}{1.5pt}
+\renewcommand{\arraystretch}{1.01}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrrrrrrl@{}}
+\toprule
+Size & Comparison & Cue & Gap & 95\% interval & I & II & Min & 15\% & 35\% & Tok & Rule\\
+\midrule
+\tableinput generated/budget_comparisons.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{generated/stopping.pdf}
+\caption{\textbf{At 1.5B, the original requests separate the stopping curves for L1-Exact.} Each curve gives the percentage of 96 responses that have stopped normally by a given output length. We include capped replies in the denominator, so a curve can end below 100\%. Vertical lines at 512 and 1,536 mark the numbers in the prompts.}
+\label{fig:stops}
+\end{figure}
+
+No L1-Exact reply at either size reached the cap under the original request. On the paraphrase, the 1.5B checkpoint reached it on 25 of 96 short requests and 38 of 96 long requests. At 7B it never did. A response reaching 2,560 could not later finish in either window. Censoring leaves the score known but can alter length differences. The 1.5B Exact model hit the cap on 65.6\% of the 1,536 identifier trials.

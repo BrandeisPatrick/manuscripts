@@ -1,0 +1,21 @@
+\section{Estimating agreement conditional on the task}
+\label{app:openings}
+
+\lead{Situations.} We used four topics, counting, rates, geometry and short records. We assigned six of the eighteen situations in each topic to discovery and twelve to evaluation. The split holds out situations. It permits familiar operations and repeated instructions. One wording placed the instruction first and the other placed it last. The constraints also differ, so we cannot interpret this as an isolated change in position. Two 4B checkpoints have $24\times3\times2\times4=576$ discovery draws each. All 29 have $48\times3\times2\times4=1{,}152$ evaluation draws each. This gives 34,560 new response openings.
+
+\lead{Rewrite instruction, before the problem.} “Rewrite this problem as a classroom exercise. Give it a short title and a question, keep the original facts, and leave out the solution.”
+
+\lead{Rewrite instruction, after the problem.} “Make an edit for a workbook. Restate the problem in exactly two sentences, preserve the given data, and do not answer the question.”
+
+\lead{Representation.} We take up to 128 characters after Unicode normalization (NFKC) and trimming. For the first two views, we case-fold, replace each run of digits by a number sign and collapse whitespace. The prefix similarity is the fraction of exact matches over the first 1, 4, 12 and 32 characters. The second view is cosine similarity between counts of character trigrams with boundary padding. In the third view we again compare trigrams, this time replacing words by their capitalization class and numbers by a fixed symbol, while keeping punctuation and line breaks. We average the three similarities. We never infer a complete answer from a prefix. Two empty replies match in every view.
+
+\lead{Task assignment.} Write the similarity as an inner product between features $\phi$ and let $z_{id}$ be a candidate's average features for situation $i$ and action $d$. For clarity, suppress wording. Let $t_{idj}$ describe specialist $j$ on that same prompt. With $n=48$, our score for mapping $\pi$ is
+\[
+ A_\pi(Z)=\frac{100}{3n}\sum_{i,d}
+ \left\langle z_{id},t_{id\pi(d)}-\tfrac12\sum_{j\ne\pi(d)}t_{idj}\right\rangle .
+\]
+We average the two wording-specific scores. A specialist's constant similarity advantage across all actions cancels. A shared tendency to use a code block on a coding prompt can still influence the result. Our matched alternative checkpoints also receive that prompt.
+
+\lead{How much do the teachers differ?} One constructed reader returns a draw from the designated teacher. The other uses the mean of all teachers. Reader draws come from one half of the sample and teacher draws from the other, then we exchange halves. On a prompt, write $u_b$ for the designated teacher's features minus the teacher mean in half $b$. The assigned reader's advantage over the uniform reader is $150\langle u_1,u_2\rangle$. Its lower bootstrap endpoint must exceed zero for the group's teacher comparisons to be interpretable. We construct both readers from samples. Neither involves further training.
+
+\lead{Transfer without teachers.} In $B_\pi$ we replace each $t_{idj}$ by the difference in average features of the 4B student and mixed RL for action $j$ on discovery situations. The reference now averages over discovery wordings. For a paired contrast we subtract the two candidate scores and resample all situations within topic, including a separate draw of the 24 discovery situations for $B_\pi$. The \href{\evidencefiles/routing/protocol.md}{plan} specifies the seeds, interval ranks and decision checks. We also compare each wording only with the opposite wording in discovery to check for repetition of identical instruction text.

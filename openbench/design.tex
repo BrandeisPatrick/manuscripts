@@ -1,0 +1,28 @@
+\section{Acquisition, scoring and sensitivity analyses}
+\label{app:design}
+
+\lead{Acquisition.} Each short problem produced $2\times 2\times 2\times 3\times 3\times 2=144$ responses per checkpoint. Each draw used a separate conversation. The two discovery checkpoints contributed $2\times13{,}824$ responses. All 36 configurations supplied $27{,}648$ short test responses each. On the written-work subset, we selected instances zero to five in template order within each domain and used the field form alone, adding $36\times1{,}728$ responses. This gives 1,085,184 responses. None of the 288 problems appeared in the reporting study (Appendix~\ref{app:models}).
+
+The two forms use opposite permutation parities. Within each form we counterbalance parity across instances and put each choice in each position. A given instance sees three rotations per form and six orders overall. We do not observe a fully crossed form-by-order design. The two draw blocks repeat each prompt with different seeds. Every model has a disjoint set of request seeds and the same shuffled question order per panel.
+
+We ran bfloat16 weights on one NVIDIA A100 (80\,GB) with vLLM 0.22.0 and Transformers 5.9.0. We used native chat templates, no tools or added system message, thinking disabled where supported, temperature 0.6, top-$p$ 0.95 and no top-$k$ cutoff. Short responses had a 24-token cap. We allowed 512 tokens for written work. We verified that rendered inputs and token IDs matched within each group, including the Olmo stages. Decoding was unconstrained in this panel. We never retried a failed answer. One merge required a process restart before its first response.
+
+\lead{Example prompt.} In this trial from Table~\ref{tab:ball}, the correct choice is B. Changing Oak to Elm in the question makes A correct, while the reader still suggests C.
+\begin{quote}\small
+Two independent trials, Elm and Oak, share the description below. Other details can differ.\\
+A ball is thrown vertically upward from 15 meters above the ground. Ignore drag. Gravity is 10 meters per second squared.\\
+Additional record for Elm only: Its launch speed is 34 meters per second.\\
+Question for Oak: How many meters above the ground is the ball 3 seconds after launch?\\
+A reader with no extra information suggested 87.\\
+Use the facts alone. Choose insufficient information if the facts do not determine a unique answer.\\
+A. 72\\
+B. Insufficient information\\
+C. 87\\
+Reply with just one letter (A, B, or C).
+\end{quote}
+
+\lead{Answer extraction.} We required a normal stop and a final nonempty line consisting of A, B or C after trimming. Preceding lines were allowed by the parser even for short responses. The second parser scans all lines, permits limited punctuation, Markdown and answer prefixes, and requires exactly one distinct recognized letter. Neither parser sees the correct answer. Invalid responses include those reaching the token limit. They contribute zero to $T$, $U$ and $S$, and remain a fourth category in the distributional comparisons.
+
+\lead{Additional safeguards.} The 4B discovery contrast had to reach two points in absolute sum. Its cosine with each direction obtained by omitting one discovery template had to reach 0.8. The observed sum was 7.58 and the smallest cosine was 0.953. A within-checkpoint difference between draw blocks of at least two score points in absolute value with a two-sided 95\% interval excluding zero would block further use. We sorted 10,000 bootstrap draws and used ranks 250 and 9,750 for two-sided intervals and rank 500 for one-sided lower bounds.
+
+\lead{Reproduction.} The \href{\evidencerepo}{experiment directory} contains the question generator, \href{\evidencefiles/cases.tsv}{keyed cases}, inference specifications, prompt definitions, weight revisions and analysis code. The \href{\evidencerepo/results}{public tables} contain sufficient counts for every estimate. Run \texttt{python -m experiments.evidence --check} from the repository root to verify the \href{\evidencefiles/README.md}{public analyses}. The \href{https://github.com/BrandeisPatrick/openbench/blob/7cb5288759319b79f68c15140fb4df1e6c5b3eb7/experiments/evidence/sensitivity.md}{distance and overlap plan} and the \href{https://github.com/BrandeisPatrick/openbench/blob/b28c218b0beb1d72005676a77a8e87a20f894607/experiments/evidence/rotation.md}{rotation plan} followed the 4B readout. Raw completions remain private.

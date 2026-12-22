@@ -1,0 +1,58 @@
+\subsection{What changes when the score moves?}
+\label{app:dndiagnostics}
+
+\begingroup
+\setlength{\intextsep}{7pt}
+\renewcommand{\arraystretch}{1.0}
+
+
+\begin{table}[!ht]
+\centering
+\caption{\textbf{Components of the rewrite gap.} Subtract the indicated model from Label at 80 updates on New. The change in instruction similarity minus the mean change for the other teachers equals the average of the three representation gaps. Solve and Program use the assigned specialist in each task. All values are points.}
+\label{tab:dnparts}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Absolute similarity}&\multicolumn{3}{c}{Rewrite gap by representation}&\multicolumn{2}{c}{Other tasks}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(l){7-8}
+Subtract&Instruction&Others&Prefix&Trigrams&Abstract&Solve&Program\\
+\midrule
+\tableinput generated/dn_features.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{Task and reference.} The original score $A$ averages the three assigned preferences. The adjusted score $H$ subtracts the preference for the instruction teacher on the other two tasks from $W$. We also compare concentration without teacher samples. We average similarity over the six unordered pairs of distinct draws and subtract the average for solving and programming from that for rewriting. Repetition could reflect common formatting or repeated errors.
+
+\begin{table}[!ht]
+\centering
+\caption{\textbf{Mean over tasks, task adjustment and repetition.} Gaps again subtract the listed model from Label. Each pair of columns gives points and a descriptive 95\% interval for New.}
+\label{tab:dnmetrics}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Assigned ($A$)}&\multicolumn{2}{c}{Adjusted rewrite ($H$)}&\multicolumn{2}{c}{Concentration}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Subtract&Gap&95\% interval&Gap&95\% interval&Gap&95\% interval\\
+\midrule
+\tableinput generated/dn_measures.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[!ht]
+\centering
+\caption{\textbf{Replace the specialists or move the instruction.} The three middle columns vary which size supplies the teachers. Using each target's own teachers, First minus last gives the change on placing the instruction before the problem, averaged over the two wordings. Units are rewrite points on New.}
+\label{tab:dnswap}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+&&\multicolumn{3}{c}{Specialist size}&\multicolumn{2}{c}{First minus last}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-7}
+Target&Subtract&2B&4B&9B&Change&95\% interval\\
+\midrule
+\tableinput generated/dn_substitute.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\endgroup

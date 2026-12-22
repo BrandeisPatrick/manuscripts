@@ -1,0 +1,27 @@
+{
+  "inputs": {
+    "experiments/weighting/README.md": "ee390a729ebac09b7230d49afd1b1d0ffbac901d34e32784f9a5cb6bbb61834e",
+    "experiments/weighting/__init__.py": "697650c235f0be241089d8f1461ebf346f7e078bdad2bac638129e33ddaabba2",
+    "experiments/weighting/__main__.py": "9a9c7ad9716759a5855e6344c906431a63252e73687c27b4d078c07ce714c346",
+    "experiments/weighting/data.py": "166f6684aae5f836d24fd68d5ffd667cf7c43772b5362b8178bc6de84d70b2d4",
+    "experiments/weighting/positions.md": "2ce6af4b3013a2140e1fd1c2463f3f2de43642aa34e86a04eb9d1b94a37ebc0b",
+    "experiments/weighting/positions.py": "3bea7a7ba9ae42c7d6c488f8e25ea83ff7f15928ad80bb95acfe0d9ffe0d7256",
+    "experiments/weighting/projection.py": "44b8ebda616dacacf19970a0e3d6a073d3c4a275f703c4713805c3d5dde7f363",
+    "experiments/weighting/protocol.md": "b178977282c2d4035029ca5f9b7bd05bb7cde08aa50f257642f1828d87ac375c",
+    "experiments/weighting/results/decision.json": "cf5195ad3aa90056f95e1650cff1f0d57d032eeab0c44c7b3b1cf48aa8936737",
+    "experiments/weighting/results/differences.csv.gz": "8841c2fe54b96ffe08186a9d1d25cf67fddcc7bc16e83ef7a941f303bf0d11f1",
+    "experiments/weighting/results/position_differences.csv.gz": "f553405f420b820a7fa855b6abbfee44ee489f465677727f6509131c1a3107f6",
+    "experiments/weighting/results/position_inputs.json": "fb151b19459391409a1f21e048a6e12ecc852ba124b10263b99590cb52ee03d6",
+    "experiments/weighting/results/positions.csv": "3eb5a67b323164d7e60dd1a1374f8216fdc3460682f191d94ad04d6649de26c9",
+    "experiments/weighting/results/projections.csv": "0c104f46683358d05e7854fa7451f89966d2335570f894d19aed84ea92503d7a",
+    "experiments/weighting/results/provenance.json": "ec1c3bba4f49da15215318ed6d50a788ebba06505a446cddbdb3773bebb3a112",
+    "experiments/weighting/results/sensitivity.csv": "c009dcac2a5a960dc97cd51e2c1192d847db716e0e1986cf6c5757fd57d58de4",
+    "experiments/weighting/results/subsamples.csv": "7c500e2f9dffee3715064b96b8ae5f164ae9687a3d4e895fbcdf1c8f64b58be7",
+    "experiments/weighting/sensitivity.md": "5ef95e134f336a5789951c8650a0bcbf83a95070109243ed5bf23777fb338b82",
+    "experiments/weighting/sensitivity.py": "2bc6f068d7110efad4f5a449c981da2b0cb3564e504e4a4db032f5ce7d38f145",
+    "experiments/weighting/subsamples.md": "5659b8eb9f4bad4ede6bf8393203472f0a45a2a110b951dd9a1dc297720980d1",
+    "experiments/weighting/subsamples.py": "f68b56904c1a0511a9f13f6904a35f078a5108e9ae53e943317fc2a2d1f132d1"
+  },
+  "revision": "3c4fc384ddd35c9b97927860acd42fb6321ff8c1",
+  "source": "7a973203a765f6d54ec6e5457debd5015f90b667"
+}

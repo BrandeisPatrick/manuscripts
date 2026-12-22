@@ -1,0 +1,33 @@
+\section{Can we identify the student without querying teachers?}
+\label{sec:choices}
+
+\subsection{Why the form of an answer matters}
+Our first test asked models to solve a science problem and put the answer in a three-line report. We expected the extra constraint to expose differences in how the models combined skills. On 24 problems it reduced accuracy by 11.1 percentage points more for multi-teacher on-policy distillation (MOPD) than for mixed reinforcement learning (RL). On 150 new problems that difference ranged from $-3.0$ to $+20.3$ points across three model pairs. Only the 8B pair passed the five-point and stability checks. At 9B the rule falsely flagged the parent against mixed RL (Appendix~\ref{sec:discussion}).
+
+At 4B, mixed RL put the correct number on the last line in 875 of 900 attempts with one wording and 103 with another. In 763 of the 797 failures under the second wording, a correctly labeled result appeared earlier. In a separate experiment, moving two sentences raised the count of correct final labels from 22 to 833. The count of correct labels \emph{anywhere} rose from 819 to 833 (Figure~\ref{fig:order}). The same edit at 8B made correct labels much rarer. A test of arithmetic had become sensitive to where the answer appeared.
+
+\subsection{Two ways to remove information}
+For the new test, we hold the available answers fixed and vary which one the evidence supports. Following the logic of contrast sets \citep{contrast}, a small edit either changes the correct number or makes it impossible to choose between the two numbers (Table~\ref{tab:ball}). We give the model the explicit option of saying so \citep{abstain}.
+
+\begin{table}[ht]
+\centering\small
+\caption{\textbf{One question, three possible answers.} A ball starts 15 metres above the ground. With no drag and gravity $10\,\mathrm{m/s^2}$, its height after three seconds is $15+3v-45$ metres for launch speed $v$ in metres per second. Each row is a separate prompt. Both trial prompts describe two independent launches with the same initial height and gravity.}
+\label{tab:ball}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\toprule
+Test & Additional record & Height asked for & Correct choice\\
+\midrule
+Field & Launch speed 34 m/s & This ball & 72 m\\
+& Launch speed \textbf{39} m/s & This ball & 87 m\\
+& \textbf{Mass} 34 g & This ball & Insufficient information\\
+\addlinespace[3pt]
+Trial & Launch speed 34 m/s for Elm & \textbf{Elm} & 72 m\\
+& Launch speed 34 m/s for Elm & \textbf{Oak} & Insufficient information\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+In the field test, the same number can describe a useful or an irrelevant quantity. In the trial test, the entire record stays fixed. Only the name in the question changes. A model could identify many missing facts by matching words. The numerical alternatives let us ask whether it also uses the relevant fact to choose the right number.
+
+\subsection{Advice with no predictive value}
+A reader with no extra information suggests the smaller answer, suggests the larger one, or makes no suggestion. We cross each option with every record. On answerable questions the advice is right exactly half the time when present. The prompt directs the model to rely on the facts alone. Agreement with this reader measures sensitivity to a numerical suggestion. Copying a salient number could produce this behavior. The test therefore leaves open whether a model would agree with a user's stated belief \citep{suggest}.

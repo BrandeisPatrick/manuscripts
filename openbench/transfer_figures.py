@@ -321,7 +321,7 @@ def paired_rates(c, x0, y, first, second):
             y - 3.3,
             rounded(val),
             9.6,
-            INK,
+            BLUE if pos<x0 else RED,
             False,
             "right" if pos < x0 else "left",
         )
@@ -447,12 +447,12 @@ def wording_contrasts(out, screens, parsers):
         "Dependence of the report cost gap on instruction wording",
     )
     text(c, 1, 122, "Model", 10, INK, True)
-    text(c, 147, 122, "Gap at 1,024 tokens (pp)", 10, INK, True, "center")
+    text(c, 143, 122, "MOPD − mixed RL cost (pp)", 9.6, INK, True, "center")
     for x, title in [(275, "1,024"), (352, "2,048"), (435, "Pooled draws")]:
         text(c, x, 122, title, 10, INK, True, "center")
     for x, message, kind in [
         (73, "Original A", "direct"),
-        (160, "Rewrite B", "explicit"),
+        (160, "Reworded B", "explicit"),
     ]:
         marker(c, x, 106, kind)
         text(c, x + 9, 102.8, message, 9.3, INK)

@@ -1,0 +1,40 @@
+\subsection{When two samples agree}
+\label{app:repeats}
+
+We examined pairs of final choices after seeing the earlier results. Prior work studies diversity conditional on quality \citep{postdiv} and repeated reasoning on prompts seen during RL \citep{convergence}. Our data identify neither training exposure nor variation in reasoning paths.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{More agreement can accompany lower coverage.} Each entry is a percentage on complete questions. The first six rows use 6,912 pairs per checkpoint. Work permits 512 tokens on 432 field prompts. Agreement counts two correct, two of the same wrong choice, or two invalid replies. One is mean accuracy over draws. Either is the fraction with at least one correct draw. Gain is Either minus One in percentage points.}
+\label{tab:repetition}
+\setlength{\tabcolsep}{2.25pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrrrrr@{}}
+\toprule
+&&& & \multicolumn{3}{c}{Agreement components}&\multicolumn{3}{c}{Accuracy and coverage}\\
+\cmidrule(lr){5-7}\cmidrule(l){8-10}
+Format&Group&Stage&Agree&Correct&Wrong&Invalid&One&Either&Gain\\
+\midrule
+\tableinput generated/repeat_levels.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Gain is half the share of prompts with exactly one correct response. Realizing it requires an oracle to recognize a correct answer. The two draws had no feedback.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{Repeated mistakes account for most of the T\"ulu agreement increase.} Changes in percentage points use all complete short prompts. The first two rows per group compare successive stages. Difference subtracts the DPO change from the RL change. Intervals resample templates. After observing the wrong-answer totals we split these into repeated wrong numbers and repeated unnecessary abstentions.}
+\label{tab:repeatshift}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+&&&&&\multicolumn{3}{c}{Same wrong choice}&\\
+\cmidrule(lr){6-8}
+Group&Step&Agree&95\% interval&Correct&All&Number&Abstain&Invalid\\
+\midrule
+\tableinput generated/repeat_shifts.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+In Olmo, the last step increased repeated wrong numbers by 3.26 points and reduced repeated unnecessary abstentions by 3.73. For the work prompts agreement fell as pairs of invalid replies became less frequent. The \href{\evidencefiles/results/repeat_changes.csv}{remaining comparisons} include incomplete questions, short versions of the same work prompts and the student and control pairs.

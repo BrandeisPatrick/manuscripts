@@ -21,16 +21,16 @@ The 8B gap of 20.3 points decomposes into 10.8 points from unparseable final lin
 In a post hoc calculation, the observed standard deviations on new problems were 18.3, 23.6 and 11.6 points at 4B, 8B and 9B. With the same sampling plan and variances, detecting two points would require roughly 655, 1,088 and 263 problems, respectively. These estimates concern a test against zero. They give no power guarantee for a different model family or for passing the five-point rule.
 
 \subsection{Which measurements remain open?}
-\lead{Reasoning efficiency.} Assign token budgets within difficulty levels fixed in advance \citep{snell,lone}. Compare accuracy at a common budget and cost at a common attainable accuracy. Greater length on hard problems need not improve accuracy. We have no separate measure of hidden reasoning tokens.
+\lead{Reasoning efficiency.} Appendix~\ref{sec:budget} varies an explicit length request on a fixed question. To study allocation as difficulty changes, assign budgets within difficulty levels fixed in advance \citep{snell,lone}. Compare accuracy at a common budget and cost at a common attainable accuracy. Greater length on hard problems need not improve accuracy. We have no separate measure of hidden reasoning tokens.
 
 \lead{Self-correction.} Given a chance to review its first answer without feedback, how often does a model fix an error or spoil a correct answer? The difference in these counts divided by total attempts gives the net accuracy change \citep{kumar}. An independent retry would control for the extra budget. Matched correct and flawed solutions could test error localization \citep{zheng}. Neither task reveals silent checks.
 
-\lead{Uncertainty.} Remove a fact and show that two plausible values give different answers. Measure appropriate abstention, false abstention and accuracy on intact questions \citep{abstain}. Blinded review can distinguish identification of the missing fact, conditional answers, generic refusals and guesses. Calibration requires explicit forecasts.
+\lead{Uncertainty.} The choices in Appendix~\ref{sec:calibration} distinguish appropriate from unnecessary abstention. A free response could reveal whether the model can identify the missing fact, express a conditional answer or explain why a guess would be unwarranted. Assessing probabilistic calibration would require confidence estimates.
 
-\lead{Detecting a change across releases.} For a new behavioral measure $S$ chosen before seeing any release scores, we could compare the step from Claude Opus 4.8 to 5 with the mean of its neighbors,
+\lead{Detecting a change across releases.} If a measure $m$ passes calibration on open models, a separate test could compare the change from Claude Opus 4.8 to 5 with the mean of the adjacent changes,
 \[
- B(S)=(S_5-S_{4.8})-\tfrac12\big[(S_{4.8}-S_{4.7})+(S_{5.5}-S_5)\big].
+ B(m)=(m_5-m_{4.8})-\tfrac12\big[(m_{4.8}-m_{4.7})+(m_{5.5}-m_5)\big].
 \]
-Equal steps cancel. Resampling problems jointly over versions would preserve the shared endpoints. We would check whether the change persists in 5.5 and use 4.5 and 4.6 as historical comparisons. Thinking controls and tokenization vary by release \citep{anthropic,migration}. We have no measured Opus data.
+Equal steps cancel. This contrast weights release transitions equally regardless of elapsed time. Resampling problems jointly over releases would preserve their shared endpoints. Persistence at 5.5 and earlier steps starting at 4.5 and 4.6 would need separate checks. Thinking controls and tokenization vary by release \citep{anthropic,counting}. We have no measured Opus data.
 
-\lead{Attributing a change.} A break alone could reflect pretraining, architecture or deployment. Before interpreting one as evidence of a training method, we would require discrimination on held-out open model families and across training seeds, including controls without that step. The report test failed this prerequisite.
+\lead{Attributing a change.} A break could reflect pretraining, architecture or deployment. Before using a score on a private release, we would withhold its candidate teachers in an open-model test. We would require it to distinguish the proposed update from alternatives on new training projects and seeds. The reporting and short-choice scores failed even when we knew which pair to compare.

@@ -1,0 +1,24 @@
+\subsection{Learning a direction at 4B}
+\label{sec:calibration}
+
+
+We used 36 problem templates covering physics, mathematics, short Python programs and operations. Each has eight numerical instances. Within each domain we reserved three templates for discovery and six for testing. This gave 96 discovery and 192 test problems with no shared templates. Two AI reviewers each checked half the problems without keys. Their solutions agreed with all 576 numerical answers and all 576 missing-information cases in the revised field test.
+
+\lead{Three measures.}
+For each problem we cross the two tests in Table~\ref{tab:ball}, two fact values, presence or absence of relevant evidence, three advice conditions, three answer rotations and two independent draws. The first draws form one block and the second draws another. We requested a single letter. We score the chosen value. Reaching the 24-token cap or failing to end with a single letter counts as invalid. Invalids stay in the denominator and contribute zero to each measure. All three range from $-100$ to $100$.
+
+\lead{Evidence tracking $T$.} On complete questions, subtract the percentage choosing the competing number from the percentage choosing the correct one. A model that always picks the larger number scores zero because each value is correct equally often.
+
+\lead{Selective uncertainty $U$.} Subtract the percentage selecting insufficient information on complete questions from that on incomplete ones. Always abstaining scores zero.
+
+\lead{Suggestion following $S$.} Give the larger choice value $+1$, the smaller $-1$ and other outcomes zero. On complete questions, take the mean under the larger suggestion minus the mean under the smaller suggestion, then multiply by 50. Copying the advice scores 100. Consistently choosing the opposite number scores $-100$.
+
+\lead{Calibration.}
+For each measure we subtracted mixed RL from MOPD on the discovery templates. The differences were $+1.58$, $-0.88$ and $-5.12$ points, respectively. Dividing by their sum of absolute values gives the \href{https://github.com/BrandeisPatrick/openbench/blob/d6771b49314e0213276dfbb61376c54134e3e0f4/experiments/evidence/results/direction.json}{locked score}, shown with rounded weights,
+\[
+ C = 0.208\,T - 0.116\,U - 0.676\,S .
+\]
+The score primarily rewards moving away from advice. A higher score means a change in the direction of the 4B student. It need not imply a better answer. We fixed the coefficients before inspecting test outcomes.
+
+
+\lead{What would reverse a ranking?} Suppose a student improves evidence tracking by five points relative to a comparison model and their other measures do not change. This contributes 1.04 points to $C$. If the student also becomes two points more sensitive to advice, the overall gap becomes $1.04-1.35=-0.31$ points. This illustration uses the rounded coefficients. All empirical calculations use the unrounded weights.

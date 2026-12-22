@@ -1,0 +1,26 @@
+\subsection{Subsampling the published records}
+\label{app:subsamples}
+
+\lead{Design.} We chose this check after seeing the complete projections and the results for unequal draw positions. We \href{https://github.com/BrandeisPatrick/openbench/blob/e2eb8c4282ae7c3f5f321dc05f24e22b065938df/experiments/weighting/subsamples.md}{specified the sampling scheme} before computing the frequencies. For each selection we drew four positions without replacement for each of the 1,243 questions. We used these four positions for all seed-42 targets. The reference used both other training runs and the remaining 60 positions on each math question, two on each code question and twelve on each instruction question. We kept these assignments fixed across question sets. Even using all questions, the retained positions vary.
+
+\lead{Estimand.} Each selection recomputes the means and the scale of the reference from its retained draws. The unequal-position analysis in Appendix~\ref{app:seedpositions} retained the full reference scale. Both weight the six suites equally. Scores within $10^{-6}$ points of zero count as ties. The joint ranking requires three positive pooled gaps and allows reversals at individual sizes.
+
+\begin{table}[!ht]
+\centering
+\caption{\textbf{How often does a score place one model above another?} Percentages use 5,000 paired selections. The four DN columns compare the adaptive student with Label, Common, Initial and all three jointly. The last two columns compare Common and a second run of Label against Label. For the pooled result, we average the three size-specific slopes before counting positive signs.}
+\label{tab:subsets}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+&&&\multicolumn{4}{c}{DN above}&\multicolumn{2}{c}{Above Label}\\
+\cmidrule(lr){4-7}\cmidrule(l){8-9}
+Reference&Items&Size&Label&Common&Initial&All three&Common&Rerun\\
+\midrule
+\tableinput generated/seed_subsets.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{Does question count matter equally at each size?} With a same-size reference and 150 items, the target DN ranked above Label in 80.8\%, 72.7\% and 56.8\% of selections at 2B, 4B and 9B. With 1,243 items these fractions rose to 98.0\%, 94.4\% and 67.0\%. The pooled percentage hides this difference. For comparison, changing only the training run of Label gave pooled frequencies of 52.6\% and 55.5\%. We have one such rerun per size.
+
+The \href{\seedfiles/results/subsamples.csv}{full table} gives counts, ties, medians and empirical percentiles. The analysis holds all model runs and grades fixed. Each 150-question selection includes 25 of the 30 questions in each math suite and a much smaller fraction of each instruction suite. These frequencies do not predict performance on an arbitrary set of 150 questions.
