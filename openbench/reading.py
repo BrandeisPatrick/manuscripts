@@ -3,6 +3,7 @@
 import re
 
 HEADERS = {
+    "adjacent": "Panel|Measure|4.7 to 4.8|4.8 to 5|5 to 5.5|Middle minus earlier [95% CI]|Middle minus later [95% CI]",
     "checks": "Predicted property|Difference|98.75% interval",
     "markers": "Opus|Solve, early|Solve, anywhere|Code fence first|Early definition|Rewrite heading|Question mark",
     "versions": "Opus|Requests|Input tokens|Output tokens|Capped|Short|Empty",
@@ -25,6 +26,8 @@ EQUATIONS = [
     "The difference in squared MMD, merge minus student, multiplied by 100, equals 100 times the within-model repetition difference (merge minus student) plus 200 times the cross-similarity difference to the teacher (student minus merge).",
 ]
 CITATIONS = {
+    "chen": "Chen et al.",
+    "leekang": "Lee and Kang",
     "dn": "Li et al.",
     "wu": "Wu et al.",
     "ma": "Ma et al.",
@@ -82,7 +85,7 @@ def render(root, out):
             else:
                 n = source[: match.start()].count(r"\subsection{")
                 refs[name] = number(i) + (f".{n}" if n else "")
-    if counts != {"fig": 5, "tab": 13} or len(plots) != 5:
+    if counts != {"fig": 5, "tab": 14} or len(plots) != 5:
         raise ValueError("Figure or table count changed")
 
     def clean(text):
@@ -130,6 +133,10 @@ def render(root, out):
             (r"\sum_i", " ∑ᵢ "),
             (r"\textstyle", ""),
             (r"T\"ulu", "Tülu"),
+            ("A_1", "A₁"),
+            ("A_2", "A₂"),
+            ("B_1", "B₁"),
+            ("B_2", "B₂"),
             ("x_{vts}", "x(v,t,s)"),
             ("x_1,x_2", "x₁, x₂"),
             ("y_1,y_2", "y₁, y₂"),

@@ -14,7 +14,7 @@ from reading import render
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "generated"
-DEFAULT = "45c1080e32a1ceb7c2baf38ad114c06494f942b3"
+DEFAULT = "07af27dc8ea0a305eac285a1b261ae46b84db984"
 VERSIONS = {"45": "4.5", "46": "4.6", "47": "4.7", "48": "4.8", "5": "5", "55": "5.5"}
 PAIRS = list(pairwise(VERSIONS))
 FROZEN = "6d4883b469c963e2faba8467cdf6ed081b20da55"
@@ -53,7 +53,7 @@ def table(name, rows):
 
 
 def describe(x):
-    return f"{x[0]:.2f} [{x[1]:.2f}, {x[2]:.2f}]".replace("-", "−")
+    return f"{show(x[0])} [{show(x[1])}, {show(x[2])}]".replace("-", "−")
 
 
 def build(ob):
@@ -74,6 +74,8 @@ def build(ob):
         "delivery.heldout",
         "delivery.readers",
         "shift.windows",
+        "shift.placement",
+        "delivery.steps",
     ):
         subprocess.run(
             [sys.executable, "-m", "experiments." + task],
@@ -157,7 +159,7 @@ def build(ob):
         "# Reading the figures",
         "",
         (
-            "Intervals are pointwise 95% percentile intervals from 20,000 paired bootstrap draws. "
+            "Except where marked, intervals are pointwise 95% percentile intervals from 20,000 paired bootstrap draws. "
             "The unit of resampling is a situation within topic. The release comparison uses responses "
             "under a 512-token ceiling. Figure 4 includes a second budget and Figure 5 uses shorter open-model responses."
         ),
@@ -175,13 +177,13 @@ def build(ob):
         [
             (
                 "Panel A shows task-centered similarity of changes across two specifications. "
-                "Panel B gives earlier minus later extraction, in percentage points. "
-                "The diamond marks the preselected 4.8 to 5 step. The extraction check is exploratory. "
+                "Panel B shows a second opening distance on coding prompts alone (scaled squared MMD). Panel C gives earlier minus later extraction, in percentage points. "
+                "Diamonds mark the preselected 4.8 to 5 step. Compare only within columns. The extraction check is exploratory. "
                 "Each release has 96 situations and 384 code replies. The 4.5 to 4.6 step also changes thinking mode."
             ),
             "",
-            "| Opus update | Opening change J | Extraction loss |",
-            "|---|---:|---:|",
+            "| Opus update | Opening change J | Coding distance | Extraction loss |",
+            "|---|---:|---:|---:|",
         ]
     )
     fig1 = []
@@ -195,8 +197,9 @@ def build(ob):
         assert (
             abs((count(a, "function") - count(b, "function")) * 100 / 384 - f[0]) < 1e-8
         )
-        fig1.append((label, j, f))
-        guide.append(f"| {label} | {describe(j)} | {describe(f)} |")
+        mmd = api_score("mmd_code_" + p)
+        fig1.append((label, j, mmd, f))
+        guide.append(f"| {label} | {describe(j)} | {describe(mmd)} | {describe(f)} |")
         edges.append(
             [
                 label.replace("→", r"$\to$"),
@@ -302,29 +305,65 @@ def build(ob):
     def observed2(v, n, arm, metric, spec="both"):
         return int(fresh[v, n, arm, spec, metric]["total"])
 
-    title(4, "A fixed extraction rule on 48 different problems")
+    title(4, "Release gaps and changes within Opus 5")
     guide.extend(
         [
-            (
-                "All entries count replies **without** an extracted function among 96. "
-                "Primary extraction ignores a missing fence if the function parses. "
-                "The stricter check requires a closed, parseable block. Both conditions use the same replies."
-            ),
+            "A. Each gap is the 4.8 rate minus the 5 rate in percentage points at 512 tokens with the standard request. The first study has 384 replies per release, the follow-up 96. Each release answered 96 problems initially and 48 on transfer. The primary transfer test failed. Intervals are pointwise 95% except the held-out function estimate, which uses the planned 98.33% interval.",
             "",
-            "| Tokens | Request | 4.8 primary | 5 primary | 4.8 strict | 5 strict |",
-            "|---:|---|---:|---:|---:|---:|",
+            "| Measure | First study | Held out |",
+            "|---|---:|---:|",
+        ]
+    )
+
+    def three(x):
+        return f"{show(x[0], 3)} [{show(x[1], 0)}, {show(x[2], 3)}]"
+
+    measures = (
+        ("Early definition", "def128"),
+        ("Function", "function"),
+        ("Strict extraction", "closed_function"),
+    )
+    effects = []
+    for label, k in measures:
+        a = interval(diff[k, "discovery"])
+        b = interval(experiments[k, "initial", "both"])
+        assert int(experiments[k, "initial", "both"]["k"]) == (
+            3 if k == "function" else 1
+        )
+        assert abs(a[0] - 100 * (count("48", k) - count("5", k)) / 384) < 1e-8
+        assert (
+            abs(
+                b[0]
+                - 100
+                * (
+                    observed2("48", "512", "standard", k)
+                    - observed2("5", "512", "standard", k)
+                )
+                / 96
+            )
+            < 1e-8
+        )
+        effects.append((label, a, b))
+        guide.append(
+            f"| {label} | {describe(a)} | {three(b) if k == 'function' else describe(b)} |"
+        )
+    link(code + "comparison_panels.csv", "First study and panel differences")
+    link(code + "heldout_gaps.csv", "Follow-up contrasts and interval adjustments")
+    guide.extend(
+        [
+            "B. Within Opus 5 each cell counts occurrences per 96 replies to the same 48 problems. The first measure counts a definition marker within 128 characters. The second counts a parseable function with an argument and a return expression. The third also requires a closed, parseable block. These outcomes can overlap.",
+            "",
+            "| Tokens | Request | Early definition | Function | Strict extraction |",
+            "|---:|---|---:|---:|---:|",
         ]
     )
     trial = []
     for n, arm in configurations:
         row = [format(int(n), ","), "Standard" if arm == "standard" else "Code first"]
-        result = [
-            [96 - observed2(s, n, arm, k) for s in ("48", "5")]
-            for k in ("function", "closed_function")
-        ]
-        guide.append("| " + " | ".join(map(str, [*row, *result[0], *result[1]])) + " |")
-        trial.append([*row, *result])
-    heldout(OUT, trial)
+        hits = [observed2("5", n, arm, k) for _, k in measures]
+        guide.append("| " + " | ".join(map(str, [*row, *hits])) + " |")
+        trial.append([*row, hits])
+    heldout(OUT, effects, trial)
     link(code + "heldout_levels.csv")
     title(5, "Open checkpoints with a known switch")
     guide.extend(
@@ -340,7 +379,7 @@ def build(ob):
     )
     fig2 = [
         ("Parent to student", open_score("base_label80"), False),
-        ("Mean to Sum", open_score("mean_sum"), False),
+        ("Mean to Sum (merge)", open_score("mean_sum"), False),
         ("Mean to student", open_score("mean_label80"), False),
         ("Teacher reweighting", open_score("norm80_label80"), False),
         ("Alternating checkpoints", open_score("base_label80", "alternating"), True),
@@ -492,7 +531,10 @@ def build(ob):
             pair = a if "_" in a else a + "_mopd"
             q = open_score(pair, panel="test", size=size)
             alt = open_score(pair, "alternating", "test", size)
-            older.append([name, label, value(q[0]), ci(q), value(alt[0]), ci(alt)])
+            group = r"\addlinespace[2.5pt]" if older and a == comparisons[0] else ""
+            older.append(
+                [group + name, label, value(q[0]), ci(q), value(alt[0]), ci(alt)]
+            )
     table("other", older)
 
     def ref(name, against="sum"):
@@ -668,7 +710,7 @@ def build(ob):
         "heldout",
         [
             [
-                r"\addlinespace[2pt]" + VERSIONS[v]
+                r"\addlinespace[4pt]" + VERSIONS[v]
                 if n == "512" and arm == "standard"
                 else "",
                 format(int(n), ","),
@@ -744,6 +786,138 @@ def build(ob):
         for x in ("function", "closed_function")
         for k in ("positive", "negative")
     ] == [2, 0, 15, 1]
+    by_position = index(shift + "placement.csv", "spec1 spec2 measure")
+
+    def pos(label, group=("all", "all")):
+        q = by_position[*group, label]
+        assert int(q["n"]) == (96 if group[0] == "all" else 24)
+        return interval(q)
+
+    for key, study in (
+        ("code_excess", "jointcode"),
+        ("earlier_minus_selected", "codeopening"),
+        ("task_excess", "excess"),
+        ("extraction_loss", "coding"),
+    ):
+        assert all(
+            abs(u - v) < 1e-8 for u, v in zip(pos(key), numbers[study], strict=True)
+        )
+    for key, kind in (("within", "within_term"), ("across", "cross_term")):
+        numbers[key] = pos(kind)
+    order = ("before", "after")
+    for key, kind in (
+        ("matchcode", "code_excess"),
+        ("matchearlier", "earlier_minus_selected"),
+        ("matchloss", "extraction_loss"),
+        ("matche", "task_excess"),
+    ):
+        numbers[key] = pos(kind, order)
+    assert all(pos("task_excess", (a, b))[0] < 0 for a in order for b in order)
+    q = interval(diff["def128", "discovery_minus_heldout"])
+    numbers["growth"] = (-q[0], -q[2], -q[1])
+    assert [
+        (
+            add(p, "5", "excluded_unclosed") - add(p, "48", "excluded_unclosed"),
+            add(p, "5", "excluded") - add(p, "48", "excluded"),
+        )
+        for p in ("discovery", "heldout")
+    ] == [(119, 121), (14, 15)]
+    for p, expected in (
+        ("discovery", (28, 28, 289, 356)),
+        ("heldout", (28, 28, 65, 68)),
+    ):
+        records = [
+            r
+            for r in rows(code + p + "_items.csv")
+            if (r["model"], r["limit"], r["request"]) == ("5", "512", "standard")
+        ]
+        actual = []
+        for tag in ("1", "0"):
+            selected = [r for r in records if r["def128"] == tag]
+            actual.extend([sum(int(r["function"]) for r in selected), len(selected)])
+        assert tuple(actual) == expected
+    assert [z[2] for z in trial] == [
+        [28, 93, 75],
+        [96, 96, 93],
+        [30, 96, 96],
+        [96, 96, 96],
+    ]
+    flagged = index(code + "step_comparisons.csv", "panel measure statistic comparison")
+    order_comparisons = rows(code + "step_order.csv")
+    comparisons = csvkey(order_comparisons, "measure first second")
+    assert len(comparisons) == 30
+    edges_five = {a + "_" + b for a, b in PAIRS}
+    max_sets = {metric: edges_five.copy() for metric in ("j", "mmd_code", "function")}
+    for q in order_comparisons:
+        assert (int(q["n"]), int(q["k"]), int(q["draws"])) == (96, 30, 500000)
+        _, lo, hi = interval(q)
+        if lo > 0:
+            max_sets[q["measure"]].discard(q["second"])
+        if hi < 0:
+            max_sets[q["measure"]].discard(q["first"])
+    assert max_sets == {
+        "j": {"47_48"},
+        "mmd_code": {"46_47", "47_48"},
+        "function": {"48_5", "5_55"},
+    }
+    numbers["mcoding"] = interval(comparisons["mmd_code", "47_48", "48_5"])
+    numbers["mdrops"] = interval(comparisons["function", "48_5", "5_55"])
+    q = interval(comparisons["function", "47_48", "48_5"])
+    numbers["mextract"] = (-q[0], -q[2], -q[1])
+
+    def flag(p, k, e, t="loss"):
+        r = flagged[p, k, t, e]
+        assert int(r["n"]) == (96 if p == "discovery" else 48)
+        return interval(r)
+
+    contrast_rows = []
+    for p, panel in (("discovery", "First"), ("heldout", "Held out")):
+        for key, name in (
+            ("def128", "Early"),
+            ("function", "Function"),
+            ("closed_function", "Strict"),
+        ):
+            label = panel
+            if p == "heldout" and key == "def128":
+                label = r"\addlinespace[3pt]" + label
+            updates = [flag(p, key, v)[0] for v in ("47_48", "48_5", "5_55")]
+            first, mid, last = updates
+            assert abs(mid - float(diff[key, p]["mean"])) < 1e-8
+            contrasts = [
+                flag(p, key, c) for c in ("middle_minus_earlier", "middle_minus_later")
+            ]
+            assert (
+                abs(mid - first - contrasts[0][0]) < 1e-8
+                and abs(mid - last - contrasts[1][0]) < 1e-8
+            )
+            contrast_rows.append(
+                [
+                    label,
+                    name,
+                    *(value(t) for t in updates),
+                    *(value(q[0]) + " " + ci(q) for q in contrasts),
+                ]
+            )
+        for k, tag in (("strict", "strict"), ("penalty", "penalty")):
+            numbers[tag + ("initial" if p == "discovery" else "transfer")] = triple(
+                effect[p, "512", "standard", k + "_excess"]
+            )
+    table("adjacent", contrast_rows)
+    for key, tag in [("def256", "dshort"), ("def512", "dlong")]:
+        for panel, suffix in (("discovery", "first"), ("heldout", "held")):
+            numbers[tag + suffix] = flag(panel, key, "48_5")
+    for key, tag in [
+        ("def128", "binmarker"),
+        ("function", "binfunc"),
+        ("closed_function", "binstrict"),
+    ]:
+        for field, suffix in [
+            ("47_48", "early"),
+            ("48_5", "mid"),
+            ("5_55", "late"),
+            ("middle_excess", "excess"),
+        ]:
+            numbers[tag + suffix] = flag("discovery", key, field, "binary_mmd")
     links = [
         r"\newcommand{\study}{" + base + "}",
         r"\newcommand{\sourcefile}{" + filebase + "}",

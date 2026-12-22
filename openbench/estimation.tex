@@ -10,7 +10,9 @@
 \[
  50\left[k(x_1,x_2)+k(y_1,y_2)-\tfrac12\textstyle\sum_{i,j=1}^2 k(x_i,y_j)\right].
 \]
-Average over prompts. The API cannot guarantee independence. Both estimates can be negative. Within a specification we use the changes on the two draws as the factors in $J$.
+We average over prompts. The API cannot guarantee independence. Both this estimate and $J$ can be negative. Within one specification we use the changes on the two draws as the factors in $J$.
+
+Subtracting the 4.8-to-5 coding distance from the 4.7-to-4.8 distance cancels the 4.8 repetition term. The within-release component is half the difference in coding repeatability between 4.7 and 5. The remaining component is 100 times the change in mean cross-release similarity. Each term is rounded separately.
 
 \begin{table}[!ht]
 \centering\small

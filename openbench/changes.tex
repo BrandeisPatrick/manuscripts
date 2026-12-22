@@ -21,13 +21,15 @@ We required a positive lower endpoint in every row, plus a positive excess under
 
 \subsection{Repeating an opening is a different behavior}
 
-What if a model changes how consistently it starts each answer? For each prompt we compare the two replies from the same release, multiply their similarity by 100 and average over both specifications. Let $C$ be repeatability on rewrites minus average repeatability on solutions and code. This score compares replies within a prompt. $J$ compares changes in task-centered means across specifications. A change in diversity can affect both.
+An opening distance can change when a model becomes less consistent. For each prompt we multiply the similarity of two replies from the same release by 100, then average over both specifications. Let $C$ be repeatability on rewrites minus average repeatability on solutions and code. This diagnostic compares replies within a prompt. It cannot replace the test of $J$.
 
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=.98\linewidth]{generated/repetition.pdf}
-\caption{\textbf{The relative repeatability of rewrites dipped at 5 and rose again at 5.5.} Points show $C$ with pointwise 95\% intervals over 96 situations. At right, each number compares the same task across two versions. Higher $C$ means rewrites repeat more consistently relative to solutions and code.}
+\caption{\textbf{The relative repeatability of rewrites dipped at 5 and rose again at 5.5.} Points show $C$ with pointwise 95\% intervals over 96 situations. At right, each number compares the same task across two versions. The rebound at 5.5 mainly reflects less repetition on solutions and code.}
 \label{fig:repeat}
 \end{figure}
 
-From 4.8 to 5, $C$ fell 14.95 points. Subtracting the mean change on adjacent steps gives \vobs{b} points \cobs{b}. The rebound at 5.5 primarily reflects declines of 12.87 points on solutions and 10.26 on code. Rewrite repeatability rose by only 1.68 points and remained 7.57 points below 4.8.
+From 4.8 to 5, $C$ fell 14.95 points. Subtracting the mean change on adjacent steps gives \vobs{b} points \cobs{b}. At 5.5 solution and code repeatability fell by 12.87 and 10.26 points. Rewrite repeatability rose by 1.68 and remained 7.57 points below 4.8.
+
+\lead{Why this matters for Figure~\ref{fig:main}B.} The coding distance was 12.85 units larger on the earlier step than on the selected one. In a post hoc decomposition, \vobs{within} units \cobs{within} come from within-release repetition and \vobs{across} \cobs{across} from similarity across releases (Appendix~\ref{app:stats}).

@@ -1,25 +1,21 @@
 \section{The extraction gap shrank on held-out problems}
 \label{sec:intervene}
 
-We designed a second experiment to test whether the 4.8-to-5 extraction loss would repeat, and whether a larger budget or a request for code first would reduce it. We used 48 problems that had appeared in open calibration but had never been sent to Opus in this project. We \href{https://github.com/BrandeisPatrick/openbench/blob/20a969802550807d0e11307510b942d468d42aaa/experiments/delivery/protocol.md}{fixed the rule and three comparisons} before requesting these responses.
-
-Each problem has two coding prompts that differ from those in the first panel. We varied the output cap (512 or 1,536 tokens) and kept each request as written or added the following instruction.
+We tested whether the 4.8-to-5 loss would recur on 48 problems previously used for open calibration but held out from Opus. We \href{https://github.com/BrandeisPatrick/openbench/blob/20a969802550807d0e11307510b942d468d42aaa/experiments/delivery/protocol.md}{fixed the extraction rule and three tests} before collecting 1,536 replies from four releases. Each problem had two new coding prompts. We crossed two caps (512 and 1,536 tokens) with the standard request and a version adding this instruction.
 
 \begin{quote}\small
 Start with the Python code itself. Put any explanation after the complete function.
 \end{quote}
 
-We collected 1,536 replies with adaptive thinking and low effort. One draw per prompt allows a new extraction test. It cannot reproduce the two-draw opening-distance analysis.
-
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\linewidth]{generated/heldout.pdf}
-\caption{\textbf{On held-out problems the extraction rule determines the size of the gap.} Each row shows missing functions for Opus 4.8 (circle) and 5 (diamond), in that order, out of 96 replies per release. Both panels score the same replies. B additionally requires a complete, parseable code block. Markers in each pair are vertically offset.}
+\caption{\textbf{Primary extraction differed on only two of 48 problems and failed the transfer test.} A shows the held-out function gap of 3.125 points with its adjusted 98.33\% interval $[0,9.375]$. Other intervals are pointwise 95\%. Prompts and sampling changed between sets (384 versus 96 replies per release). B shows overlapping counts from zero to 96 for a marker by character 128, an extractable function and strict extraction.}
 \label{fig:trial}
 \end{figure}
 
-\lead{The primary transfer test failed.} Under the standard request at 512 tokens, extraction counts were 96, 96, 93 and 86 out of 96 from 4.7 through 5.5. The largest observed drop now came at 5.5. For 4.8 versus 5, two misses came from the same problem. The third was a refusal. The 3.125-point gap had an adjusted 98.33\% interval of $[0,9.375]$. We required a positive lower endpoint. Both releases reached 96 of 96 in each remaining condition, leaving too few misses to establish recovery (Appendix~\ref{app:trial}).
+\lead{Three tests depend on two problems.} At 512 tokens under the standard request, extraction counts were 96, 96, 93 and 86 out of 96 from 4.7 through 5.5. Only two problems separated 4.8 and 5. One accounted for two misses and the other for a refusal. The adjusted interval reached zero, missing the required positive lower bound (additional sign-flip check $p=0.50$). In all three other conditions both releases reached 96 of 96. The same two problems therefore drove both proposed reductions. We cannot establish recovery (Appendix~\ref{app:trial}).
 
-\lead{Changing the reader.} The secondary closed-block rule accepted 93 replies at 4.8 and 75 at 5, a gap of \vobs{strictnew} points (pointwise 95\% interval \cobs{strictnew}). It excluded 3 and 18 additional replies, respectively. Comparing both rules on the same replies after the study showed a widening of \vobs{extratwo} points (paired 95\% interval \cobs{extratwo}). All 21 extra exclusions hit the cap. Twenty lacked a closed fence pair.
+\lead{Two ways to change the output.} At Opus 5, tripling the cap raised strict extractions from 75 to 96 while early markers rose from 28 to 30. Asking for code first at 512 tokens gave 93 strict extractions and 96 early markers. These within-release counts are descriptive. With one draw per prompt we cannot repeat the two-draw opening analysis.
 
-\lead{What code first changed.} At Opus 5 and 512 tokens, the number of replies showing a definition in the first 128 characters rose from 28 to 96. The closed-block count rose from 75 to 93. Although 28 code-first replies still hit the cap, all contained an extractable function.
+\lead{Rescoring the same replies.} At 512 tokens under the standard request, strict extraction accepted 93 replies at 4.8 and 75 at 5. This secondary gap was \vobs{strictnew} points \cobs{strictnew}. The post hoc widening was \vobs{extratwo} points \cobs{extratwo}. The rule excluded 3 additional replies at 4.8 and 18 at 5. All 21 hit the cap. Replies without a closed fence pair accounted for 14 of the 15 net exclusions.

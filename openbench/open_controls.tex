@@ -4,11 +4,13 @@
 \setlength{\intextsep}{8pt}
 \renewcommand{\arraystretch}{1.0}
 
-\lead{Construction.} The open acquisitions used native chat templates, no thinking, a 64-token ceiling, temperature 0.6 and top-$p$ 0.95. New uses the 96 Opus situations and positions. Repeat uses 48 other situations, also used in Table~\ref{tab:older} with separate draws. Each checkpoint supplies four draws per prompt.
+\lead{Setting.} Four draws per prompt used native templates, no thinking, 64 tokens, temperature 0.6 and top-$p$ 0.95. New uses the 96 Opus problems and positions. Repeat and Table~\ref{tab:older} use the same 48 other problems with separate draws.
+
+\lead{Switch design.} For each endpoint split draws into pairs. Compare $A_2,A_1,B_1,B_2$ with $A_2,B_1,A_1,B_2$. Both share the middle $J$. For parent $A$ and student $B$ we required positive estimates at two or more sizes and a positive pooled lower bound for the switch alone. Controls were the pooled alternating sequence and unchanged 9B weights.
 
 \begin{table}[!ht]
 \centering\small
-\caption{\textbf{The 4B comparison contributes most of the switch signal.} Each row compares two endpoints in the one-switch sequence. We pool the three sizes equally at problem level. The student uses unit teacher weights at 80 updates. The last rows compare unit and domain-normalized teacher weights. Intervals are pointwise.}
+\caption{\textbf{The 4B comparison contributes most of the switch signal.} We pool sizes equally by problem. The student uses unit teacher weights at 80 updates. The last rows compare unit and domain-normalized weights. Intervals are pointwise.}
 \label{tab:controls}
 \setlength{\tabcolsep}{2.25pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
@@ -22,11 +24,11 @@ Switch & 2B & 4B & 9B & Mean & 95\% interval & Mean & 95\% interval\\
 \end{tabular*}
 \end{table}
 
-\citet{dn} report aggregate benchmark gains from normalizing feedback by domain. Here, the pooled opening change is small on New. The merges combine the same three teachers per size, computed in FP32 and cast to BF16. No matched mixed-RL model was available.
+\citet{dn} report aggregate benchmark gains from normalizing feedback by domain. Here, the pooled opening change is small on New. The merges use parent $\theta_0$ plus $\alpha\sum_i\Delta_i$ for three specialist updates. Mean uses $\alpha=1/3$, Sum uses $\alpha=1$ (FP32 sum, BF16 weights). No matched mixed-RL model was available.
 
 \begin{table}[!ht]
 \centering\small
-\caption{\textbf{The comparison reacts to several types of training changes.} All rows use 48 earlier situations. Student denotes multi-teacher on-policy distillation. Mixed RL trains across domains. SFT is supervised fine-tuning, DPO is direct preference optimization and RL is reinforcement learning. Each pair gives one switch and an alternating sequence, with pointwise intervals.}
+\caption{\textbf{Several training changes register a switch.} Student denotes multi-teacher on-policy distillation. Mixed reinforcement learning (RL) spans domains. SFT denotes supervised fine-tuning and DPO direct preference optimization. All intervals are pointwise.}
 \label{tab:older}
 \setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
@@ -42,4 +44,4 @@ Model & Pair & Switch & 95\% interval & Alternating & 95\% interval\\
 \endgroup
 
 \lead{Size sensitivity.} For parent to student on New the 95\% intervals were \cobs{parentq2} at 2B, \cobs{parentq4} at 4B and \cobs{parentq9} at 9B.
-On Repeat the merge advantage reverses without 2B, to \vobs{othermerge} \cobs{othermerge}. Two \href{\sourcefile/shift/results/open_windows.csv}{individual alternating controls} at 2B have positive pointwise lower bounds, reweighting at 80 on New (\vobs{altnew} \cobs{altnew}) and parent to student on Repeat (\vobs{altrepeat} \cobs{altrepeat}). Neither was a pooled decision criterion.
+On Repeat the merge advantage reverses without 2B, to \vobs{othermerge} \cobs{othermerge}. Two \href{\sourcefile/shift/results/open_windows.csv}{2B alternating controls} have positive lower bounds, reweighting at 80 on New (\vobs{altnew} \cobs{altnew}) and parent to student on Repeat (\vobs{altrepeat} \cobs{altrepeat}). Both are unpooled.

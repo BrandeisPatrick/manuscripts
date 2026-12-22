@@ -1,5 +1,5 @@
 {
-  "revision": "45c1080e32a1ceb7c2baf38ad114c06494f942b3",
+  "revision": "07af27dc8ea0a305eac285a1b261ae46b84db984",
   "sha256": {
     "delivery/results/comparison_panels.csv": "7db109911e9f4e2c5932b6f168e037e76bd5ae96e37aecee038798d71a27ffd7",
     "delivery/results/cut_summary.csv": "9077c34b45342db81e3243a95e00e5dcf5b957d4dd6b5a65ddfb28060fc3c9bd",
@@ -15,6 +15,8 @@
     "delivery/results/reader_comparisons.csv": "016fc092181101a19d9b72cde62df4926274d12d25ddddad7947b14d82acca62",
     "delivery/results/reader_exclusions.csv": "92b65a976cd676c5d1f71ac99d11e19e19db07b392d05b2daf79aeb16d5dafd0",
     "delivery/results/review_sample.csv": "ceed80c2f357869cd3f9ee1ffa40bc3b3ec805d22fa4ac95b0fb5aa11eb80cc8",
+    "delivery/results/step_comparisons.csv": "25e7d630ebe5f3fb2b642e795e5695034942c6065302c2f6f6275d88a48aae6c",
+    "delivery/results/step_order.csv": "6266d1b40d905ff495dbac453155f52697e2e2cc09d00157c0f8c9a0b785ba89",
     "delivery/results/transition_checks.csv": "c79cedcce8d8ef9494d2398b8a43d0e99341f8bd52b7d539a1b554340dcbec74",
     "evidence/results/levels.csv": "eb3edce16e0b8f01407d98fe7280052d5dd06b0c98fcedf8950eafd9c9a2a760",
     "evidence/routing/results/comparisons.csv": "3f5912bc37ffd720ec32e323359f41888148edb1b2481c5778abd7ec01f342d8",
@@ -32,6 +34,7 @@
     "shift/results/opus_intervals.csv": "c541ab10aff339241b0f2188c9a94d91aef5261790e3c4913288be09c1ea9153",
     "shift/results/opus_observed.csv": "b8f24b51e30dd491fd767309405d04a427a8a8779296195c9cdfc540963fe87f",
     "shift/results/paired_checks.csv": "bdfc913aa49ad19c69c1e166fcbcabdc3710faa798d1e2e9e085bf4cc9da79da",
+    "shift/results/placement.csv": "b313684d6ec9e4d876a2d30f4d8a7f911fd002934ba371a008db71dac6dd0357",
     "shift/results/reference_sensitivity.csv": "c3a9b527e185b5642a69b33e04a5b3f4af15e806ffa3241d9ef3ee040d0f1d30"
   }
 }

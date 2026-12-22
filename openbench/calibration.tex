@@ -1,32 +1,35 @@
-\section{Can the comparison recover a known switch?}
+\section{Which comparisons survive a change of measure?}
 \label{sec:open}
 
-Before requesting Opus responses, we checked whether $E$ could recover a known switch and whether other model changes could imitate it. We used existing replies from open checkpoints without consulting teacher responses. This exploratory check tests sensitivity to switches. It does not validate the full persistence rule in Table~\ref{tab:checks}.
+In an exploratory check we compared the three updates shared by both studies. With a 512-token cap, the largest observed drop in primary extraction moved from the middle step to the last. In the follow-up the early marker and strict extraction both showed their largest drops on the middle step. The last two steps cannot be reliably ordered on that panel (Table~\ref{tab:adjacent}).
 
-\lead{A switch and two controls.}
-\citet{dn} released students that learned from math, code and instruction-following specialists at three sizes of Qwen3.5. Our main pair consists of the parent $A$ and the student $B$ trained for 80 updates with unit weights on the assigned teachers. Each has four draws per prompt. We split them into disjoint pairs, indexed by 1 and 2.
-
-\begin{center}
-\small
-\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}lcccc l@{}}
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{The measured ranking depends on the panel and the extraction rule.} Loss is earlier minus later in percentage points, using 384 replies per release initially and 96 on transfer. Early counts a definition marker by character 128. Strict requires a closed, parseable block. The last two columns compare drops using paired pointwise 95\% intervals. Estimates are rounded to two decimals.}
+\label{tab:adjacent}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
 \toprule
-Sequence & $a$ & $b$ & $c$ & $d$ & Expected middle excess\\
+&&\multicolumn{3}{c}{Loss by update}&\multicolumn{2}{c}{Middle loss minus}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-7}
+Panel & Measure & 4.7 to 4.8 & 4.8 to 5 & 5 to 5.5 & Earlier loss & Later loss\\
 \midrule
-One switch & $A_2$ & $A_1$ & $B_1$ & $B_2$ & Positive for a detectable switch\\
-Alternating & $A_2$ & $B_1$ & $A_1$ & $B_2$ & Zero for exchangeable draws\\
+\rows{adjacent}
 \bottomrule
 \end{tabular*}
-\end{center}
+\end{table}
 
-The middle comparison uses the same observations in both rows, in opposite order. Since $J$ is symmetric, any difference comes from the adjacent steps. We also compared two acquisitions of identical 9B weights on 48 other situations.
+\lead{Using a symmetric distance for both outcomes.} A distance treats gains and losses alike. On the first panel we applied the same squared MMD estimator to the two binary indicators (Appendix~\ref{app:validation}). Distances for the early marker were \vobs{binmarkerearly}, \vobs{binmarkermid} and \vobs{binmarkerlate} in release order. For function extraction they were \vobs{binfuncearly}, \vobs{binfuncmid} and \vobs{binfunclate}. The last two tied.
+
+\subsection{What open checkpoints tell us}
+
+Before querying Opus, we checked whether $E$ could recover known changes. \citet{dn} released Qwen3.5 students trained on math, code and instruction teachers. At each size we compared the parent with the student after 80 updates. We also compared two merges made from the same three teachers.
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=\linewidth]{generated/controls.pdf}
-\caption{\textbf{Averaged across sizes, the merge switch produced a larger excess.} Solid dots show single switches on 96 problems averaged across 2B, 4B and 9B. Hollow circles show alternating checkpoints (96 problems) and unchanged 9B weights (48). Bars show pointwise 95\% intervals. Reweighting compares unit with domain-normalized teacher weights at 80 updates.}
+\includegraphics[width=.94\linewidth]{generated/controls.pdf}
+\caption{\textbf{The larger change for merges depends on 4B.} Selected comparisons on 96 problems pool 2B, 4B and 9B (Table~\ref{tab:controls}). Hollow circles are controls, including unchanged 9B on 48 problems. The paired advantage of the merge switch was \vobs{pairedmerge} \cobs{pairedmerge} and fell to \vobs{dropfour} \cobs{dropfour} without 4B. Intervals are pointwise 95\%.}
 \label{fig:controls}
 \end{figure}
 
-\lead{Calibration passed with uneven sensitivity.} We required a positive pooled lower bound, positive estimates at two or more sizes, and neither control to have a positive lower bound. All three size estimates were positive. Only the 4B interval excluded zero. The checks passed, but cannot establish a false-alarm rate across models.
-
-\lead{A concrete alternative explanation.} Let $\theta_0$ be the parent and $\Delta_i$ the change to each specialist. We constructed $\theta_0+\alpha\sum_i\Delta_i$, using $\alpha=1/3$ (Mean) and $\alpha=1$ (Sum). The two merges share all three specialists. Changing only $\alpha$ gave \vobs{merge} points, versus \vobs{switch} for the parent-to-student switch. The paired difference was \vobs{pairedmerge} \cobs{pairedmerge}. Omitting 4B reduced it to \vobs{dropfour} \cobs{dropfour}. The larger pooled shift depends heavily on one size.
+The pooled parent-to-student switch passed the sensitivity check. Only the 4B interval excluded zero on its own. Neither control had a positive lower bound. These checks cannot establish a false-alarm rate or identify a training method (Appendix~\ref{app:open}).

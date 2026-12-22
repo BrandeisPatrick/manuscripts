@@ -47,30 +47,30 @@
 \vspace{7pt}
 \hrule height .45pt
 \vspace{7pt}
-{\normalsize OpenBench\hspace{9pt}$\cdot$\hspace{9pt}Working paper\hspace{9pt}$\cdot$\hspace{9pt}December 2026\par}
+{\normalsize OpenBench\hspace{9pt}$\cdot$\hspace{9pt}Working paper\hspace{9pt}$\cdot$\hspace{9pt}December 2026\hspace{9pt}$\cdot$\hspace{9pt}\href{https://github.com/BrandeisPatrick/manuscripts/blob/main/openbench/generated/paper.md}{Text edition}\par}
 \end{center}
 \vspace{-5pt}
 \begin{center}
 \begin{minipage}{.94\linewidth}
 \centering\textbf{Abstract}\par\smallskip
 \small\noindent\leftskip=0pt\rightskip=0pt\parfillskip=0pt plus 1fil
-We asked whether the move from Claude Opus 4.8 to 5 changed how responses begin more than the updates on either side. Across 96 problems presented as calculations, programming tasks and rewrites, the task-specific shift was 3.23 similarity units \emph{smaller} than the mean of its neighbors (95\% interval for the difference \cobs{excess}). The largest observed shift came one update earlier, from 4.7 to 4.8. In an exploratory analysis at 512 tokens, the share of coding replies with an extractable Python function fell by 15.89 percentage points from 4.8 to 5. In a transfer test on 48 held-out problems with different prompts, the gap shrank to 3.125 points and failed our replication rule. In a post hoc comparison, requiring a closed, parseable code block widened the gap by 31.51 points in the first study and 15.63 on held-out problems. These 9,024 responses reveal changes in structure. Program correctness and the training method remain unresolved.
+Do response openings and code extraction point to the same model update? We compared six Claude Opus releases in 9,024 requests. We predicted unusually large task-specific changes in the first 128 characters from 4.8 to 5. Across 96 problems, the change was 3.23 similarity units below the mean of adjacent updates (95\% interval \cobs{excess}). Coding openings changed more from 4.7 to 4.8, yet the share of replies with an extractable Python function at 512 tokens fell by 1.04 percentage points on that step and 15.89 on the next. In a transfer test with new prompts on 48 other problems, the 4.8-to-5 gap fell to three replies out of 96 (3.125 points) and missed the prespecified replication criterion. Requiring a closed, parseable block widened these two gaps to 47.40 and 18.75 points in a post hoc comparison. We measure response structure. Program correctness and training history remain unresolved.
 \end{minipage}
 \end{center}
 \vspace{-4pt}
 \section{Introduction}
 \label{sec:intro}
 
-Can a change in the first few lines tell us what a code parser will recover? We first asked whether the major update from 4.8 to 5 stood out in how answers began. Then we checked what an application could extract. From 4.7 to 4.8, early function markers fell from 325 to 129 in 384 replies, yet extractable functions fell only from 382 to 378. At 5 those counts fell to 28 and 317.
+Suppose a model starts explaining its solution before writing code. A developer monitoring the first few lines might flag a large change. Would a tool that extracts Python functions flag the same update? From Opus 4.7 to 4.8, the number of replies with a definition marker by character 128 fell from 325 to 129 out of 384. Only four fewer replies yielded a function. From 4.8 to 5, early markers fell to 28 and 61 fewer replies yielded a function.
 
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\linewidth]{generated/transitions.pdf}
-\caption{\textbf{The largest observed changes fall on different steps in the first study.} A measures how task differences in the first 128 characters recur across two instructions. B shows the exploratory drop in function extraction in percentage points (pp), from 384 coding replies per release. The last two drops cannot be reliably ordered. Diamonds mark the preselected update. Bars show pointwise 95\% intervals over 96 paired problems. The first step also changes the thinking setting. Its zero loss is exact in this sample (Table~\ref{tab:all}).}
+\caption{\textbf{Openings changed more from 4.7 to 4.8. Extraction fell more from 4.8 to 5.} Compare rows within each panel. A measures task-specific change shared across two instructions ($J$). B compares openings on identical coding prompts. C gives the decrease in extraction in percentage points (pp). Diamonds mark the major update. Bars show pointwise 95\% intervals over 96 problems. The first step also changes thinking mode (Table~\ref{tab:all}).}
 \label{fig:main}
 \end{figure}
 
-On coding prompts alone, a second opening measure (scaled MMD$^2$, Section~\ref{sec:codemmd}) gave a difference of \vobs{jointcode} units \cobs{jointcode} for 4.8 to 5 relative to its neighbors. Function loss exceeded its neighboring average by \vobs{jointloss} percentage points \cobs{jointloss}. That excess fell to \vobs{testexcess} points \cobs{testexcess} in the follow-up. The extraction rule mattered in both studies.
+Short replies contribute their entire text. Requiring every reply from 4.7 through 5.5 to reach 128 characters leaves 13 problems. In A the 4.8-to-5 change minus the mean of its neighbors is then $-0.17$. In B, the 4.7-to-4.8 distance minus the 4.8-to-5 distance is $+12.85$ overall and $-2.78$ \cobs{matchearlier} on 24 problems matching the follow-up's instruction positions (Section~\ref{sec:codemmd}). The last two losses in C are hard to order. The follow-up tests extraction and markers only.
 
 \clearpage
 \input{release_method}

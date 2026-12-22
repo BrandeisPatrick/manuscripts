@@ -1,6 +1,8 @@
 \section{Why a teacher comparison can reverse}
 \label{app:teacher}
 
+Attribution methods can use an earlier checkpoint as a reference \citep{rawat} or compare recurring syntactic patterns and allow abstention \citep{scout}. We did not evaluate either detector. \citet{zhou} also report that problem-level patterns can transfer through either merging or distillation.
+
 Our earlier open study asked whether the correct specialist was relatively favored for each task. For example, on rewriting, the score $W$ is 100 times the similarity to the instruction teacher minus 100 times the average similarity to the other two. A model can gain by resembling the other teachers less. We first averaged the analogous score across all three tasks.
 
 \lead{Two failed predictions.} Our \href{\sourcefile/evidence/routing/protocol.md}{first rule} required success on all eight student comparisons and no control flags. We observed four successes and one flag in seven controls. Against mixed RL, the student's score difference was $-1.00$ at Qwen3 4B and $+3.16$ at 8B. After seeing the results we selected rewriting for a \href{\sourcefile/replication/protocol.md}{new test} with the Qwen3.5 checkpoints of \citet{dn}. We predicted the student would beat its parent and both merges. The prediction failed. The student beat Mean by 1.40 points and lost to Sum by 1.12. No mixed-RL endpoint was available in this replication.

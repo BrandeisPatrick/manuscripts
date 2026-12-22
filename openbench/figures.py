@@ -115,36 +115,36 @@ def scale(c, left, right, bottom, top, ticks, limits=None, digits=0):
 def transitions(out, rows):
     c = chart(
         out / "transitions.pdf",
-        170,
-        "Task-specific opening change and loss of extractable functions",
+        163,
+        "Task-specific change, coding-only opening distance and extraction loss",
     )
-    left = scale(c, 81, 224, 17, 135, [0, 3, 6, 9, 12])
-    right = scale(c, 289, 436, 17, 135, [0, 5, 10, 15, 20], (-1, 21))
-    text(c, 1, 148, "Update", 10, INK, True)
-    text(c, 81, 148, "A   Task-specific change (J)", 10.7, INK, True)
-    text(c, 274, 148, "B   Extraction loss (pp)", 10.7, INK, True)
-    line(c, 1, 141, 479, 141)
-    line(c, 267, 17, 267, 135, GRID, 0.6)
-    for i, (name, j, gap) in enumerate(rows):
-        y = 124 - i * 24
+    # Each column has its own scale. Changes align vertically by update.
+    jscale = scale(c, 73, 164, 17, 132, [0, 4, 8, 12])
+    mscale = scale(c, 214, 304, 17, 132, [0, 15, 30, 45])
+    fscale = scale(c, 353, 443, 17, 132, [0, 5, 10, 15, 20], (-1, 21))
+    for x, label in [
+        (1, "Update"),
+        (69, "A   All tasks (J)"),
+        (207, "B   Code MMD² (×50)"),
+        (347, "C   Extraction loss (pp)"),
+    ]:
+        text(c, x, 147, label, 10.15, INK, True)
+    line(c, 1, 140, 479, 140)
+    for x in (202, 342):
+        line(c, x, 17, x, 134, GRID, 0.6)
+    for i, (name, j, mmd, loss) in enumerate(rows):
+        y = 122 - i * 23.5
         active = i == 3
         color = RED if active else BLUE
         mark = "target" if active else "dot"
-        text(
-            c, 1, y - 3.4, name.replace("→", "to"), 10.4, RED if active else INK, active
-        )
-        for x, place, stats in [(258, left, j), (479, right, gap)]:
-            whisker(c, y, place, stats, color, mark)
-            text(
-                c,
-                x,
-                y - 3.4,
-                rounded(stats[0], 2 if x == 258 else 1),
-                10.45,
-                color,
-                True,
-                "right",
-            )
+        text(c, 1, y - 3.4, name.replace("→", "to"), 10, RED if active else INK, active)
+        for x, place, stats, digits in [
+            (197, jscale, j, 2),
+            (336, mscale, mmd, 1),
+            (479, fscale, loss, 1),
+        ]:
+            whisker(c, y, place, stats, color, mark, 2.85)
+            text(c, x, y - 3.4, rounded(stats[0], digits), 10, color, True, "right")
     finish(c)
 
 
@@ -202,22 +202,22 @@ def delivery(out, levels):
         text(c, x + 19, 196, label, 10, INK)
     text(c, 1, 157, "Opus", 10.2, INK, True)
     text(c, 47, 157, "Share of replies (%)", 10.2, INK, True)
-    text(c, 361, 174, "Function extracted", 9.4, INK, True, "center")
-    line(c, 316, 169, 406, 169)
+    text(c, 349, 174, "Function extracted", 9.4, INK, True, "center")
+    line(c, 306, 169, 389, 169)
     for x, label, k in [
-        (358, "Normal", 0),
-        (406, "Capped", 1),
-        (479, "No function", 2),
+        (344, "Normal", 0),
+        (389, "Capped", 1),
+        (479, "None extracted", 2),
     ]:
         text(c, x, 157, label, 9.5, INK, True, "right")
         bar(c, x - 35, 150, 34, 3.1, palette[k], k == 1)
-    line(c, 0, 150, 303, 150)
-    xx = scale(c, 47, 299, 17, 144, [0, 25, 50, 75, 100])
+    line(c, 0, 150, 294, 150)
+    xx = scale(c, 47, 290, 17, 144, [0, 25, 50, 75, 100])
     for i, (v, counts) in enumerate(levels):
         y = 133 - 21 * i
         text(c, 1, y - 3.4, v, 10.4, INK, True)
         cum = 0
-        for j, (k, x) in enumerate(zip(counts, (358, 406, 479), strict=True)):
+        for j, (k, x) in enumerate(zip(counts, (344, 389, 479), strict=True)):
             width = xx(100 * (cum + k) / sum(counts)) - xx(100 * cum / sum(counts))
             if width > 0:
                 bar(
@@ -290,9 +290,22 @@ def repeatability(out, rows):
             "left" if i in (0, 1, 3, 4) else "right",
             clear_grid=True,
         )
-    line(c, 346, 17, 346, 115, GRID)
+    line(c, 346, 12, 346, 134, GRID)
+    text(c, 478, 130, "Change by task", 9.7, MUTED, True, "right")
+    line(c, 357, 31, 479, 31, RULE)
+    text(c, 358, 14, "Change in C", 9.5, INK, True)
+    text(
+        c,
+        478,
+        14,
+        rounded(rows[4][1][0] - rows[3][1][0], 2, True),
+        9.8,
+        RED,
+        True,
+        "right",
+    )
     for i, task in enumerate(("Solve", "Code", "Rewrite")):
-        y = 99 - i * 32
+        y = 105 - i * 29
         diff = rows[4][2][i] - rows[3][2][i]
         text(c, 358, y, task, 10, INK)
         text(
@@ -308,43 +321,71 @@ def repeatability(out, rows):
     finish(c)
 
 
-def heldout(out, rows):
+def heldout(out, differences, counts):
     c = chart(
         out / "heldout.pdf",
-        176,
-        "Held-out responses missing an extractable function, out of 96",
+        251,
+        "Gaps between Opus releases and counts within Opus 5 under four requests",
     )
-    text(c, 1, 162, "Missing per 96 coding replies", 10.3, INK, True)
-    point(c, 294, 165, BLUE, "hollow")
-    text(c, 303, 162, "Opus 4.8", 10, INK)
-    point(c, 391, 165, RED, "target")
-    text(c, 400, 162, "Opus 5", 10, INK)
-    text(c, 1, 130, "Tokens", 9.8, INK, True)
-    text(c, 48, 130, "Request", 9.8, INK, True)
-    text(c, 120, 130, "A  Extraction", 10.0, INK, True)
-    text(c, 300, 130, "B  Closed block", 10.0, INK, True)
-    for endpoint in (282, 472):
-        text(c, endpoint - 26, 130, "4.8", 10, BLUE, True, "center")
-        text(c, endpoint, 130, "5", 10, RED, True, "center")
-    line(c, 1, 123, 479, 123)
-    scales = [
-        scale(c, 124, 229, 17, 114, [0, 6, 12, 18, 24]),
-        scale(c, 305, 413, 17, 114, [0, 6, 12, 18, 24]),
-    ]
-    for i, (cap, order, a, b) in enumerate(rows):
-        y = 102 - 24 * i
-        text(c, 2, y - 3.3, cap, 10, INK)
-        text(c, 48, y - 3.3, order, 10, INK)
-        for k, pair in enumerate((a, b)):
-            one, two = pair
-            p = scales[k]
-            # Stagger the points vertically for identical counts.
-            line(c, p(one), y + 4.0, p(two), y - 4.0, RULE, 1.1)
-            point(c, p(one), y + 4, BLUE, "hollow", 2.9)
-            point(c, p(two), y - 4, RED, "target", 2.9)
-            endpoint = 282 if not k else 472
-            text(c, endpoint - 26, y - 3.4, str(one), 10, BLUE, True, "center")
-            text(c, endpoint, y - 3.4, str(two), 10, RED, True, "center")
+    text(
+        c,
+        1,
+        238,
+        "A   Opus 4.8 minus 5 at 512 tokens, standard request (percentage points)",
+        10.4,
+        INK,
+        True,
+    )
+    point(c, 224, 220, BLUE, "dot", 3)
+    text(c, 337, 216.8, "Initial, 96 problems", 9.3, BLUE, True, "right")
+    point(c, 351, 220, RED, "hollow", 3)
+    text(c, 479, 216.8, "Held out, 48 problems", 9.3, RED, True, "right")
+    text(c, 1, 216.8, "Measure", 9.6, INK, True)
+    line(c, 1, 211, 479, 211)
+    place = scale(c, 102, 275, 138, 207, [0, 15, 30, 45, 60], (-4, 61))
+    for i, (name, first, second) in enumerate(differences):
+        y = 196 - i * 23.5
+        text(c, 1, y - 3.3, name, 9.9, INK)
+        whisker(c, y + 4, place, first, BLUE, "dot", 2.8)
+        whisker(c, y - 4, place, second, RED, "hollow", 2.8)
+        text(c, 337, y - 3.3, rounded(first[0], 2), 10, BLUE, True, "right")
+        text(
+            c,
+            479,
+            y - 3.3,
+            rounded(second[0], 3 if i == 1 else 2),
+            10,
+            RED,
+            True,
+            "right",
+        )
+    text(
+        c,
+        1,
+        104,
+        "B   Opus 5 on the 48 held-out problems (counts per 96 replies)",
+        10.4,
+        INK,
+        True,
+    )
+    xs = (143, 261, 379)
+    for x, label in [
+        (1, "Tokens"),
+        (51, "Request"),
+        *zip(xs, ("Early definition", "Function", "Strict extraction"), strict=True),
+    ]:
+        text(c, x, 84, label, 9.6, INK, True)
+    line(c, 1, 78, 479, 78)
+    for i, (cap, arm, values) in enumerate(counts):
+        y = 67 - i * 19
+        text(c, 1, y - 3.4, cap, 10, INK)
+        text(c, 51, y - 3.4, arm, 10, INK)
+        for x, number in zip(xs, values, strict=True):
+            if not 0 <= number <= 96:
+                raise ValueError("Unexpected intervention count")
+            bar(c, x, y - 3.8, 75, 7.6, "#E6ECF0")
+            bar(c, x, y - 3.8, 75 * number / 96, 7.6, "#23516B")
+            text(c, x + 100, y - 3.3, str(number), 10, INK, True, "right")
         if i == 1:
-            line(c, 0, y - 12, 479, y - 12, GRID, 0.9)
+            line(c, 1, y - 9.5, 479, y - 9.5, GRID, 0.85)
     finish(c)

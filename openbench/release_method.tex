@@ -8,9 +8,9 @@ We wrote 96 short quantitative problems, 24 each on counting and discrete rules,
 A reading club has 173 books. It puts seven in each box and keeps the books left over on a desk. How many full boxes can it pack?
 \end{quote}
 
-A solution should give 24 boxes. A program should accept the book count and box capacity. A rewrite should keep both numbers and omit the result. The two rewrite requests also differ in format. One asks for a title and a question. The other asks for two sentences with no heading. We balance whether instructions precede or follow the problem. The exact prompts are public (Appendix~\ref{app:api}).
+A solution should give 24 boxes. A program should accept the book count and box capacity. A rewrite should keep both numbers and omit the result. The two rewrite requests also differ in format. One asks for a title and a question. The other asks for two sentences with no heading. We balance whether instructions precede or follow the problem. Appendix~\ref{app:api} gives the prompts.
 
-We sampled twice per prompt, yielding $96\times3\times2\times2=1{,}152$ replies for each release from Opus 4.5 through 5.5. We added 576 requests on 24 of these problems to compare thinking settings at 4.8 and 5. We used the same token cap and low effort throughout. Opus 4.5 ran with thinking disabled and the other five with adaptive thinking. The first step provides historical context.
+We sampled twice per prompt, yielding $96\times3\times2\times2=1{,}152$ replies for each release from Opus 4.5 through 5.5. In this comparison, 4.5 ran with thinking disabled and the other releases used adaptive thinking. The first step provides historical context. We added 576 requests with thinking disabled at 4.8 and 5 on 24 of the same problems. All 7,488 main-study requests used a 512-token cap and low effort.
 
 \subsection{A change that repeats across instructions}
 \label{sec:measure}
@@ -30,4 +30,4 @@ If all three tasks move by the same feature vector, their contributions vanish. 
 \[
  E=J(b,c)-\tfrac12\{J(a,b)+J(c,d)\}.
 \]
-We predicted a positive excess because the middle step crosses a major version number. We weight steps equally regardless of elapsed time. A persistent change also has to pass the checks in Section~\ref{sec:changes}.
+The major version number motivated this choice. We predicted positive excess, weighting steps equally regardless of elapsed time. Section~\ref{sec:changes} gives the additional tests of persistence.

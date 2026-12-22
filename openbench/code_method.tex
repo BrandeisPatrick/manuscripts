@@ -1,21 +1,23 @@
 \section{How much code arrives before the limit?}
 \label{sec:code}
 
-In 4.7, 289 of 384 coding replies opened with a code fence. The count fell to 90 in 4.8 and two in 5. Does an answer still contain the requested function by the end of the available token budget? We chose this analysis after observing the length and formatting of the coding replies. All its comparisons are exploratory.
+In 4.7, 289 of 384 coding replies opened with a code fence. The count fell to 90 in 4.8 and two in 5. How often can we extract a function from the full response? We chose this analysis after observing the length and formatting of the coding replies. All its comparisons are exploratory.
 
-\lead{Defining extraction.} We look for a Python function definition that parses, takes at least one argument and contains a return statement with a value in its own scope. We allow a missing closing fence when the function itself parses. We never execute the replies. A helper, a function with an early return or a wrong calculation can pass. A correct algorithm given only in prose fails. Appendix~\ref{app:code} gives the extraction rules and a stricter check.
+\lead{Defining extraction.} We look for a Python function definition that parses, takes at least one argument and contains a return statement with a value in its own scope. The primary rule can recover a definition from plain text or an unfinished block. The strict rule requires a top-level function inside a closed block that parses in full. We never execute the replies. A helper, a function with an early return or a wrong calculation can pass. A correct algorithm given only in prose fails. See Appendix~\ref{app:code}.
 
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\linewidth]{generated/delivery.pdf}
-\caption{\textbf{A capped response often contains a function.} Each bar partitions 384 coding replies at a 512-token cap. The two left segments contain an extractable function, with an ordinary stop or a cap. The right segment contains every reply without one, including seven refusals at Opus 5. Columns show counts in the same order.}
+\caption{\textbf{A capped response often contains a function.} Each bar partitions 384 coding replies at a 512-token cap. Among capped replies, 146 of 152 at 4.8 and 219 of 279 at 5 yielded a function. The right segment combines all extraction failures, including seven refusals at 5. Columns give counts.}
 \label{fig:code}
 \end{figure}
 
-\lead{The timing changes with the outcome.} From 4.7 to 4.8, extraction fell from 382 to 378 replies out of 384. From 4.8 to 5, it fell to 317. The difference between the two drops was \vobs{codeloss} percentage points (95\% interval \cobs{codeloss}). Extraction fell again at 5.5. We cannot confidently rank the last two drops against each other, since their difference was \vobs{lead} points \cobs{lead}.
+\lead{Comparing all five updates.} In a post hoc check we compared every pair of steps within each panel of Figure~\ref{fig:main}, adjusting for 30 comparisons (Appendix~\ref{app:validation}). Only 4.7 to 4.8 remained a candidate for the largest $J$. For coding distance, 4.6 to 4.7 also remained. For extraction loss only the last two steps remained.
 
-\lead{Why counting caps is misleading.} In 4.8, 146 of 152 capped coding answers contained an extractable function. In 5, that fraction was 219 of 279. Thus the number of capped replies from which we could extract a function actually rose. The number that hit the cap without a function rose from 6 to 60. All 60 contained a definition marker. Of those, 43 lacked even the word \texttt{return}. Seven refusals account for the other missing functions. Crediting them all as successes leaves a \vobs{refusal}-point gap.
+The 4.7-to-4.8 coding distance exceeded the 4.8-to-5 distance by \vobs{mcoding} units \cobs{mcoding}. The extraction loss was \vobs{mextract} percentage points \emph{larger} on the second of those steps \cobs{mextract}. Its lead over the final step was uncertain, \vobs{mdrops} points \cobs{mdrops}. These comparisons concern the pooled 128-character analysis.
 
-\lead{Formatting changes the estimated size.} Requiring the function to sit inside a complete, parseable Markdown code block increases the 4.8-to-5 loss from \vobs{coding} to \vobs{closed} points. The stricter rule rejected 20 additional replies for 4.8 and 141 for 5. The gap therefore grew by \vobs{extraone} points (paired 95\% interval \cobs{extraone}).
+\lead{Why counting caps is misleading.} The number that hit the cap without a function rose from 6 to 60. All 60 contained a definition marker. Of those, 43 lacked even the word \texttt{return}. Seven refusals account for the other missing functions. Crediting them all as successes leaves a \vobs{refusal}-point gap.
+
+\lead{Formatting changes the estimated size.} Requiring the function to sit inside a complete, parseable Markdown code block increases the 4.8-to-5 loss from \vobs{coding} to \vobs{closed} points. The strict rule rejected 20 extra replies for 4.8 and 141 for 5. Replies with no closed fence pair accounted for 119 of these 121 net exclusions. The gap grew by \vobs{extraone} points (paired 95\% interval \cobs{extraone}).
 
 \lead{Can partial code pass?} Yes. In a masked audit, two AI readers found two incomplete variable names that still parsed. A screen for that type of error across the four later releases flagged eight replies. Reclassifying all eight as failures changed the 4.8-to-5 loss from \vobs{coding} to 16.15 points (Appendix~\ref{app:validation}).
