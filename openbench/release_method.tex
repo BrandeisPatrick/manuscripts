@@ -1,0 +1,33 @@
+\section{Comparing the same problem across tasks}
+\label{sec:design}
+\subsection{One situation, six prompts}
+
+We wrote 96 short quantitative problems, 24 each on counting and discrete rules, rates and scales, geometry, and numerical records. For each problem we ask the model to solve it, implement a reusable function, or rewrite it without giving the answer. Each task has two specifications. The facts stay fixed. For example, the first situation reads
+
+\begin{quote}\small
+A reading club has 173 books. It puts seven in each box and keeps the books left over on a desk. How many full boxes can it pack?
+\end{quote}
+
+A solution should give 24 boxes. A program should accept the book count and box capacity. A rewrite should keep both numbers and omit the result. The two rewrite requests also differ in format. One asks for a title and a question. The other asks for two sentences with no heading. We balance whether instructions precede or follow the problem. The exact prompts are public (Appendix~\ref{app:api}).
+
+We sampled twice per prompt, yielding $96\times3\times2\times2=1{,}152$ replies for each release from Opus 4.5 through 5.5. We added 576 requests on 24 of these problems to compare thinking settings at 4.8 and 5. We used the same token cap and low effort throughout. Opus 4.5 ran with thinking disabled and the other five with adaptive thinking. The first step provides historical context.
+
+\subsection{A change that repeats across instructions}
+\label{sec:measure}
+We compare up to 128 visible characters. Our similarity gives equal weight to exact prefixes of several lengths, overlapping triples of characters, and triples after replacing words and digits with symbols. The last view retains capitalization classes, spaces and punctuation. Two answers can be similar even if they give different numbers.
+
+For one problem, let $x_{vts}$ average the two response feature vectors for release $v$, task $t$ and specification $s$. For a change from $v$ to $w$, we subtract the average change across tasks,
+\[
+ d_{ts}=x_{wts}-x_{vts},\qquad r_{ts}=d_{ts}-\tfrac13\sum_{u}d_{us}.
+\]
+We then measure whether the remaining change points in the same direction under both specifications,
+\[
+ J(v,w)=\tfrac{50}{3}\sum_t\langle r_{t1},r_{t2}\rangle .
+\]
+If all three tasks move by the same feature vector, their contributions vanish. If only coding changes and it changes the same way under both instructions, $J$ is positive. Opposite directions can make $J$ negative. The factor 50 fixes the scale. We average over situations. These are similarity units. Short replies contribute their entire text, so $J$ can also reflect brevity.
+
+\lead{The prediction.} We checked sensitivity on open models (Section~\ref{sec:open}) before the \href{\protocol}{Opus test}. For $(a,b,c,d)=(4.7,4.8,5,5.5)$ we define the middle step's excess as
+\[
+ E=J(b,c)-\tfrac12\{J(a,b)+J(c,d)\}.
+\]
+We predicted a positive excess because the middle step crosses a major version number. We weight steps equally regardless of elapsed time. A persistent change also has to pass the checks in Section~\ref{sec:changes}.

@@ -1,0 +1,42 @@
+\section{Estimators and sensitivity}
+\label{app:stats}
+\begingroup
+\setlength{\intextsep}{7pt}
+\renewcommand{\arraystretch}{1.01}
+
+\lead{Opening representation.} Apply Unicode NFKC, trim whitespace and retain up to 128 characters. For the first two views, case-fold, replace each run of digits with a number sign, and collapse whitespace. The first view averages exact prefix matches at lengths 1, 4, 12 and 32. The second compares character-trigram counts by cosine with two boundary symbols on each end. The third applies that cosine to the original opening with words mapped to case classes, numbers to a zero and whitespace to a space or newline. Punctuation remains. The kernel $k$ averages the three views. Two empty strings match exactly.
+
+\lead{Alternative distance.} For two independent draws $x_1,x_2$ and $y_1,y_2$ from the endpoints at a fixed prompt, our scaled unbiased squared MMD estimate is
+\[
+ 50\left[k(x_1,x_2)+k(y_1,y_2)-\tfrac12\textstyle\sum_{i,j=1}^2 k(x_i,y_j)\right].
+\]
+Average over prompts. The API cannot guarantee independence. Both estimates can be negative. Within a specification we use the changes on the two draws as the factors in $J$.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{The preselected step stays below the mean of its neighbors.} Each row recomputes the excess on all 96 situations, with a pointwise interval. Removing punctuation and case before truncation can bring later text into the window. Short replies may supply no text to the second window.}
+\label{tab:sense}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Representation or comparison & Excess & 95\% interval\\
+\midrule
+\rows{sensitivity}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{Uncertainty.} Resample whole problems within each topic 20,000 times with replacement (NumPy default generator, seed 22122026). Use linear empirical quantiles with tail probability 0.025, divided by four in Table~\ref{tab:checks}. Omitting topics in turn gives $E$ from $-3.70$ to $-2.81$. Every problem has a cap somewhere in the four-release window. Contributions to $E$ are $-1.38$ for solving, $-0.87$ for code and $-0.97$ for rewriting before accounting for display rounding.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{The direction of the update aligns across thinking settings on 24 problems.} The last row crosses 4.8-to-5 changes under the two settings, swapping specifications and averaging in the units of $J$. Positive values indicate alignment.}
+\label{tab:modes}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Opening comparison & Estimate & 95\% interval\\
+\midrule
+\rows{matched}
+\bottomrule
+\end{tabular*}
+\end{table}
+\endgroup

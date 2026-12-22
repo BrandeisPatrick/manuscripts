@@ -1,0 +1,41 @@
+\section{Coding, content markers and alternate readings}
+\label{app:code}
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{A late definition is often still recoverable.} The first three columns count replies containing a definition marker by the indicated visible character. Extracted requires a parseable function taking an argument and returning a value. Strict also requires a closed code block that parses in full. All six rows contain 384 replies.}
+\label{tab:fns}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Definition by character}&\multicolumn{3}{c}{Full reply}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Opus & 128 & 256 & 512 & All capped & Extracted & Strict\\
+\midrule
+\rows{coding}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{Static extraction.} The \href{\sourcefile/delivery/parse.py}{parser} identifies closed Python or unlabeled blocks and isolates definitions by indentation. We supply \href{\sourcefile/delivery/examples.json}{eight synthetic examples} with expected labels. We parse the candidate text with Python's abstract syntax tree parser. A synchronous or asynchronous function qualifies if it has at least one parameter and a return expression outside any nested function or class. We count a reply once even if it contains several definitions. A partial last expression can be grammatically valid. Missing imports, incorrect signatures and errors in the calculation can pass. No generated code runs.
+
+\lead{Effect of the specification.} The estimated 4.8-to-5 loss was \vobs{order1} percentage points \cobs{order1} on the first instruction and \vobs{order2} \cobs{order2} on the second. The pooled loss stays between 14.24 and 18.06 points when we omit each topic in turn. On the 24-problem control, disabling thinking gave a \vobs{codeoff}-point loss \cobs{codeoff}. The control reuses the same situations and cannot provide an independent replication.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{The earlier opening change also appears within programming.} The first interval applies to $J$. The two MMD columns use the same-prompt measure from Appendix~\ref{app:stats}. Loss is earlier minus later function extraction in percentage points. The 4.5-to-4.6 interval collapses because extraction succeeded on every coding reply in both releases. This does not establish perfect performance on new problems.}
+\label{tab:all}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Openings}&\multicolumn{2}{c}{Scaled MMD$^2$}&\multicolumn{2}{c}{Extraction}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Releases & $J$ & 95\% interval & All & Code & Loss & 95\% interval\\
+\midrule
+\rows{transitions}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{Reference numbers.} We compute one \href{\sourcefile/shift/markers.py}{scalar answer} per problem. A decimal token must match its value, with comma grouping and trailing decimal zeros allowed. We use spans of whole numbers in the full response, avoiding partial matches at window boundaries. On five problems the number also appears in the prompt. Excluding them leaves 364 solution replies per release. The opening then contains the number 331 times at 4.7 and 112 times at 4.8. Anywhere in the answer, the corresponding counts are 357 and 359. A correct number in words can be missed and a spurious intermediate result can match.
+
+\lead{Timing of choices.} The \href{\protocol}{primary design} preceded Opus completions. We specified \href{\sourcefile/shift/checks.md}{surface markers} and a \href{\sourcefile/shift/baseline.md}{same-prompt baseline} after ordering the pilot and before scoring releases. Initial extraction, peak comparisons, paired differences between readers and the teacher-distance analysis are exploratory.

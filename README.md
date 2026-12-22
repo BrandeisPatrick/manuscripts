@@ -1,11 +1,11 @@
 # Manuscripts
 
-Working papers with source files, figures and links to the experiments.
+Working papers, with typeset and reflowable editions, source files and links to the experiments.
 
-### [Can Model Responses Reveal Multi-Teacher Distillation?](openbench/paper.pdf)
+### [Response Openings and Code Extraction Across Six Claude Opus Releases](openbench/paper.pdf)
 
 **OpenBench · Working paper · December 2026**
 
-Can a model’s answers reveal whether it learned from several specialist teachers? We compared a distilled student with two ways of merging its teachers’ weights. The student fell between the two merges at every size. A positive change in resemblance alone cannot identify the training method.
+The largest observed change in openings came from 4.7 to 4.8. The initial code extraction gap between 4.8 and 5 shrank on held-out problems and failed the replication test. On both sets, requiring a complete code block widened the measured gap. The study covers 9,024 Opus requests and calibration on open checkpoints.
 
-[Read the paper](openbench/paper.pdf) · [Text and values for all figures](openbench/generated/figures.md) · [Reproduction guide](openbench/) · [OpenBench](https://github.com/BrandeisPatrick/openbench/tree/3c4fc384ddd35c9b97927860acd42fb6321ff8c1)
+[Read the PDF](openbench/paper.pdf) · [Read as text](openbench/generated/paper.md) · [Figures and values](openbench/generated/figures.md) · [Methods and reproduction](openbench/) · [Data](https://github.com/BrandeisPatrick/openbench/tree/45c1080e32a1ceb7c2baf38ad114c06494f942b3/experiments/shift)

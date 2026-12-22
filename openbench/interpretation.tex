@@ -1,0 +1,35 @@
+\section{What changed in the visible responses?}
+\label{sec:why}
+\subsection{The location of the requested information}
+
+Between 4.7 and 4.8, the reference number appeared in the first 128 characters of 345 and 125 solutions, respectively, out of 384. It still appeared somewhere in 377 and 379 replies. The position changed far more than the rate of occurrence.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{Early markers can disappear while later ones remain.} Each cell counts replies out of 384 in its task. We look for the reference number in the first 128 characters or anywhere, an initial code fence or an early function marker, and an initial Markdown heading or a question mark anywhere. A matching number can occur in a wrong answer.}
+\label{tab:markers}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Solve}&\multicolumn{2}{c}{Code}&\multicolumn{2}{c}{Rewrite}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Opus&Early&Anywhere&Starts with fence&Early \texttt{def}&Heading&Question mark\\
+\midrule
+\rows{markers}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The first 128 characters often cover the whole solution. At 4.7, 270 solutions were shorter than 128 characters, compared with four at 4.8. Of the 345 early matches at 4.7, 264 came from replies shorter than 128 characters. Restricting all tasks to complete windows leaves only 13 problems and $E=-0.17$. Among the 64 problems with complete coding windows, the earlier step still shows greater opening distance on code. Both restrictions select on the observed replies (Appendix~\ref{app:validation}).
+
+Between the same releases, solutions opening with a Markdown heading rose from 17 to 362 and coding replies from 73 to 260. Among 192 rewrites requesting a title, Markdown headings rose from 67 to 189. We observed none in the no-heading condition at any release.
+
+\subsection{Holding the task fixed}
+\label{sec:codemmd}
+
+One possible explanation for Figure~\ref{fig:main} is that the opening measure averages over three tasks, whereas the extraction measure uses only code. We therefore compared openings on exactly the same programming prompts using a second measure, squared maximum mean discrepancy (MMD) \citep{mmd,equality}. This distance uses responses to identical prompts and leaves shared changes across tasks intact.
+
+On code alone, the opening distance fell from \vobs{mmd_code_47_48} on the 4.7-to-4.8 step to \vobs{mmd_code_48_5} on the 4.8-to-5 step. The difference was \vobs{codeopening} units \cobs{codeopening}. Relative to the mean of both neighbors, the selected step gave $-7.26$ units on code, $-19.20$ on solving and $+1.31$ on rewriting. The change depends on the task.
+
+\subsection{Changing the thinking setting}
+
+On 24 prespecified situations we repeated 4.8 and 5 with thinking disabled. The direction of the opening change aligned across the two settings (Appendix~\ref{app:stats}). The drop in extraction was \vobs{codeon} points with adaptive thinking and \vobs{codeoff} with thinking disabled. The paired interval for the difference between these drops was wide, \cobs{codeoffon}. The equal estimates do not imply equal population effects. The subset provides no disabled-thinking comparison with 4.7 or 5.5.

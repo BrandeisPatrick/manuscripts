@@ -10,8 +10,8 @@
 
 \definecolor{link}{HTML}{174F73}
 \hypersetup{pdflang={en-US},colorlinks=true,citecolor=link,urlcolor=link,linkcolor=link,
-    pdftitle={Can Model Responses Reveal Multi-Teacher Distillation?},
-    pdfsubject={OpenBench working paper on black-box evaluation of language models},
+    pdftitle={Response Openings and Code Extraction Across Six Claude Opus Releases},
+    pdfsubject={Behavioral comparison of six releases with open-checkpoint controls},
     pdfauthor={OpenBench},pdfdisplaydoctitle=true}
 \captionsetup{labelfont=bf,font=small,labelsep=period,justification=justified,
     singlelinecheck=false,skip=6pt}
@@ -34,167 +34,82 @@
   {-1.3ex plus -.2ex minus -.1ex}{.35ex plus .1ex}{\normalfont\normalsize\bfseries}}
 \makeatother
 \newcommand{\lead}[1]{\par\noindent\textbf{#1}\enspace}
-\newcommand{\repo}{https://github.com/BrandeisPatrick/openbench/tree/518d3593a6f2175e88b03c706818960de8b1ee41/experiments/fusion}
-
-\input{generated/transfer_link.tex}
-\input{generated/evidence_link.tex}
-\input{generated/seed_link.tex}
-\input{generated/replication_link.tex}
+\newcommand{\vobs}[1]{\csname ob#1\endcsname}
+\newcommand{\cobs}[1]{\csname ob#1ci\endcsname}
+\newcommand{\rows}[1]{\tableinput generated/#1.tex}
+\input{generated/values.tex}
 \begin{document}
 \begin{center}
-\vspace*{-12pt}
+\vspace*{-13pt}
 \hrule height 1.25pt
-\vspace{10pt}
-{\fontsize{20}{22.5}\selectfont\bfseries Can Model Responses Reveal\\Multi-Teacher Distillation?\par}
-\vspace{5pt}
+\vspace{9pt}
+{\fontsize{20}{23}\selectfont\bfseries Response Openings and Code Extraction\\Across Six Claude Opus Releases\par}
+\vspace{7pt}
 \hrule height .45pt
-\vspace{8pt}
-{\normalsize OpenBench\hspace{10pt}$\cdot$\hspace{10pt}Working paper\hspace{10pt}$\cdot$\hspace{10pt}December 2026\par}
+\vspace{7pt}
+{\normalsize OpenBench\hspace{9pt}$\cdot$\hspace{9pt}Working paper\hspace{9pt}$\cdot$\hspace{9pt}December 2026\par}
 \end{center}
-\vspace{-2pt}
+\vspace{-5pt}
 \begin{center}
-\begin{minipage}{.92\linewidth}
+\begin{minipage}{.94\linewidth}
 \centering\textbf{Abstract}\par\smallskip
 \small\noindent\leftskip=0pt\rightskip=0pt\parfillskip=0pt plus 1fil
-Can a model's answers reveal whether it learned from several specialist teachers? We tested whether a distilled student resembles its teachers more closely than other models built from the same starting weights. Across three tasks, the test passed in four of eight student comparisons and flagged one of seven controls. We selected rewriting after seeing that all three students ranked first on this task. We then fixed the test for another project. On 96 new problems, the student scored 1.40 points above a model made by averaging the teachers' weights and 1.12 points below one that added their full weight changes. The student ranked between the merges at all three sizes. Unit versus adaptive teacher weights gave an inconclusive $-0.12$-point gap. In published grades, adaptive and fixed nonuniform weighting aligned similarly with a reference pattern of accuracy changes. Higher rewrite similarity to a specialist could arise from merging alone.
+We asked whether the move from Claude Opus 4.8 to 5 changed how responses begin more than the updates on either side. Across 96 problems presented as calculations, programming tasks and rewrites, the task-specific shift was 3.23 similarity units \emph{smaller} than the mean of its neighbors (95\% interval for the difference \cobs{excess}). The largest observed shift came one update earlier, from 4.7 to 4.8. In an exploratory analysis at 512 tokens, the share of coding replies with an extractable Python function fell by 15.89 percentage points from 4.8 to 5. In a transfer test on 48 held-out problems with different prompts, the gap shrank to 3.125 points and failed our replication rule. In a post hoc comparison, requiring a closed, parseable code block widened the gap by 31.51 points in the first study and 15.63 on held-out problems. These 9,024 responses reveal changes in structure. Program correctness and the training method remain unresolved.
 \end{minipage}
 \end{center}
-
+\vspace{-4pt}
 \section{Introduction}
 \label{sec:intro}
 
-DeepSeek-V3.2 used specialist distillation followed by mixed reinforcement learning (RL). V4 used multi-teacher on-policy distillation to combine specialists \citep{v32,v4}. Kimi K3 combined nine teachers spanning three domains and three levels of reasoning effort \citep{kimi}. If a developer changes how specialists are combined, could an observer tell from the answers?
-
-Ask a model to rewrite a math problem without solving it. Compare up to 128 opening characters with each specialist's response to the same prompt. Our rewrite score is similarity to the instruction specialist minus average similarity to the math and code specialists, multiplied by 100. A model can gain points simply by resembling the other specialists less.
+Can a change in the first few lines tell us what a code parser will recover? We first asked whether the major update from 4.8 to 5 stood out in how answers began. Then we checked what an application could extract. From 4.7 to 4.8, early function markers fell from 325 to 129 in 384 replies, yet extractable functions fell only from 382 to 378. At 5 those counts fell to 28 and 317.
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=\linewidth]{generated/merge_rank.pdf}
-\caption{\textbf{At every size, the student falls between two merges of its teachers.} Mean averages the specialists' weights. Sum adds their full changes to the shared starting model. Student used unit weights (Label, 80 updates). Lines connect the three scores on 96 new situations. The pooled row weights sizes equally. Figure~\ref{fig:weighting} gives paired intervals for the differences.}
-\label{fig:ranking}
+\includegraphics[width=\linewidth]{generated/transitions.pdf}
+\caption{\textbf{The largest observed changes fall on different steps in the first study.} A measures how task differences in the first 128 characters recur across two instructions. B shows the exploratory drop in function extraction in percentage points (pp), from 384 coding replies per release. The last two drops cannot be reliably ordered. Diamonds mark the preselected update. Bars show pointwise 95\% intervals over 96 paired problems. The first step also changes the thinking setting. Its zero loss is exact in this sample (Table~\ref{tab:all}).}
+\label{fig:main}
 \end{figure}
 
-Tripling the merge update moved the resulting model from below the student to above it. The student and all three teachers stayed fixed. The new project lacked a matched mixed-RL model, so we studied that comparison in separate releases.
+On coding prompts alone, a second opening measure (scaled MMD$^2$, Section~\ref{sec:codemmd}) gave a difference of \vobs{jointcode} units \cobs{jointcode} for 4.8 to 5 relative to its neighbors. Function loss exceeded its neighboring average by \vobs{jointloss} percentage points \cobs{jointloss}. That excess fell to \vobs{testexcess} points \cobs{testexcess} in the follow-up. The extraction rule mattered in both studies.
 
 \clearpage
-\input{comparisons}
+\input{release_method}
 \clearpage
-\input{opening}
+\input{changes}
 \clearpage
-\input{rewriting}
+\input{code_method}
 \clearpage
-\input{replication_primary}
+\input{followup}
 \clearpage
-\input{replication_followup}
+\input{interpretation}
 \clearpage
-\input{seed_study}
+\input{calibration}
 \clearpage
-\input{seed_budget}
-\clearpage
-\input{choice_overview}
-\clearpage
-\input{signal}
-\clearpage
-\input{scope}
+\input{discussion}
 \clearpage
 \begingroup
 \small
 \setlength{\parskip}{0pt}
 \setlength{\bibsep}{4pt}
 \interlinepenalty=10000
-\fontsize{10.2}{12.0}\selectfont\raggedright
+\fontsize{10.1}{12}\selectfont\raggedright
 \bibliographystyle{plainnat}
 \bibliography{references}
 \endgroup
 \clearpage
 \appendix
 \small
-\input{opening_methods}
+\input{acquisition}
 \clearpage
-\input{opening_results}
+\input{estimation}
 \clearpage
-\input{swap_results}
+\input{open_controls}
 \clearpage
-\input{action_results}
+\input{references_test}
 \clearpage
-\input{wording_results}
+\input{coding_checks}
 \clearpage
-\input{reference_results}
+\input{validation}
 \clearpage
-\input{replication_plan}
-\clearpage
-\input{replication_checks}
-\clearpage
-\input{replication_diagnostics}
-\clearpage
-\input{replication_sensitivity}
-\clearpage
-\input{replication_levels}
-\clearpage
-\input{replication_transfer}
-\clearpage
-\input{seed_methods}
-\clearpage
-\input{seed_controls}
-\clearpage
-\input{seed_positions}
-\clearpage
-\input{seed_budget_methods}
-\clearpage
-\input{choices}
-\clearpage
-\input{calibration}
-\clearpage
-\input{identification}
-\clearpage
-\input{design}
-\clearpage
-\input{estimators}
-\clearpage
-\input{choice_results}
-\clearpage
-\input{choice_appendix}
-\clearpage
-\input{teachers}
-\clearpage
-\input{specialists}
-\clearpage
-\input{stages}
-\clearpage
-\input{repeats}
-\clearpage
-\input{calculations}
-\clearpage
-\input{format_check}
-\clearpage
-\input{drafts_appendix}
-\clearpage
-\input{interface_appendix}
-\clearpage
-\input{budget}
-\clearpage
-\input{budget_methods}
-\clearpage
-\input{budget_results}
-\clearpage
-\input{experiment}
-\input{results}
-\clearpage
-\input{transfer}
-\clearpage
-\input{replication}
-\clearpage
-\input{position}
-\clearpage
-\input{discussion}
-\clearpage
-\input{profiles}
-\clearpage
-\input{appendix}
-\clearpage
-\input{checkpoints}
-\clearpage
-\input{instructions}
-\clearpage
-\input{future}
+\input{heldout_details}
 \end{document}

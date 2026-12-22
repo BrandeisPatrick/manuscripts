@@ -1,0 +1,33 @@
+\section{The predicted break did not appear}
+\label{sec:changes}
+\subsection{How the selected update compares with its neighbors}
+
+The comparison from 4.8 to 5 scored \vobs{j_48_5}. The preceding step scored \vobs{j_47_48} and the following step \vobs{j_5_55}. The middle step fell \mbox{3.23 points} below the average of its neighbors (95\% interval for $E$ \cobs{excess}). The preceding step drives the difference. The ordering of the last two steps is uncertain.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{None of the four comparisons supports a persistent break at Opus 5.} The first three rows subtract the named step from $J(4.8,5)$. The last gives $J(4.8,5.5)-J(5,5.5)$. Positive values favor the prediction. Intervals use a Bonferroni adjustment across the four comparisons on 96 matched situations.}
+\label{tab:checks}
+\begin{tabular*}{.92\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Predicted property & Difference & 98.75\% interval\\
+\midrule
+\rows{checks}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+We required a positive lower endpoint in every row, plus a positive excess under each specification separately, after omitting exact prefixes and after leaving out each topic in turn. The excess stayed negative in all of these checks. Omitting the six problems with at least one empty reply changed it from \vobs{excess} to $-3.22$. The observed maximum is descriptive.
+
+\subsection{Repeating an opening is a different behavior}
+
+What if a model changes how consistently it starts each answer? For each prompt we compare the two replies from the same release, multiply their similarity by 100 and average over both specifications. Let $C$ be repeatability on rewrites minus average repeatability on solutions and code. This score compares replies within a prompt. $J$ compares changes in task-centered means across specifications. A change in diversity can affect both.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.98\linewidth]{generated/repetition.pdf}
+\caption{\textbf{The relative repeatability of rewrites dipped at 5 and rose again at 5.5.} Points show $C$ with pointwise 95\% intervals over 96 situations. At right, each number compares the same task across two versions. Higher $C$ means rewrites repeat more consistently relative to solutions and code.}
+\label{fig:repeat}
+\end{figure}
+
+From 4.8 to 5, $C$ fell 14.95 points. Subtracting the mean change on adjacent steps gives \vobs{b} points \cobs{b}. The rebound at 5.5 primarily reflects declines of 12.87 points on solutions and 10.26 on code. Rewrite repeatability rose by only 1.68 points and remained 7.57 points below 4.8.

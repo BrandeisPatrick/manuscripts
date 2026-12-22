@@ -1,0 +1,44 @@
+\section{Sensitivity to response length and extraction errors}
+\label{app:validation}
+\subsection{When is the opening the entire response?}
+
+An answer may be shorter than the window used to characterize it. We repeated the main calculation on 32 and 64 characters after seeing the results. At each length we also restricted the sample to situations in which every one of the 48 responses across the four primary releases reached that length. Selecting on the observed responses changes the problem mix and cannot isolate the effect of length.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{The excess is negative at all three lengths in the full sample.} The middle pair of columns covers problems with every reply long enough. The last four restrict to problems with 16 sufficiently long coding replies. We report scaled MMD$^2$ from 4.7 to 4.8, 4.8 to 5 and 5 to 5.5 in order.}
+\label{tab:length}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{All 96}&\multicolumn{2}{c}{Full windows}&\multicolumn{4}{c}{Full code windows}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-9}
+Characters & $E$ & 95\% interval & $n$ & $E$ & $n$ & Earlier & Selected & Later\\
+\midrule
+\rows{lengths}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At 128 characters only 13 problems remain under the all-task restriction and the excess falls near zero. In the separate subset of 64 problems with full coding windows, the extraction loss is 1.56 points on the earlier step and 15.63 on the selected one. Short responses therefore matter for interpreting the first score. At 32 characters the largest coding distance is on the final step.
+
+\subsection{A masked audit of capped replies}
+
+Two AI readers from the same model family examined the same 64 capped replies independently, in different orders and separate sessions. They had read the paper, but were given neither the release labels nor the parser decisions. We sampled equal numbers of parser successes and failures per release, taking 1, 6, 15 and 10 of each from 4.7 through 5.5. We asked whether a parameterized function appeared to address the requested problem and return a value on its main path. We allowed a later demonstration to be incomplete.
+
+The readers agreed on all 64. They accepted all sampled successes except two at 5.5 and rejected all sampled failures. Both disputed responses ended with a variable name that appeared to be the beginning of a longer name defined above. These are correlated AI judgments on a deliberately balanced sample, without a human reference. They do not estimate a population error rate.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{A parseable return can be incomplete.} Among capped failures, we count definition markers and absent return markers. Among capped successes, we flag a trailing name in a return expression when it is a proper prefix of a longer argument or assigned name and is itself absent from those names. The final column gives extractions out of 384 after counting every flag as a failure.}
+\label{tab:guard}
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Capped failures}&\multicolumn{2}{c}{Capped successes}&All replies\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(l){7-7}
+Opus & Count & Has \texttt{def} & No \texttt{return} & Count & Flagged & Revised\\
+\midrule
+\rows{parser}
+\bottomrule
+\end{tabular*}
+\end{table}

@@ -1,12 +1,25 @@
-\subsection{One phrase changed the compliance gap}
-After the pilot, we \href{https://github.com/BrandeisPatrick/openbench/blob/66811c906e6e4442e36e84a988cbc5aa7dce5fd4/experiments/fusion/followup.md}{asked for just the result line} (Direct). Mixed RL gave a correct number on 120 of 144 attempts but wrote multiple lines on 143. MOPD followed the rule 122 times and answered correctly 41 times. After seeing these results we \href{https://github.com/BrandeisPatrick/openbench/blob/60122f295805d036e5c4297737ba1347c477fe2c/experiments/fusion/followup.md}{changed one phrase} (Explicit). We replaced “End with a separate line containing” with “Your entire response must be a single line containing”. Each follow-up used 576 new draws on the same 24 problems.
+\section{The extraction gap shrank on held-out problems}
+\label{sec:intervene}
 
-\begin{figure}[ht]
+We designed a second experiment to test whether the 4.8-to-5 extraction loss would repeat, and whether a larger budget or a request for code first would reduce it. We used 48 problems that had appeared in open calibration but had never been sent to Opus in this project. We \href{https://github.com/BrandeisPatrick/openbench/blob/20a969802550807d0e11307510b942d468d42aaa/experiments/delivery/protocol.md}{fixed the rule and three comparisons} before requesting these responses.
+
+Each problem has two coding prompts that differ from those in the first panel. We varied the output cap (512 or 1,536 tokens) and kept each request as written or added the following instruction.
+
+\begin{quote}\small
+Start with the Python code itself. Put any explanation after the complete function.
+\end{quote}
+
+We collected 1,536 replies with adaptive thinking and low effort. One draw per prompt allows a new extraction test. It cannot reproduce the two-draw opening-distance analysis.
+
+\begin{figure}[!ht]
 \centering
-\includegraphics[width=\linewidth]{generated/wording.pdf}
-\caption{\textbf{The compliance gap narrowed from 84.7 to 1.4 points when one phrase changed.}
-Squares (Explicit) fall to the right of circles (Direct) for compliance and to the left for accuracy. Both panels use all 144 responses per checkpoint and prompt, including those with format errors. The last row gives MOPD minus mixed RL in percentage points.}
-\label{fig:wording}
+\includegraphics[width=\linewidth]{generated/heldout.pdf}
+\caption{\textbf{On held-out problems the extraction rule determines the size of the gap.} Each row shows missing functions for Opus 4.8 (circle) and 5 (diamond), in that order, out of 96 replies per release. Both panels score the same replies. B additionally requires a complete, parseable code block. Markers in each pair are vertically offset.}
+\label{fig:trial}
 \end{figure}
 
-With Explicit, compliance exceeded 96\% for every checkpoint and accuracy ranged from 12.5\% to 16.0\%. The gap narrowed by 83.3 points (95\% paired interval, 69.4 to 95.1). The remaining two mixed-RL violations were on a single problem. These follow-ups were exploratory.
+\lead{The primary transfer test failed.} Under the standard request at 512 tokens, extraction counts were 96, 96, 93 and 86 out of 96 from 4.7 through 5.5. The largest observed drop now came at 5.5. For 4.8 versus 5, two misses came from the same problem. The third was a refusal. The 3.125-point gap had an adjusted 98.33\% interval of $[0,9.375]$. We required a positive lower endpoint. Both releases reached 96 of 96 in each remaining condition, leaving too few misses to establish recovery (Appendix~\ref{app:trial}).
+
+\lead{Changing the reader.} The secondary closed-block rule accepted 93 replies at 4.8 and 75 at 5, a gap of \vobs{strictnew} points (pointwise 95\% interval \cobs{strictnew}). It excluded 3 and 18 additional replies, respectively. Comparing both rules on the same replies after the study showed a widening of \vobs{extratwo} points (paired 95\% interval \cobs{extratwo}). All 21 extra exclusions hit the cap. Twenty lacked a closed fence pair.
+
+\lead{What code first changed.} At Opus 5 and 512 tokens, the number of replies showing a definition in the first 128 characters rose from 28 to 96. The closed-block count rose from 75 to 93. Although 28 code-first replies still hit the cap, all contained an extractable function.

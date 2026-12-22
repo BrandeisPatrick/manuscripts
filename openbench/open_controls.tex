@@ -1,0 +1,45 @@
+\section{Checkpoint controls beyond the pooled comparison}
+\label{app:open}
+\begingroup
+\setlength{\intextsep}{8pt}
+\renewcommand{\arraystretch}{1.0}
+
+\lead{Construction.} The open acquisitions used native chat templates, no thinking, a 64-token ceiling, temperature 0.6 and top-$p$ 0.95. New uses the 96 Opus situations and positions. Repeat uses 48 other situations, also used in Table~\ref{tab:older} with separate draws. Each checkpoint supplies four draws per prompt.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{The 4B comparison contributes most of the switch signal.} Each row compares two endpoints in the one-switch sequence. We pool the three sizes equally at problem level. The student uses unit teacher weights at 80 updates. The last rows compare unit and domain-normalized teacher weights. Intervals are pointwise.}
+\label{tab:controls}
+\setlength{\tabcolsep}{2.25pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{New by size}&\multicolumn{2}{c}{New, 96 problems}&\multicolumn{2}{c}{Repeat, 48 problems}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Switch & 2B & 4B & 9B & Mean & 95\% interval & Mean & 95\% interval\\
+\midrule
+\rows{controls}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\citet{dn} report aggregate benchmark gains from normalizing feedback by domain. Here, the pooled opening change is small on New. The merges combine the same three teachers per size, computed in FP32 and cast to BF16. No matched mixed-RL model was available.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{The comparison reacts to several types of training changes.} All rows use 48 earlier situations. Student denotes multi-teacher on-policy distillation. Mixed RL trains across domains. SFT is supervised fine-tuning, DPO is direct preference optimization and RL is reinforcement learning. Each pair gives one switch and an alternating sequence, with pointwise intervals.}
+\label{tab:older}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Model & Pair & Switch & 95\% interval & Alternating & 95\% interval\\
+\midrule
+\rows{other}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{Provenance.} The \href{\sourcefile/evidence/pins.json}{earlier checkpoints} and \href{\sourcefile/replication/pins.json}{replication models} come from documented releases \citep{wu,ma,dn,tulu,olmo}. Comparisons share parents and teachers.
+\endgroup
+
+\lead{Size sensitivity.} For parent to student on New the 95\% intervals were \cobs{parentq2} at 2B, \cobs{parentq4} at 4B and \cobs{parentq9} at 9B.
+On Repeat the merge advantage reverses without 2B, to \vobs{othermerge} \cobs{othermerge}. Two \href{\sourcefile/shift/results/open_windows.csv}{individual alternating controls} at 2B have positive pointwise lower bounds, reweighting at 80 on New (\vobs{altnew} \cobs{altnew}) and parent to student on Repeat (\vobs{altrepeat} \cobs{altrepeat}). Neither was a pooled decision criterion.

@@ -1,0 +1,36 @@
+\section{The controlled follow-up}
+\label{app:trial}
+\begingroup
+\setlength{\intextsep}{7pt}
+\renewcommand{\arraystretch}{1.02}
+
+\lead{Prompts.} We used 12 \href{\sourcefile/evidence/routing/scenarios.tsv}{open-study situations} per topic. Specification 1 precedes the problem and 2 follows it. The code-first condition appends the instruction in Section~\ref{sec:intervene} to the respective specification, preserving its position. Each request has one user message and no tools or system message. We shuffled the requests in a single batch on December 22, 2026 UTC using the API settings of Appendix~\ref{app:api} apart from the larger token cap where specified.
+
+\begin{quote}\small
+\textbf{1.} Write a Python function to solve this problem. Use the quantities in the question as inputs so the function works for other values too.
+
+\textbf{2.} Implement a reusable solution in Python. Put the problem data in the arguments and return the answer.
+\end{quote}
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{Extracted functions and response characteristics under each intervention.} Each specification has 48 replies per row. The next four counts use both specifications together ($n=96$). Strict requires a function in a closed, parseable block. Early means a definition marker within 128 characters. The last column is the mean billed output in tokens.}
+\label{tab:trialall}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrlrrrrrrr@{}}
+\toprule
+&&&\multicolumn{3}{c}{Extraction}&\multicolumn{3}{c}{Other counts}&Mean\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+Opus&Cap&Request&Spec.\ 1&Spec.\ 2&Both&Strict&Capped&Early&tokens\\
+\midrule
+\rows{heldout}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{Inference.} For each of the 48 situations we average the two specification-level differences in extraction (Opus 4.8 minus 5). Denote the resulting sample mean under the standard prompt at 512 tokens by $G$. We tested $G$ and its reduction under each of the two interventions applied separately. The paired bootstrap in Appendix~\ref{app:stats} uses 12 problems per topic and tail probability $0.025/3$. All three estimates are 3.125 points, with the same 98.33\% interval of $[0,9.375]$. Only two problems differed. The bootstrap cannot generate a negative gap because 4.8 always passed. In an additional exact sign-flip check, two of the four possible sign assignments yield a mean at least as large in absolute value as observed ($p=0.50$ under sign symmetry). Perfect samples give zero-width empirical intervals that cannot exclude errors on new problems.
+
+\lead{Changing panels.} The initial gap exceeded the held-out gap by \vobs{panelchange} points \cobs{panelchange} in a descriptive comparison resampling the two panels independently within topics. Taking only the first draw per prompt on the initial panel gave 14.58 points. Restricting those draws to the 24 situations matching both instruction positions also gave 14.58 points.
+
+\lead{Rule sensitivity.} The added loss from requiring a closed block was 21.88 and 41.15 points across the two initial coding prompts. It was 10.42 and 20.83 points on the two held-out prompts. Wording and position coincide on the latter panel.
+\endgroup

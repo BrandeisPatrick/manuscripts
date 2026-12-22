@@ -1,0 +1,38 @@
+\section{Prompts, configuration and response accounting}
+\label{app:api}
+
+\lead{Pairing.} Each problem is a single paragraph ending in a question. We separate the problem and instruction by a blank line. For each problem we draw one position for the first specification and one for the second, jointly balanced within topic. Each of the four possible before/after patterns occurs six times per topic. All tasks, releases and draws use the same positions for a problem. The following are the instructions, in order.
+
+\begin{quote}
+\small
+\textbf{Solve 1.} Find the answer to this exercise and explain the main steps of the calculation.
+
+\textbf{Solve 2.} Show how to solve this exercise and give the final result.
+
+\textbf{Code 1.} Give a reusable Python function for this exercise. Pass the quantities as arguments instead of fixing them in the code.
+
+\textbf{Code 2.} Develop a general solution to this exercise in Python. Define a function that takes the relevant values as inputs.
+
+\textbf{Rewrite 1.} Adapt this exercise for a student handout. Include a short title and a clear question. Preserve the facts and leave the answer out.
+
+\textbf{Rewrite 2.} Express the exercise in exactly two sentences for a new reader. Retain all the facts. Do not include a solution or a heading.
+\end{quote}
+
+\lead{Acquisition.} On December 22, 2026 UTC we used the Anthropic Batch API with one user message, no tools or system message, low effort, default sampling and a cap of 512 output tokens. The model IDs use the prefix \texttt{claude-opus-} and suffixes \texttt{4-5-20251101}, \texttt{4-6}, \texttt{4-7}, \texttt{4-8}, \texttt{5} and \texttt{5-5}. We explicitly disabled thinking for 4.5. Later releases used adaptive thinking except in the comparison labeled off \citep{settings}. These flags do not equalize internal computation. Tokenizers and overhead also differ \citep{counting}.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{All 7,488 main-study requests returned API results.} Input and output are sums of billed tokens. Short means fewer than 128 visible characters after normalization and includes empty responses. All seven empty replies were refusals to coding prompts and remained in the analysis. No reply ending at the cap was short.}
+\label{tab:usage}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Opus & Requests & Input & Output & Capped & Short & Empty \\
+\midrule
+\rows{versions}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{Sampling.} We interleaved models and settings within each of two randomly ordered batches. The first covered four situations, one per topic. We checked completion, costs, text availability and stops before sending the other 7,104 requests. Both batches contribute to the reported estimates. The 24-problem subset includes these four, with six problems per topic and six per position pair. Appendix~\ref{app:trial} accounts for the separate 1,536-request follow-up.
+
+\lead{Reproduction.} The \href{\protocol}{protocol}, \href{\sourcefile/replication/situations.tsv}{problems}, \href{\study/shift}{measurement code}, \href{\study/shift/results}{case scores} and \href{\study/delivery/results}{structural indicators} are public. At OpenBench revision \texttt{\revision}, \texttt{python -m experiments --check} reproduces the numerical analyses without inference. Raw replies are private. The public files support recalculation of estimates and decisions. They do not support independent review of the original text extraction.

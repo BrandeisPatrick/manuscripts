@@ -1,0 +1,30 @@
+\section{Why a teacher comparison can reverse}
+\label{app:teacher}
+
+Our earlier open study asked whether the correct specialist was relatively favored for each task. For example, on rewriting, the score $W$ is 100 times the similarity to the instruction teacher minus 100 times the average similarity to the other two. A model can gain by resembling the other teachers less. We first averaged the analogous score across all three tasks.
+
+\lead{Two failed predictions.} Our \href{\sourcefile/evidence/routing/protocol.md}{first rule} required success on all eight student comparisons and no control flags. We observed four successes and one flag in seven controls. Against mixed RL, the student's score difference was $-1.00$ at Qwen3 4B and $+3.16$ at 8B. After seeing the results we selected rewriting for a \href{\sourcefile/replication/protocol.md}{new test} with the Qwen3.5 checkpoints of \citet{dn}. We predicted the student would beat its parent and both merges. The prediction failed. The student beat Mean by 1.40 points and lost to Sum by 1.12. No mixed-RL endpoint was available in this replication.
+
+\lead{Why the ranking depends on the score.} The underlying text is the same across Table~\ref{tab:reference}. We compare the 80-update unit-weight student with Sum on New, using all four prompt forms and four draws. The adjusted score subtracts the preference for the instruction teacher on the other two tasks from its preference on rewriting. The absolute score ignores the other teachers. The final rows use a post hoc distance measure.
+
+\begin{table}[!ht]
+\centering\small
+\caption{\textbf{Three measures rank the same two models differently.} Positive differences favor the student for each similarity score. The repetition term reverses the subtraction to show its contribution to distance advantage. All quantities use a factor of 100. Pointwise 95\% intervals resample 96 situations jointly across sizes.}
+\label{tab:reference}
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Quantity & Difference & 95\% interval\\
+\midrule
+\rows{reference}
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Let $K(U,V)$ be mean similarity across draws. Within a model use distinct draws. With student $S$, merge $M$ and reference $T$, the difference in squared MMD to the same teacher cancels the teacher's own repetition term. In the table's units,
+\[
+ 100\bigl[\widehat{\mathrm{MMD}}^2(M,T)-\widehat{\mathrm{MMD}}^2(S,T)\bigr]
+ =100\bigl[K(M,M)-K(S,S)\bigr]+200\bigl[K(S,T)-K(M,T)\bigr].
+\]
+The merge repeats itself more often. Its 5.86-point repetition term outweighs the student's 1.69-point disadvantage in direct similarity to the instruction teacher, giving the student a 2.48-point distance advantage. Substituting the math or code teacher makes the advantage larger still. The ranking does not isolate the intended teacher.
+
+\lead{Other checks.} At 4B and 9B, Sum's relative scores of 5.08 and 4.00 even exceeded the instruction teacher's own split-draw scores of 3.89 and 3.29, respectively. A separate \href{\sourcefile/evidence/results/levels.csv}{short-choice test} gave 93.5\% invalid replies for 8B mixed RL and 59.0\% for the student. That comparison largely reflects the response format. None of these scores enters the Opus comparison.
