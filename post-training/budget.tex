@@ -1,9 +1,9 @@
 \section{Robustness to features and the sampling budget}
 \label{app:robust}
 
-\lead{Offsets.} For an unadjusted score $s$, a correct no-switch prediction needs an offset between $s-0.5$ and $s+0.5$. A switch to adaptive needs an offset below $s-0.5$ and the reverse above $s+0.5$. Table~\ref{tab:offsets} intersects these restrictions. Using the mean score of the eight comparisons with the other two seeds gave 36/36 at 16K and 35/36 at 8K. This requires a balanced panel. Subtracting suite means within one pair instead gives 15/36 at 16K.
+\lead{Offsets.} For an unadjusted score $s$, a correct no-switch prediction needs an offset between $s-0.5$ and $s+0.5$. A switch to adaptive needs an offset below $s-0.5$ and the reverse above $s+0.5$. Table~\ref{tab:offsets} intersects these restrictions. Using the mean score of the eight comparisons with the other two seeds gave 36/36 at 16K and 35/36 at 8K. At each seed the four-score mean equals the midpoint in Section~\ref{sec:criterion}. We then removed all adaptive-to-unit switches and centered the remaining scores across all three seeds per size pair. This gave 20/27 at 16K. Removing the opposite direction instead gave 22/27. The companion retained 27/27 in both subsets.
 
-\lead{Seeds.} With early imitation, fitting on each seed alone gave 36/36 at 16K and 34, 33 and 32 at 8K. Pairing different seeds across endpoints and fitting on all three gave 72/72 and 69/72. Both rotations of the other seed in Figure~\ref{fig:reference} gave identical counts at 16K. These checks reuse the same runs. Both labeled scores in Figure~\ref{fig:signed} used seed 44.
+\lead{Seeds.} Fitting on each seed alone with early imitation gave 36/36 at 16K and 34, 33 and 32 at 8K. Pairing different seeds across endpoints and fitting on all three gave 72/72 and 69/72. Both rotations of the other seed in Figure~\ref{fig:reference} gave identical counts at 16K. These checks reuse the same runs. Both labeled scores in Figure~\ref{fig:signed} used seed 44.
 
 \subsection{Which measurements carry the prediction?}
 

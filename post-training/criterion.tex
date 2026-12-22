@@ -10,7 +10,7 @@ For one seed, take a difference of two scalar endpoint scores under a fixed proj
 \]
 \lead{Proof.} Up to a common shift, the two no-switch scores are $0$ and $y-x$. The switch scores are $-x$ and $y$. Both pairs have midpoint $(y-x)/2$. The inner pair must fit strictly inside a band of width $t$ and the switches must lie on opposite sides outside it. These are the two inequalities. When they hold, subtracting the midpoint works. The offset may differ from that midpoint by strictly less than half the smaller of $t-|x-y|$ and $x+y-t$. For several seeds, intersect the intervals before centering.
 
-\lead{Three checks.} Correct ordering requires $x>0$ and $y>0$. Even then, the threshold spacing can fail. In Table~\ref{tab:fixed}, constant versus adaptive at 2B and 9B has positive effects summing to only 0.295 against $t=1$. Once both checks pass, an offset can correct every decision.
+\lead{Ordering, spacing and placement.} Correct ordering requires $x>0$ and $y>0$. Even then, the threshold spacing can fail. In Table~\ref{tab:fixed}, constant versus adaptive at 2B and 9B has positive effects summing to only 0.295 against $t=1$. When the spacing is valid, check that the chosen offset lies inside the interval.
 
 \plotart{feasible}{\textbf{Both calibration effects fit all three AIME ranges and none on MATH-500.} Each bar spans the values of $t$ that admit a perfect offset, using the test effects on the indicated benchmark. The markers use the held-out third size for calibration. All effects use percentage points at 16K, seed 42.}
 

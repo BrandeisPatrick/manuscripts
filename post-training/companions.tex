@@ -1,7 +1,7 @@
 \section{Which reference can serve as a control?}
 \label{sec:companions}
 
-We chose early imitation before scoring the reference comparison. It was available at all sizes and lay outside the prediction tasks. We already knew that the starting models could help.
+We chose early imitation before comparing references, knowing that initial checkpoints could help. This recipe lay outside the prediction tasks. The 160-update unit and adaptive references continue the seed-42 targets \citep[][Appendix C.2]{dn}.
 
 \plotart{sweep}{\textbf{Seven of 18 references recover all 36 comparisons at 16K.} Each row applies the same reference recipe at both sizes. For each limit we recalibrate at the unused size. 16K and 8K denote 16,384 and 8,192 tokens. Math, code and instruction students each use one expert on all prompts. The line at 18 marks the score from always predicting no switch.}
 

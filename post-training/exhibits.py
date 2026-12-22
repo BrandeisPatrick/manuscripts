@@ -15,7 +15,7 @@ from pathlib import Path
 
 import figures as fig
 
-REVISION = "20c3f46fb071b1652031b12eef4ec9c11365dd52"
+REVISION = "2e915f066045103fd4151b549719bf138d4d6eaf"
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "generated"
 EXHIBITS = {}
@@ -107,7 +107,7 @@ def first():
         [
             "Comparison or other-seed rule",
             "No switch / 18",
-            "Switch / 18",
+            "Correct direction / 18",
             "Total / 36",
         ],
         [[s, a, b, a + b] for s, a, b in counts],
@@ -232,6 +232,33 @@ def projection():
             abs(low - float(row["lower"])) < 1e-8
             and abs(high - float(row["upper"])) < 1e-8
         )
+    for drop, tag in [(-1, "reverse"), (1, "forward")]:
+        hits = 0
+        for a, b in itertools.combinations([2, 4, 9], 2):
+            kept = [p for p in rows if p[:2] == (a, b) and p[4] - p[3] != drop]
+            assert len(kept) == 9
+            center = st.mean(p[5] for p in kept)
+            hits += sum(
+                (-1 if p[5] < center - 0.5 else 1 if p[5] > center + 0.5 else 0)
+                == p[4] - p[3]
+                for p in kept
+            )
+        panel = one("baselines", cap=16384, method="panel_without_" + tag)
+        assert hits == float(panel["estimate"]) == (20 if drop == -1 else 22)
+        assert hits + float(panel["combined_minus_method"]) == 27
+    items = select("baselines", cap=16384)
+    scalar = [
+        int(float(r["estimate"])) for r in items if r["method"].startswith("length_")
+    ]
+    assert scalar == [33, 36, 15, 17, 10, 12]
+    for method in ("length_aime26", "capped", "length"):
+        alt = one("baselines", cap=16384, method=method)
+        assert int(alt["constant"]) == int(alt["frozen"]) == 6
+    assert float(one("baselines", cap=8192, method="length_aime26")["estimate"]) == 32
+    caps = one("baselines", cap=16384, method="capped")
+    assert [
+        float(caps[k]) for k in ("combined_minus_method", "paired_low", "paired_high")
+    ] == [4, -3, 12]
     fig.projections(OUT / "signed.pdf", rows)
     means = [
         [label, st.mean(levels(2, k)[:6]), st.mean(levels(4, j)[:6])]
@@ -372,10 +399,8 @@ def alternatives():
         "lrrrrrrr",
     )
     rows = []
-    for test, fit, comparison in [
-        ("imitator", "Unit vs. adaptive", "Unit"),
-        ("specific", "Fixed vs. adaptive", "Adaptive"),
-    ]:
+    false_calls = {}
+    for test in ("imitator", "specific"):
         for role, label in [
             ("ctl_fix21q_s42", "Constant"),
             ("ctl_fixcal_s42", "Frozen"),
@@ -412,26 +437,26 @@ def alternatives():
                     )["companion"]
                     == "12"
                 )
-            rows.append(
-                [
-                    fit if test == "imitator" else label + " vs. adaptive",
-                    (comparison + " vs. " + label.lower())
-                    if test == "imitator"
-                    else label + " vs. adaptive",
-                    a,
-                    b,
-                    str(a + b) + "/12",
-                    r["ordered"] + "/3",
-                    r["best"] + "/12",
-                ]
-            )
+                assert a == 6
+                false_calls[role] = b
+            if test == "specific":
+                rows.append(
+                    [
+                        label,
+                        str(false_calls[role]) + "/6",
+                        str(a) + "/6",
+                        str(b) + "/6",
+                        str(a + b) + "/12",
+                        r["ordered"] + "/3",
+                        r["best"] + "/12",
+                    ]
+                )
     record(
         "fixed",
-        "companions rival_order rival_summary",
-        ["Calibration", "Test", "Same", "Switch", "Total", "Ordered", "Best"],
+        "companions rival_order rival_summary suite_stress",
+        ["Fixed rule", "False calls", "Same", "Direction", "Direct", "Ordered", "Best"],
         rows,
-        "llrrrrr",
-        (2,),
+        "lrrrrrr",
     )
     rows = []
     for a, b in [
@@ -790,6 +815,140 @@ def sensitivity():
     )
 
 
+def external():
+    """Check group and per-pair results before plotting."""
+    code = one("suite_stress", suite="lcb_v6", cap=16384, rival="ctl_fix21q_s42")
+    assert [int(code[k]) for k in ("draws", "best", "companion", "best_perfect")] == [
+        1050,
+        12,
+        5,
+        340,
+    ]
+    assert [
+        int(code[s + "_fixed"]) - int(code[s + "_adaptive"]) for s in ["2B", "4B", "9B"]
+    ] == [9, 4, 12]
+    shifts = load("shared_input")
+    y = [int(r["total"]) for r in shifts]
+    assert (len(y), min(y), y.count(23), max(y)) == (72, 19, 59, 24)
+    worst = one("shared_input", profile="model_0_0", domain="math", sign=-1)
+    assert (
+        worst["total"] == "19"
+        and abs(float(worst["step"]) + 3.11 / math.sqrt(5)) < 1e-8
+    )
+    assert one("sun_axes", rule="one_point", measure="mean")["total"] == "20"
+    groups = ("both", "model", "prompts")
+    rows = []
+    for protocol, ref, fit, comp in [
+        ("sun_domains", "none", "Sun, three domains", "None"),
+        ("sun_domains", "initial", "Sun, three domains", "Initial students"),
+        ("sun_domains", "uniform", "Sun, three domains", "Uniform"),
+        ("sun_domains", "trust", "Sun, three domains", "TrustMOPD"),
+        ("sun_overall", "uniform", "Sun, overall mean", "Uniform"),
+        ("qwen_domains", "uniform", "Qwen, three domains", "Uniform"),
+    ]:
+        values = []
+        for change in groups:
+            key = dict(view=protocol, reference=ref, change=change)
+            entry = one("sun_summary", **key)
+            details = select("sun_calls", **key)
+            assert len(details) == 8 and sum(int(a["correct"]) for a in details) == int(
+                entry["correct"]
+            )
+            values.append(int(entry["correct"]))
+        rows.append([fit, comp, *values, str(sum(values)) + "/24"])
+    cross = one("sun_axes", rule="source", measure="math")
+    rows.append(
+        [
+            "Qwen, math only",
+            "Uniform",
+            *[cross[k] for k in groups],
+            cross["total"] + "/24",
+        ]
+    )
+    assert [int(r[2]) for r in rows] == [2, 3, 6, 6, 7, 8, 8]
+    record(
+        "sun",
+        "sun_summary sun_calls sun_axes",
+        ["Calibration", "Reference", "Both /8", "Model /8", "Source /8", "Total"],
+        rows,
+        "llrrrr",
+        (3, 5),
+    )
+    stress = load("sun_perturbations")
+    assert len(stress) == 24 and all(r["math_call"] == r["predicted"] for r in stress)
+    assert sum(int(r["correct"]) for r in stress) == 23
+    assert not any(int(r["stable"]) for r in stress)
+    assert all(
+        int(row["stable"])
+        for row in select("sun_calls", reference="uniform", view="qwen_domains")
+    )
+    assert (
+        sum(
+            int(row["stable"])
+            for row in select("sun_calls", reference="uniform", view="sun_domains")
+        )
+        == 23
+    )
+    primary = one("sun_summary", view="sun_domains", change="both", reference="uniform")
+    assert [int(primary[k]) for k in ("same", "direction", "single", "multi")] == [
+        3,
+        3,
+        4,
+        2,
+    ]
+    base = select("sun_replacements", alternative="trust")
+    assert len(base) == 6 and all(r["call"] == "1" for r in base)
+    assert one("sun_replacements", alternative="router")["call"] == "1"
+    assert all(
+        r["call"] == "-1" for r in select("sun_replacements", alternative="instruction")
+    )
+    assert all(
+        r["call"] == "0"
+        for r in load("sun_replacements")
+        if r["alternative"] in {"random", "code", "math"}
+    )
+    threshold = float(cross["halfwidth"])
+    low = max(abs(float(r["math_change"])) for r in stress if r["truth"] == "0")
+    high = min(
+        int(r["truth"]) * float(r["math_change"]) for r in stress if r["truth"] != "0"
+    )
+    assert low == 0.99 and high == 1.39 and num(threshold, 3) == "1.804"
+    q = select("sun_effects", view="qwen_domains")
+    assert all(
+        [num(r["t" + str(k)], 3) for k in range(3)] == ["3.608", "1.623", "0.201"]
+        for r in q
+    )
+    rules = {"0": "Uniform", "1": "TrustMOPD"}
+    changes = {"both": "Both", "model": "Model only", "prompts": "Source only"}
+    signed = {"-1": "To Uniform", "1": "To TrustMOPD", "0": "No switch"}
+    record(
+        "transfer",
+        "sun_perturbations sun_effects sun_axes sun_replacements shared_input",
+        [
+            "Change",
+            "Mixture",
+            "First",
+            "Second",
+            "Math change (pp)",
+            "Absolute (pp)",
+            "Both predictions",
+        ],
+        [
+            [
+                changes[r["change"]],
+                r["mixture"],
+                rules[r["first"]],
+                rules[r["second"]],
+                num(r["math_change"]),
+                num(abs(float(r["math_change"]))),
+                signed[r["math_call"]],
+            ]
+            for r in stress
+        ],
+    )
+    fig.transfer(OUT / "transfer.pdf", stress, threshold, low, high)
+
+
 def run():
     global DATA
     ob = Path(sys.argv[1]).resolve()
@@ -825,6 +984,7 @@ def run():
     alternatives()
     choices()
     sensitivity()
+    external()
     for p in DATA.iterdir():
         if p.suffix in (".csv", ".json", ".gz"):
             checked(p.name)

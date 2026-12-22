@@ -11,7 +11,7 @@
 \definecolor{link}{HTML}{174F73}
 \hypersetup{pdflang={en-US},colorlinks=true,citecolor=link,urlcolor=link,linkcolor=link,
     pdftitle={Calibrating Black-Box Tests for Changes in Post-Training},
-    pdfsubject={A controlled study of teacher weighting, recipient models and output limits},
+    pdfsubject={Testing teacher weighting across model families, data sources and output limits},
     pdfauthor={OpenBench},pdfdisplaydoctitle=true}
 \captionsetup{labelfont=bf,font=small,labelsep=period,justification=justified,
     singlelinecheck=false,skip=6pt}
@@ -43,8 +43,8 @@
 \newcommand{\tableart}[2]{%
   \begin{table}[!ht]\centering\small\setlength{\tabcolsep}{2.4pt}
   \caption{#2}\label{tab:#1}\input{generated/#1.tex}\end{table}}
-\newcommand{\study}{https://github.com/BrandeisPatrick/openbench/tree/20c3f46fb071b1652031b12eef4ec9c11365dd52/experiments/identify}
-\newcommand{\sources}{https://github.com/BrandeisPatrick/openbench/blob/20c3f46fb071b1652031b12eef4ec9c11365dd52/experiments/identify}
+\newcommand{\study}{https://github.com/BrandeisPatrick/openbench/tree/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify}
+\newcommand{\sources}{https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify}
 \begin{document}
 \begin{center}
 \vspace*{-13pt}
@@ -79,7 +79,7 @@ OpenBench\quad$\cdot$\quad Working paper\quad$\cdot$\quad December 2026\quad$\cd
 \clearpage
 \input{companions}
 \clearpage
-\input{limits}
+\input{transfer}
 \clearpage
 \input{discussion}
 \clearpage
@@ -96,6 +96,10 @@ OpenBench\quad$\cdot$\quad Working paper\quad$\cdot$\quad December 2026\quad$\cd
 \input{evaluation}
 \clearpage
 \input{calibration}
+\clearpage
+\input{transfercheck}
+\clearpage
+\input{limits}
 \clearpage
 \input{extension}
 \clearpage

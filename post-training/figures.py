@@ -107,7 +107,7 @@ def rates(path, rows):
     c = chart(path, 209, "Correct decisions with different references")
     header(c, 1, 195, "Comparison")
     header(c, 163, 195, "No switch (18)")
-    header(c, 300, 195, "Switch (18)")
+    header(c, 290, 195, "Correct direction (18)")
     text(c, 479, 195, "Total", 10.6, INK, True, "right")
     line(c, 1, 188, 479, 188)
     for i, (label, a, b) in enumerate(rows):
@@ -343,4 +343,59 @@ def range_plot(path, rows):
     text(c, 168, 4.5, "Fit on AIME", 9.85)
     point(c, 305, 8, RED, "target", 3.1)
     text(c, 315, 4.5, "Fit on MATH-500", 9.85)
+    finish(c)
+
+
+def transfer(path, rows, cutoff, low, high):
+    """Paired math changes. Separate the two mixtures vertically within each row."""
+    c = chart(path, 184, "A single math score reproduces the transferred decisions")
+
+    def x(v):
+        return 103 + float(v) * 113
+
+    left = x(0)
+    right = x(3.2)
+    text(c, 0, 169, "Change", 10.3, INK, True)
+    text(c, 103, 169, "Absolute change in math accuracy (points)", 10.3, INK, True)
+    box(c, x(low), 37, x(high) - x(low), 106, "#DCE8EA")
+    for tick in range(4):
+        line(c, x(tick), 37, x(tick), 143, GRID, 0.75)
+        text(c, x(tick), 24, tick, 9.6, MUTED, False, "center")
+    line(c, x(cutoff), 37, x(cutoff), 143, INK, 1)
+    text(c, x(cutoff) + 5, 149, "Qwen cutoff " + rounded(cutoff, 2), 9.6, INK, True)
+    text(c, x(low) - 2, 149, rounded(low, 2), 9.35, MUTED, False, "right")
+    text(c, x(high) + 2, 149, rounded(high, 2), 9.35, MUTED)
+    for h in (low, high):
+        line(c, x(h), 37, x(h), 144, MUTED, 0.6)
+    for y in (37, 72, 107, 143):
+        line(c, left, y, right, y, RULE, 0.45)
+    for i, (kind, label) in enumerate(
+        (("both", "Both"), ("model", "Model only"), ("prompts", "Source only"))
+    ):
+        y = 125 - 35 * i
+        text(c, 0, y - 3, label, 9.95, INK, True)
+        panel = [row for row in rows if row["change"] == kind]
+        assert len(panel) == 8
+        for row in panel:
+            shift = 5 if row["mixture"] == "single" else -5
+            truth = int(row["truth"])
+            v = abs(float(row["math_change"]))
+            yy = y + shift
+            if truth:
+                triangle(c, x(v), yy, BLUE if truth > 0 else RED, truth)
+            else:
+                point(c, x(v), yy, INK, "hollow", 2.65)
+            if int(row["math_call"]) != truth:
+                line(c, x(v) + 5, yy, x(v) + 14, yy - 5, INK, 0.75)
+                text(c, x(v) + 15, yy - 9, "miss", 9, INK, True)
+    point(c, 4, 8, INK, "hollow", 2.7)
+    text(c, 14, 4.4, "No switch", 9.7)
+    triangle(c, 110, 8, BLUE, 1)
+    text(c, 119, 4.4, "To TrustMOPD", 9.7)
+    triangle(c, 236, 8, RED, -1)
+    text(c, 245, 4.4, "To Uniform", 9.7)
+    box(c, 346, 3, 15, 10, "#DCE8EA")
+    line(c, 346, 3, 346, 13, MUTED, 0.55)
+    line(c, 361, 3, 361, 13, MUTED, 0.55)
+    text(c, 368, 4.4, "Post hoc fit", 9.7)
     finish(c)

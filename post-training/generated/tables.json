@@ -7,7 +7,7 @@
     "header": [
       "Comparison or other-seed rule",
       "No switch / 18",
-      "Switch / 18",
+      "Correct direction / 18",
       "Total / 36"
     ],
     "rows": [
@@ -1076,50 +1076,33 @@
     "source": [
       "companions",
       "rival_order",
-      "rival_summary"
+      "rival_summary",
+      "suite_stress"
     ],
     "header": [
-      "Calibration",
-      "Test",
+      "Fixed rule",
+      "False calls",
       "Same",
-      "Switch",
-      "Total",
+      "Direction",
+      "Direct",
       "Ordered",
       "Best"
     ],
     "rows": [
       [
-        "Unit vs. adaptive",
-        "Unit vs. constant",
-        "6",
-        "6",
-        "12/12",
-        "3/3",
-        "12/12"
-      ],
-      [
-        "Unit vs. adaptive",
-        "Unit vs. frozen",
-        "6",
-        "6",
-        "12/12",
-        "3/3",
-        "12/12"
-      ],
-      [
-        "Constant vs. adaptive",
-        "Constant vs. adaptive",
-        "3",
-        "1",
+        "Constant",
+        "6/6",
+        "3/6",
+        "1/6",
         "4/12",
         "1/3",
         "7/12"
       ],
       [
-        "Frozen vs. adaptive",
-        "Frozen vs. adaptive",
-        "4",
-        "2",
+        "Frozen",
+        "6/6",
+        "4/6",
+        "2/6",
         "6/12",
         "0/3",
         "6/12"
@@ -1769,6 +1752,315 @@
         "36",
         "12",
         "36"
+      ]
+    ]
+  },
+  "sun": {
+    "source": [
+      "sun_summary",
+      "sun_calls",
+      "sun_axes"
+    ],
+    "header": [
+      "Calibration",
+      "Reference",
+      "Both /8",
+      "Model /8",
+      "Source /8",
+      "Total"
+    ],
+    "rows": [
+      [
+        "Sun, three domains",
+        "None",
+        "2",
+        "2",
+        "7",
+        "11/24"
+      ],
+      [
+        "Sun, three domains",
+        "Initial students",
+        "3",
+        "4",
+        "7",
+        "14/24"
+      ],
+      [
+        "Sun, three domains",
+        "Uniform",
+        "6",
+        "5",
+        "8",
+        "19/24"
+      ],
+      [
+        "Sun, three domains",
+        "TrustMOPD",
+        "6",
+        "6",
+        "8",
+        "20/24"
+      ],
+      [
+        "Sun, overall mean",
+        "Uniform",
+        "7",
+        "6",
+        "6",
+        "19/24"
+      ],
+      [
+        "Qwen, three domains",
+        "Uniform",
+        "8",
+        "8",
+        "7",
+        "23/24"
+      ],
+      [
+        "Qwen, math only",
+        "Uniform",
+        "8",
+        "8",
+        "7",
+        "23/24"
+      ]
+    ]
+  },
+  "transfer": {
+    "source": [
+      "sun_perturbations",
+      "sun_effects",
+      "sun_axes",
+      "sun_replacements",
+      "shared_input"
+    ],
+    "header": [
+      "Change",
+      "Mixture",
+      "First",
+      "Second",
+      "Math change (pp)",
+      "Absolute (pp)",
+      "Both predictions"
+    ],
+    "rows": [
+      [
+        "Both",
+        "single",
+        "Uniform",
+        "Uniform",
+        "−0.15",
+        "0.15",
+        "No switch"
+      ],
+      [
+        "Both",
+        "single",
+        "Uniform",
+        "TrustMOPD",
+        "3.05",
+        "3.05",
+        "To TrustMOPD"
+      ],
+      [
+        "Both",
+        "single",
+        "TrustMOPD",
+        "Uniform",
+        "−2.21",
+        "2.21",
+        "To Uniform"
+      ],
+      [
+        "Both",
+        "single",
+        "TrustMOPD",
+        "TrustMOPD",
+        "0.99",
+        "0.99",
+        "No switch"
+      ],
+      [
+        "Both",
+        "multi",
+        "Uniform",
+        "Uniform",
+        "0.15",
+        "0.15",
+        "No switch"
+      ],
+      [
+        "Both",
+        "multi",
+        "Uniform",
+        "TrustMOPD",
+        "2.28",
+        "2.28",
+        "To TrustMOPD"
+      ],
+      [
+        "Both",
+        "multi",
+        "TrustMOPD",
+        "Uniform",
+        "−2.15",
+        "2.15",
+        "To Uniform"
+      ],
+      [
+        "Both",
+        "multi",
+        "TrustMOPD",
+        "TrustMOPD",
+        "−0.02",
+        "0.02",
+        "No switch"
+      ],
+      [
+        "Model only",
+        "single",
+        "Uniform",
+        "Uniform",
+        "−0.82",
+        "0.82",
+        "No switch"
+      ],
+      [
+        "Model only",
+        "single",
+        "Uniform",
+        "TrustMOPD",
+        "2.38",
+        "2.38",
+        "To TrustMOPD"
+      ],
+      [
+        "Model only",
+        "single",
+        "TrustMOPD",
+        "Uniform",
+        "−2.59",
+        "2.59",
+        "To Uniform"
+      ],
+      [
+        "Model only",
+        "single",
+        "TrustMOPD",
+        "TrustMOPD",
+        "0.61",
+        "0.61",
+        "No switch"
+      ],
+      [
+        "Model only",
+        "multi",
+        "Uniform",
+        "Uniform",
+        "0.82",
+        "0.82",
+        "No switch"
+      ],
+      [
+        "Model only",
+        "multi",
+        "Uniform",
+        "TrustMOPD",
+        "2.95",
+        "2.95",
+        "To TrustMOPD"
+      ],
+      [
+        "Model only",
+        "multi",
+        "TrustMOPD",
+        "Uniform",
+        "−1.90",
+        "1.90",
+        "To Uniform"
+      ],
+      [
+        "Model only",
+        "multi",
+        "TrustMOPD",
+        "TrustMOPD",
+        "0.23",
+        "0.23",
+        "No switch"
+      ],
+      [
+        "Source only",
+        "single",
+        "Uniform",
+        "Uniform",
+        "−0.67",
+        "0.67",
+        "No switch"
+      ],
+      [
+        "Source only",
+        "single",
+        "Uniform",
+        "TrustMOPD",
+        "1.39",
+        "1.39",
+        "No switch"
+      ],
+      [
+        "Source only",
+        "single",
+        "TrustMOPD",
+        "Uniform",
+        "−2.44",
+        "2.44",
+        "To Uniform"
+      ],
+      [
+        "Source only",
+        "single",
+        "TrustMOPD",
+        "TrustMOPD",
+        "−0.38",
+        "0.38",
+        "No switch"
+      ],
+      [
+        "Source only",
+        "multi",
+        "Uniform",
+        "Uniform",
+        "0.67",
+        "0.67",
+        "No switch"
+      ],
+      [
+        "Source only",
+        "multi",
+        "Uniform",
+        "TrustMOPD",
+        "2.97",
+        "2.97",
+        "To TrustMOPD"
+      ],
+      [
+        "Source only",
+        "multi",
+        "TrustMOPD",
+        "Uniform",
+        "−2.05",
+        "2.05",
+        "To Uniform"
+      ],
+      [
+        "Source only",
+        "multi",
+        "TrustMOPD",
+        "TrustMOPD",
+        "0.25",
+        "0.25",
+        "No switch"
       ]
     ]
   }

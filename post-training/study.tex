@@ -19,6 +19,6 @@ For each pair of sizes, we use all four combinations of rules at matched seeds. 
 
 \tableart{example}{\textbf{Most of the gain occurs even when the weighting rule stays fixed.} Entries are mean accuracies in percent across six suites at 16,384 tokens. Differences use unrounded means. The companion uses unit weights with early imitation of teacher answers.}
 
-Subtracting the companion gain leaves $-0.82$ points for the unchanged rule and $+1.42$ for the switch. This illustrates the idea using one average. Our predictor keeps each suite separate and measures response lengths as well.
+Subtracting the companion gain leaves $-0.82$ points for the unchanged rule and $+1.42$ for the switch. Our predictor keeps the suites separate and also measures length.
 
-\lead{Information available.} The primary predictor uses graded answers and output token counts, with no access to gradients, probabilities, teacher responses or training traces. It still needs labeled contrasts at another size. A developer may also be able to query a second pair trained under a common recipe. We call those models the reference pair. An outside user may have only the two target models.
+\lead{Information available.} We use graded answers and output token counts. We need labeled runs at a third size. Our main correction also needs a reference pair. For these companion students, a verified teacher answer replaces one of eight responses where available. Its imitation weight declines linearly to zero at update 40 of 80 \citep[][Appendix C.1]{dn}. An outside user may lack both the labels and the companions.

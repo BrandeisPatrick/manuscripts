@@ -1,0 +1,16 @@
+\section{Do the measurements transfer to another study?}
+\label{sec:transfer}
+
+\citet[][Table 11]{sun} report a different intervention. Instead of choosing one teacher for a prompt, they combine all three. Uniform gives each teacher one third of the weight at every token. TrustMOPD adapts the weights to the current prefix. The authors report gains from that change. We ask whether the measurements identify which students received it.
+
+\lead{Three conditions.} The original condition uses SmolLM3-3B. One variant changes the source of the training prompts. Another keeps the original prompt source and changes the starting model and specialists to the DeepSeek-R1-Distill-Qwen-7B family. Each condition crosses two rules with two mixtures of training prompts. One mixture has single-domain tasks. The other also has tasks spanning several domains.
+
+\lead{Primary comparison.} We fit the change in math, coding and instruction accuracy on the original condition, separately for each mixture. We use the accuracy term of Section~\ref{sec:method} with the same thresholds. We test the two variants against each other. They differ in both model family and prompt source. For each mixture we use all four pairs of rules. As a reference we subtract the difference between Uniform students trained on the other mixture.
+
+\tableart{sun}{\textbf{The reference improves the primary count from two to six.} The primary column (Both) varies the model family, teachers and prompt source together. Model varies the family and teachers alone. Source varies the prompts alone. Each comparison has four switches and four unchanged cases. The first five rows fit on the remaining Sun condition. The last two use Qwen calibration. Trained references use the other mixture. The 24 decisions reuse 12 trained profiles, each a mean over five seeds.}
+
+We \href{\sources/sun.md}{specified two predictions} after reading the published results and before calculating the classifications. Both held on the primary comparison. The Uniform reference reduced false alarms from four to one and beat subtraction of the initial models, six correct versus three. It got all four comparisons right on the first mixture and two on the second.
+
+\lead{A simpler explanation.} We also transferred the direction of the three domain gains from Qwen3.5. With the same Uniform reference it gave 8/8 on the primary comparison and 23/24 overall. A follow-up using only math made exactly the same decisions (Appendix~\ref{app:sun}). The Qwen math cutoff was 1.80 points. With the answers in hand, a one-point cutoff on math fits all 24. Moving one published mean at a time by one standard error yielded 19 to 24 correct with the transferred three-domain score.
+
+\lead{A false attribution.} On the original single-domain mixture, replacing Uniform with a rule that chose one teacher by prompt label also triggered a positive TrustMOPD call. This test transferred a pattern of gains across projects. It did not establish why the gains occurred.

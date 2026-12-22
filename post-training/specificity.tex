@@ -5,11 +5,11 @@
 
 Adaptive weighting changes both the typical allocation of feedback and how often the trainer recomputes it. \citet[][Appendix C.6]{dn} supply two alternatives chosen after inspecting adaptive runs. The constant rule sets math, code and instruction multipliers to $(2,1,0.25)$. The frozen rule retains the initial adaptive multipliers at each size.
 
-\tableart{fixed}{\textbf{Fixed weights can reproduce the apparent adaptive signal.} In the top rows we count agreement with a change in emphasis, treating each fixed substitute as adaptive. The bottom rows require the actual rule. Same and Switch each count six cases using early imitation at 16K. Ordered counts size pairs with the two switches on opposite sides of both unchanged scores in the right order. Best allows a separate optimal offset per pair using the answers.}
+\tableart{fixed}{\textbf{Fixed weights can reproduce the apparent adaptive signal.} False calls count switches misread as involving adaptive weights when the two rules were unit and fixed. All other columns concern a separate test of fixed versus adaptive. Direct sums correct no-switch and direction judgments with the companion. Ordered counts size pairs that rank both switch directions correctly around the no-switch scores. Best uses an optimal offset per pair in hindsight.}
 
-\lead{Substituting a fixed rule.} We fit unit versus adaptive on all three seeds and test on seed 42. Each fixed rule reproduces all 12 labels. Every one of the six switch calls per substitute would falsely attribute adaptive updating. Using seed 42 alone for fitting gives the same counts.
+\lead{Substituting a fixed rule.} We fit unit versus adaptive on all three seeds and test on seed 42. At 16K the test recognized all six unchanged cases per substitute. It also called all six real switches in the expected direction but incorrectly implied that one endpoint used adaptive weighting. Using seed 42 alone for fitting gives the same counts.
 
-\lead{Distinguishing the algorithms.} We now fit and test fixed versus adaptive on seed 42. Always predicting no switch gives 6/12. Changing the reference cannot repair a reversed ordering. Even the best offsets give only 7 and 6 correct, with question-resampling ranges $[6,10]$ and $[6,9]$. These bounds concern this projection (Appendix~\ref{app:individual}).
+\lead{Distinguishing the algorithms.} We now fit and test fixed versus adaptive on seed 42. Always predicting no switch gives 6/12. Changing the reference cannot repair a reversed ordering. Even the best offsets give only 7 and 6 correct, with question-resampling ranges $[6,10]$ and $[6,9]$. These bounds concern the combined score. On LiveCodeBench v6 alone, hindsight offsets gave 12/12 against the constant rule. The companion gave 5/12. Only 340 of 2,000 question resamples still admitted perfect offsets (Appendix~\ref{app:individual}).
 
 \subsection{The mathematics suite matters}
 
