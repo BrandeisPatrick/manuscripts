@@ -1,0 +1,12 @@
+\section{Reward data and inversion}
+\label{app:data}
+
+\lead{Source and selection.} We used version 3 of \citet{rh}. Table 4 reports MATH levels 4 and 5. All five specialists start at warm-up step 20. The authors select steps 110, 140, 140, 150 and 110 in cost order on that validation set. Table 6 thresholds a step-120 confidence model at $\lambda/(1+\lambda)$. Table 10 reports four settings at step 150 on 4,183 MedMCQA validation questions and 1,273 MedQA test questions, with sixteen draws per question. These specialists share a step-30 warm-up. Their prompts explicitly state the cost. The planned fifth medical setting is available only in a different evaluation and is excluded.
+
+\tableart{prices}{\textbf{Only the extreme training costs are unique and correct in the main panels.} Rates are per 100 attempts. Medical correct rates subtract rounded errors from rounded coverage. Intervals allow ties and universal abstention. Grid lists compatible costs. Regret is the utility shortfall per 100 attempts at the training cost.}
+
+Intersect the inequalities $(W_i-W_j)\lambda\leq C_i-C_j+\delta$, with regret tolerance $\delta$ equal to zero or one. Removing the outside option leaves the main exact grid decisions unchanged. The MATH cost-5 row is optimal between 5.686 and 7.645, an interval containing no candidate.
+
+\tableart{transfer}{\textbf{Matching one isolated operating point.} Counts of exact labels using the common grid. Ties and Stable refer to the all-rate classifier. Stable counts decisions unchanged throughout our rounding bounds. Logic uses estimates from the authors' utility grid.}
+
+For logic we fit each row of \citet[][Figure 1]{rh} by least squares in the evaluation cost, using the intercept and negative slope. Each fitted utility rounds to the reported precision. The same check on greedy MATH (their Table 5) misses two rows, so we omit that transfer.

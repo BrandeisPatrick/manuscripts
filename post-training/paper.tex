@@ -10,8 +10,8 @@
 
 \definecolor{link}{HTML}{174F73}
 \hypersetup{pdflang={en-US},colorlinks=true,citecolor=link,urlcolor=link,linkcolor=link,
-    pdftitle={Calibrating Black-Box Tests for Changes in Post-Training},
-    pdfsubject={Testing teacher weighting across model families, data sources and output limits},
+    pdftitle={Can Black-Box Tests Distinguish Post-Training from Output Filtering?},
+    pdfsubject={Reward identification, selective prediction and release comparisons},
     pdfauthor={OpenBench},pdfdisplaydoctitle=true}
 \captionsetup{labelfont=bf,font=small,labelsep=period,justification=justified,
     singlelinecheck=false,skip=6pt}
@@ -43,19 +43,19 @@
 \newcommand{\tableart}[2]{%
   \begin{table}[!ht]\centering\small\setlength{\tabcolsep}{2.4pt}
   \caption{#2}\label{tab:#1}\input{generated/#1.tex}\end{table}}
-\newcommand{\study}{https://github.com/BrandeisPatrick/openbench/tree/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify}
-\newcommand{\sources}{https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify}
+\newcommand{\study}{https://github.com/BrandeisPatrick/openbench/tree/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments}
+\newcommand{\sources}{https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments}
 \begin{document}
 \begin{center}
 \vspace*{-13pt}
 \hrule height 1.3pt
 \vspace{10pt}
-{\fontsize{20}{23}\selectfont\bfseries Calibrating Black-Box Tests for\\Changes in Post-Training\par}
+{\fontsize{19}{22}\selectfont\bfseries Can Black-Box Tests Distinguish\\Post-Training from Output Filtering?\par}
 \vspace{7pt}
 \hrule height .45pt
 \vspace{7pt}
 OpenBench\quad$\cdot$\quad Working paper\quad$\cdot$\quad December 2026\quad$\cdot$\quad
-\href{\study}{Data and code}\quad$\cdot$\quad
+\href{\study/penalty}{Code and data}\quad$\cdot$\quad
 \href{https://github.com/BrandeisPatrick/manuscripts/blob/main/post-training/generated/paper.md}{Text edition}
 \end{center}
 \vspace{-5pt}
@@ -69,17 +69,17 @@ OpenBench\quad$\cdot$\quad Working paper\quad$\cdot$\quad December 2026\quad$\cd
 \vspace{-5pt}
 \input{opening}
 \clearpage
-\input{study}
+\input{inversion}
 \clearpage
-\input{estimator}
+\input{filters}
 \clearpage
-\input{specificity}
+\input{construction}
 \clearpage
-\input{criterion}
+\input{comparison}
 \clearpage
-\input{companions}
+\input{releases}
 \clearpage
-\input{transfer}
+\input{intervention}
 \clearpage
 \input{discussion}
 \clearpage
@@ -93,21 +93,17 @@ OpenBench\quad$\cdot$\quad Working paper\quad$\cdot$\quad December 2026\quad$\cd
 \clearpage
 \appendix
 \small
-\input{evaluation}
+\input{data}
 \clearpage
-\input{calibration}
+\input{arguments}
 \clearpage
-\input{transfercheck}
+\input{robustness}
 \clearpage
-\input{limits}
+\input{inference}
 \clearpage
-\input{extension}
+\input{conditional}
 \clearpage
-\input{budget}
+\input{domains}
 \clearpage
-\input{use}
-\clearpage
-\input{other}
-\clearpage
-\input{outcomes}
+\input{weighting}
 \end{document}

@@ -1,10 +1,10 @@
 \section{Introduction}
 \label{sec:intro}
 
-A larger model solves more math problems with fewer tokens. Did the starting model make them easier, or did the developer give mathematics more weight during training?
+A team can penalize wrong answers more heavily in training. It can also keep one model fixed and suppress answers below a confidence cutoff. \citet{rh} show that the two approaches share an ideal decision boundary. Can an observer distinguish them in actual output data?
 
-\citet{dn} trained students with math, coding and instruction teachers. One rule gives each teacher a multiplier of one. Another adapts the multipliers during training. We learn the difference from labeled runs at one size and test for a switch between the other two. Our main reference pair uses early imitation of teacher answers at both sizes.
+\plotart{ordering}{\textbf{Abstention rises under both interventions.} Circles show five separately trained MATH specialists. Diamonds show five cutoffs on one confidence model. Each setting uses 2,538 problems with 16 draws each \citep[][Tables 4 and 6]{rh}. The printed rates order all ten pairs in each series. Recomputing abstention from the other two rounded rates ties one pair on the fixed model.}
 
-\plotart{reference}{\textbf{The same test gives 9 or 36 correct decisions depending on the correction.} At 16,384 tokens the highlighted row uses 18 targets and three offsets, with 29 to 36 correct in the middle 95\% of question resamples. The last four rows vary the reference rule at another seed.}
+The two series differ. An observer could distinguish these particular systems. A harder question is whether \emph{any} fixed set of possible answers could produce the specialist results. We give an exact test, construct a population that passes it and show which additional measurement breaks the match.
 
-Always predicting no switch gives 18/36. With early imitation, length alone gave 36/36. Both the combined and length scores detected all six switches per fixed substitute but falsely attributed each to adaptive weighting (Table~\ref{tab:fixed}).
+This distinction also matters when comparing model releases. An observer who can rule out a proposed filtering rule can narrow the search even without access to weights. We apply the same reasoning to a different way of hiding content, truncating a reply before the code appears.

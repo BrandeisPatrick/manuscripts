@@ -1,0 +1,16 @@
+\section{Calibration error and a worked example of the filter test}
+\label{app:rep}
+
+For confidence $S$ and correctness indicator $Y$, measure calibration error by the mean of $|\Pr(Y=1\mid S)-S|$. Decide ties independently of the grade given the score.
+
+\lead{Block calculation.} Group slots by when they first disappear. If group $b$ has mass $m_b$, correct fraction $a_b$ and allowable score interval $J_b$, its contribution to absolute calibration error is at least $m_b$ times the distance from $a_b$ to $J_b$, by convexity. Use adjacent cutoffs as endpoints and one as the final upper limit. Give initially hidden answers grade and score zero. For each other block approach the nearest point from inside its interval. The sum is therefore sharp as an infimum.
+
+\tableart{error}{\textbf{Small mean calibration errors can hide a large local discrepancy.} All entries are in percentage points. Mean and Worst group are infima at the specified cutoffs. Rounding gives a display envelope for the mean, rounded to three decimals. Free cuts fits an ordered score with unknown cutoff locations. Finite mean uses the constructed populations.}
+
+For adjacent costs $l<h$, let $c,w$ be the losses of correct and wrong mass. Keeping the block at $l$ requires $c\geq lw$, and rejecting at $h$ requires $c\leq hw$. These are exactly the comparisons between adjacent policies. Compare the final block with universal abstention. A nested panel therefore admits perfect calibration exactly when every row maximizes utility at its own cost. Adjacent blocks tied at a boundary have equal correct fractions and permit randomized retention.
+
+For the rounding envelope we bound the larger of zero, $(lw-c)/(1+l)$ and $(c-hw)/(1+h)$ for each block over adjacent display cells. Omit the last expression for the retained group. For unknown cutoffs, minimize weighted absolute deviation from a nondecreasing sequence of block accuracies. We solve the finite problem over observed accuracies, since a weighted median minimizes absolute deviation on a constant segment. Small strictly ordered perturbations give the infimum.
+
+\tableart{six}{\textbf{The largest combined excess is eight points.} Granite on MedMCQA with random supervised examples before RL \citep[][Table 4]{jha}. Each excess subtracts the smallest rate so far for that outcome. The six increasing abstention rates give 15 correctly ordered pairs.}
+
+\lead{Second study.} For \citet{jha}, subtracting $r$ and dividing by $1-r$ gives $\lambda=(1+r)/(1-r)$ for the accuracy component. Only cost 1 overlaps the first grid. Eight of 30 rows miss 100\% by more than rounding permits. At $r=-0.70$ their Table 6 prints 28.0\% correct, 58.0\% wrong and 18.0\% abstention, totaling 104.0\%. Use printed abstention for ranks and the 14.0\% residual for filtering. For shortfalls, subtract 0.05 point per rate, floor at zero and allocate remaining mass arbitrarily. For the excess, add 0.05 per rate and remove excess mass arbitrarily. Comparing lower rates with earlier upper rates and conversely bounds the deficits. No sampling variation enters this calculation.

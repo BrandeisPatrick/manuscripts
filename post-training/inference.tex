@@ -1,0 +1,17 @@
+\section{Marker observations, sharpness and sampling}
+\label{app:inference}
+
+\lead{Data.} We reuse 7,104 numerical coding records from three earlier OpenBench experiments. The \href{\study/shift}{initial 96} include 384 replies per release across six releases, plus 96 per release with thinking disabled on 24 problems for 4.8 and 5. On the \href{\study/confirm}{matched 96}, four releases each contribute 384 replies at the assigned placement and 384 at the opposite placement. The \href{\study/delivery}{other 48} contribute 96 per release at each of four settings. The main settings use low effort, adaptive thinking except on 4.5, and a single user request. No additional inference was performed.
+
+The existing \href{\sources/delivery/parse.py}{marker rule} searches the trimmed string for a Python definition keyword, a name and the opening parenthesis, allowing an asynchronous declaration. It need not be executable. No interior character of the pattern can be an opening parenthesis, so extending a reply cannot create an earlier match ending after the one already visible. We use all missing markers and refusals as unknowns. We discard the lengths of unfinished prefixes, which could further constrain completions.
+
+\lead{Proof of Proposition 2.} For any completed probability vectors, total variation is the sum of coordinatewise maxima minus one, or one minus the sum of minima. These identities give the two bounds. If the observed maxima sum to at most one, fill both vectors to those maxima and put the remainder on no marker. Otherwise, increase each vector toward those maxima until its total is one, leaving all maxima unchanged. To maximize distance, put missing masses on different coordinates where each vector is already at least as large as the other. The additional no-marker coordinate, initially zero on both sides, resolves one-sided dominance. No minimum increases.
+
+\tableart{limits}{\textbf{Missing observations and sampling variation answer different questions.} Count is out of 384 per release. Position and Plus fence give possible empirical distances in points, the latter also distinguishing openings with a Markdown fence. The last two columns give nominal simultaneous 95\% lower limits for position across each family of contrasts.}
+
+\lead{Conditional sensitivity.} For each of the 14 nonempty, proper subsets of the four bins, let $X_i$ be the visible fraction inside the subset on release A plus the visible fraction outside it on B minus one, averaged over the replies for problem $i$. Averaged across problems, its expectation cannot exceed the pooled latent distance. For candidate bound $b\geq0$, average the product below over $t=0.1,0.2,\ldots,0.9$.
+%alt For each t, multiply the factors 1 + t(Xᵢ − b)/(1 + b) across problems.
+\[
+  \prod_i \{1+t(X_i-b)/(1+b)\}.
+\]
+With independent problems and average expected contrast at most $b$, each product has expectation at most one by independence and the arithmetic--geometric mean inequality. Invert the decreasing mixture at $14K/0.05$ for $K$ contrasts by Markov's inequality and a union bound \citep{bet}. Problems can have different means. The simultaneous 95\% guarantee assumes a fixed analysis and independent problems. Shared prompts or batches may induce dependence, and the marker was chosen after inspection. We report nominal limits only. The 57 comparisons cover 23 release contrasts, 14 comparisons of draws, four on the 24-problem subset, and 16 changes in prompt or budget.

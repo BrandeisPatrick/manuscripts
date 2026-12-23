@@ -2,13 +2,13 @@
 
 Working papers with typeset and reflowable editions, source files and links to the experiments.
 
-### [Calibrating Black-Box Tests for Changes in Post-Training](post-training/paper.pdf)
+### [Can Black-Box Tests Distinguish Post-Training from Output Filtering?](post-training/paper.pdf)
 
 **OpenBench · Working paper · December 2026**
 
-A reference pair improved detection of a change in teacher weighting from 9/36 to 36/36 in one study and from 2/8 to 6/8 in another. Fixed weights and a simple rule for choosing a teacher could mimic adaptive weighting. We show when a better reference can help and when the score itself fails.
+Abstention ranks all ten pairs of five math models by the training penalty for mistakes. One fixed set of possible answers can reproduce the main summaries. Distinguishing format errors forces just 13 exceptions in 40,608 slots. We also bound what truncation alone can explain about differences between Opus releases.
 
-[PDF](post-training/paper.pdf) · [Reflowable text](post-training/generated/paper.md) · [Reading guide and reproduction](post-training/) · [Data and calibration check](https://github.com/BrandeisPatrick/openbench/tree/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify)
+[PDF](post-training/paper.pdf) · [Reflowable text](post-training/generated/paper.md) · [Reading guide and reproduction](post-training/) · [Data and code](https://github.com/BrandeisPatrick/openbench/tree/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty)
 
 ### [Which Code Block Counts? Comparing Claude Opus 4.8 and 5](openbench/paper.pdf)
 

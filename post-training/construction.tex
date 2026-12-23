@@ -1,0 +1,16 @@
+\section{Can a filter match summaries of frequently skipped questions?}
+\label{sec:certificate}
+
+A stronger test uses information about the questions behind the averages. \citet[][Table 11]{rh} identify the questions on which each specialist abstains at least eight times in sixteen draws. They then report how often the zero-cost model answers those questions correctly and incorrectly. At cost 1, the MATH specialist frequently skips 154 questions. The initial policy is correct on just 33.6\% of attempts there, against 88.5\% overall.
+
+If a filter simply withheld random replies, that difference would be surprising. A filter with a score correlated with difficulty might instead pick precisely the questions on which the initial policy struggles. Can it match the numbers at every cost simultaneously?
+
+\lead{A finite construction.} Give each question sixteen slots. A slot has a potential grade and a fixed score. At a higher cost it can only turn into an abstention. We grouped questions by the first setting at which at least half their slots disappear. We solved for integer counts of slots in each group, then generated all sixteen positions on every question and replayed the thresholds. Appendix~\ref{app:proof} gives the construction and the \href{\sources/penalty/synthetic.csv}{complete example}.
+
+\tableart{witness}{\textbf{One synthetic MATH population fits the three outcomes and all four question subsets.} The last columns count questions with at least eight abstentions and report initial accuracy on that subset. A second construction splits format errors from other wrong answers. All counts are synthetic.}
+
+The confidence-model control in Figure~\ref{fig:ordering} also admits a fixed pool, as expected. Appendix~\ref{app:proof} checks how rounding affects this control.
+
+We also find one solution for each of the two medical panels. In total, three populations with 127,904 slots match 13 rows of aggregate results and ten conditional subsets at the reported precision, including conditional accuracy among answered attempts. For the medical panels we match the reported coverage and wrong rates directly. The tables leave the identities of the questions and their joint responses unspecified. Our example establishes compatibility with the reported summaries. It supplies neither an implementable confidence estimator nor evidence that filtering actually occurred.
+
+\lead{One additional observation breaks the match.} The MATH table reports format errors separately. At cost 5, a reported 0.00\% permits at most two such errors among 40,608 attempts. At cost 10, 0.04\% requires at least fifteen. A filter cannot create those thirteen extra errors. Changing thirteen continuously wrong slots from ordinary errors to format errors at the last setting suffices. All three original outcome totals and the question summaries stay unchanged. The conclusion is exact for a common finite population. Independent samples from an unchanged model can show reversals by chance.

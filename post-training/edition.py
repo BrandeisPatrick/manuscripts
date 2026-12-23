@@ -86,7 +86,7 @@ def build():
         return "(" + v + ")" if x[1] == "p" else v
 
     def clean(s):
-        s = s.replace("~", " ").replace(r"\%", "%")
+        s = s.replace("~", " ").replace(r"\%", "%").replace("--", "–")
         for k, v in aliases.items():
             s = s.replace("\\" + k, v)
         s = re.sub(r"\\cite([tp])(?:\[\]\[([^\]]*)\])?\{([^}]+)\}", cite, s)
@@ -97,15 +97,36 @@ def build():
         s = re.sub(r"\\emph\{([^}]+)\}", r"*\1*", s)
 
         def formula(m):
-            expr = m[1].replace("10^{-8}", "10⁻⁸")
-            for k, v in [
-                ("t_a", "t (accuracy)"),
-                ("t_l", "t (length)"),
-                ("d_a", "d (accuracy)"),
-                ("d_l", "d (length)"),
+            expr = (
+                m[1].replace(r"\min_{h\leq i}", "min(h ≤ i) ").replace(r"\min(", "min(")
+            )
+            for a, b in [
+                (r"\lambda", "λ"),
+                (r"\geq", "≥"),
+                (r"\leq", "≤"),
+                (r"\delta", "δ"),
+                (r"\mid ", " | "),
+                (r"\Pr", "Pr"),
+                (r"\varepsilon_*", "ε*"),
+                (r"\sum_j", "Σⱼ "),
+                (r"\min_{h\le i}", "min(h ≤ i) "),
+                (r"\ldots", "…"),
             ]:
-                expr = expr.replace(k, v)
-            return expr.replace("-", "−")
+                expr = expr.replace(a, b)
+            expr = expr.replace(r"\varepsilon_*", "εₘᵢₙ").replace("ε*", "εₘᵢₙ")
+            expr = re.sub(
+                r"_\{([ihj]+)\}",
+                lambda z: z[1].translate(str.maketrans("ihj", "ᵢₕⱼ")),
+                expr,
+            )
+            return (
+                expr.replace("-", "−")
+                .replace("_i", "ᵢ")
+                .replace("_j", "ⱼ")
+                .replace("_b", "(b)")
+                .replace("_1", "₁")
+                .replace("_2", "₂")
+            )
 
         s = re.sub(r"\$([^$]+)\$", formula, s)
         if any(c in s for c in ("\\", "{", "}", "$")):
@@ -123,7 +144,18 @@ def build():
 
         def link(file):
             f = file if file.endswith(".gz") else file + ".csv"
-            return "[" + f + "](" + aliases["sources"] + "/results/" + f + ")"
+            folder, name = f.split("/")
+            return (
+                "["
+                + name
+                + "]("
+                + aliases["sources"]
+                + "/"
+                + folder
+                + "/results/"
+                + name
+                + ")"
+            )
 
         result.extend(["", "Source data · " + " · ".join(map(link, table["source"]))])
         return "\n".join(result)
@@ -132,7 +164,7 @@ def build():
         "# " + title,
         "OpenBench · Working paper · December 2026 · [PDF](../paper.pdf) · [Data and code]("
         + aliases["study"]
-        + ")",
+        + "/penalty)",
         "## Abstract",
     ]
     for i, lines in enumerate(pages):

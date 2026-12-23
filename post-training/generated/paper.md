@@ -1,677 +1,486 @@
-# Calibrating Black-Box Tests for Changes in Post-Training
+# Can Black-Box Tests Distinguish Post-Training from Output Filtering?
 
-OpenBench · Working paper · December 2026 · [PDF](../paper.pdf) · [Data and code](https://github.com/BrandeisPatrick/openbench/tree/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify)
+OpenBench · Working paper · December 2026 · [PDF](../paper.pdf) · [Data and code](https://github.com/BrandeisPatrick/openbench/tree/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty)
 
 ## Abstract
 
-Can model outputs distinguish a change in post-training from a change in the starting model? We reanalyze two studies that varied the weight of feedback from specialist teachers. On Qwen3.5, an unadjusted score combining accuracy and length flagged all 18 unchanged comparisons. Subtracting the change in a reference pair raised the number of correct decisions from 9/36 to 36/36. We derive an exact condition for this correction to work. Two fixed rules looked adaptive. Even optimal offsets for our score gave only 7/12 and 6/12 against those rules. In a second project, a reference improved the primary result from 2/8 to 6/8. Using a uniform reference from another prompt mixture, Qwen calibration gave 23/24 across 12 reused profiles. Math alone matched every prediction. Both studies are exploratory. Reference choice on unseen models remains untested.
+Output statistics can rule out a specific filter without establishing that training changed. We test whether one fixed set of answers can match a series of reported results when the only intervention is to withhold more answers. On a math benchmark, abstention correctly ranks all ten pairs of models by the penalty for mistakes during training. A filter still matches the rates of correct, wrong and withheld answers and the reported summaries of frequently skipped questions. We derive the minimum fraction of answers that must depart from this explanation. Counting format errors separately requires just 13 exceptions among 40,608 attempts. In a six-setting sweep from a second study, based on about 100 examples per setting, the printed rates require exceptions for 8% of a hypothetical common pool despite perfect ranking. We also compare where Python definitions appear in Claude Opus replies. Even after allowing for truncation, position bins differ in at least 84 of 384 comparisons under the best pairing of Opus 4.8 and 5 replies pooled across prompts. These bounds concern empirical distributions. Sampling variation and prompt effects limit inferences about the underlying policies.
 
 ## 1. Introduction
 
-A larger model solves more math problems with fewer tokens. Did the starting model make them easier, or did the developer give mathematics more weight during training?
+A team can penalize wrong answers more heavily in training. It can also keep one model fixed and suppress answers below a confidence cutoff. [Mohamadi et al. (2026)](https://arxiv.org/abs/2511.11500v3) show that the two approaches share an ideal decision boundary. Can an observer distinguish them in actual output data?
 
-[Li et al. (2026)](https://arxiv.org/abs/2609.35347v1) trained students with math, coding and instruction teachers. One rule gives each teacher a multiplier of one. Another adapts the multipliers during training. We learn the difference from labeled runs at one size and test for a switch between the other two. Our main reference pair uses early imitation of teacher answers at both sizes.
+**Figure 1.** **Abstention rises under both interventions.** Circles show five separately trained MATH specialists. Diamonds show five cutoffs on one confidence model. Each setting uses 2,538 problems with 16 draws each ([Mohamadi et al., 2026](https://arxiv.org/abs/2511.11500v3), Tables 4 and 6). The printed rates order all ten pairs in each series. Recomputing abstention from the other two rounded rates ties one pair on the fixed model.
 
-**Figure 1.** **The same test gives 9 or 36 correct decisions depending on the correction.** At 16,384 tokens the highlighted row uses 18 targets and three offsets, with 29 to 36 correct in the middle 95% of question resamples. The last four rows vary the reference rule at another seed.
-
-| Comparison or other-seed rule | No switch / 18 | Correct direction / 18 | Total / 36 |
-| --- | --- | --- | --- |
-| Direct comparison | 0 | 9 | 9 |
-| Center across suites | 6 | 9 | 15 |
-| Initial models | 12 | 14 | 26 |
-| Balanced panel mean | 18 | 18 | 36 |
-| Early imitation | 18 | 18 | 36 |
-| Unit to unit | 17 | 17 | 34 |
-| Adaptive to adaptive | 17 | 16 | 33 |
-| Unit to adaptive | 1 | 9 | 10 |
-| Adaptive to unit | 2 | 9 | 11 |
-
-Source data · [access_summary.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/access_summary.csv) · [centering.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/centering.csv)
-
-Always predicting no switch gives 18/36. With early imitation, length alone gave 36/36. Both the combined and length scores detected all six switches per fixed substitute but falsely attributed each to adaptive weighting (Table 3).
-
-## 2. What the observer sees
-
-### 2.1 A controlled change in teacher feedback
-
-In multi-teacher on-policy distillation, a student generates a response and receives feedback on the tokens it produced ([Ma et al., 2026](https://arxiv.org/abs/2606.30406v1), [Gao et al., 2026](https://arxiv.org/abs/2608.19098v1)). In the study of [Li et al. (2026)](https://arxiv.org/abs/2609.35347v1), the task selects a teacher. A mathematics teacher, for example, scores the student's own answer to a mathematics problem. A multiplier controls the strength of that feedback.
-
-**Unit weighting.** Each domain has multiplier one. Identical multipliers can still yield different amounts of feedback because the teachers' token scores have different spreads.
-
-**Adaptive weighting.** The same teacher selection is used. At each update the multiplier is the pooled standard deviation of token feedback divided by the domain's standard deviation, clipped to [0.25,4]. In these runs, mathematics typically received more weight and instruction following less. The authors report higher average scores and show that carefully chosen fixed multipliers can give similar gains ([Li et al., 2026](https://arxiv.org/abs/2609.35347v1), Section 3.2 and Appendix C.6). We study the inverse question of which changes an observer could identify.
-
-### 2.2 A pair of models is one prediction problem
-
-We use three sizes of Qwen3.5, with 2, 4 and 9 billion parameters. At each size we have two rules and three student training seeds, giving 18 target checkpoints. Each student received 80 updates. Within a size, the initial model, training prompts and specialist pool are shared. Across sizes, both the starting model and the specialists change.
-
-For each pair of sizes, we use all four combinations of rules at matched seeds. Unit to unit and adaptive to adaptive count as no switch. Adaptive runs can have different realized weights even when the rule stays fixed. The other two combinations require opposite answers. Three size pairs, four combinations and three seeds give 36 comparisons. We always subtract the smaller endpoint from the larger. The pairs are constructed from separate runs.
-
-**Example.** Consider two comparisons using seed-42 scores. Starting at 2B with unit weights, moving to a 4B unit student gains 23.70 points. Moving to a 4B adaptive student instead gains 25.93. The companion models gain 24.52 points even though their recipe stays the same.
-
-**Table 1.** **Most of the gain occurs even when the weighting rule stays fixed.** Entries are mean accuracies in percent across six suites at 16,384 tokens. Differences use unrounded means. The companion uses unit weights with early imitation of teacher answers.
-
-| Student | 2B mean | 4B mean | 4B minus 2B |
-| --- | --- | --- | --- |
-| Unit to unit | 26.60 | 50.30 | 23.70 |
-| Unit to adaptive | 26.60 | 52.54 | 25.93 |
-| Companion | 26.90 | 51.42 | 24.52 |
-
-Source data · [counts.csv.gz](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/counts.csv.gz)
-
-Subtracting the companion gain leaves −0.82 points for the unchanged rule and +1.42 for the switch. Our predictor keeps the suites separate and also measures length.
-
-**Information available.** We use graded answers and output token counts. We need labeled runs at a third size. Our main correction also needs a reference pair. For these companion students, a verified teacher answer replaces one of eight responses where available. Its imitation weight declines linearly to zero at update 40 of 80 ([Li et al., 2026](https://arxiv.org/abs/2609.35347v1), Appendix C.1). An outside user may lack both the labels and the companions.
-
-## 3. Learning the direction of a switch
-
-For each of six suites in mathematics, programming and instruction following, measure accuracy in percentage points and the natural log of mean output tokens (Appendix A). For the 2B to 4B test, only 9B students supply calibration labels. Let t (accuracy) and t (length) be their six accuracy and six log-length differences, adaptive minus unit, averaged over seeds.
-
-**Prediction.** Subtract the smaller model's profile from the larger one's. If a reference is available, subtract the corresponding difference for that pair. Call the results d (accuracy) and d (length). Give the two normalized projections equal weight.
-
-S is the mean of the accuracy and length projections. Each is the inner product of the observed difference with its calibration direction divided by that direction's squared norm.
-
-Choose the closest of −1, 0 and +1, meaning a switch to unit, no switch and a switch to adaptive. An exact tie earns no credit.
-
-**Figure 2.** **The companion shifts the scores without changing their order within a size pair.** Each panel shows all 36 comparisons. Symbols encode the true direction. Values below the pair labels give the shifts. Vertical positions separate seeds and rules. The shaded region from −0.5 to +0.5 gives a no-switch prediction. Panel B expands the horizontal scale.
-
-| Sizes | Seed | First | Second | Raw | Corrected |
-| --- | --- | --- | --- | --- | --- |
-| 2B to 4B | 42 | Unit | Unit | 6.122 | −0.011 |
-| 2B to 4B | 43 | Unit | Unit | 6.028 | −0.106 |
-| 2B to 4B | 44 | Unit | Unit | 6.437 | 0.303 |
-| 2B to 4B | 42 | Unit | Adaptive | 7.502 | 1.369 |
-| 2B to 4B | 43 | Unit | Adaptive | 7.493 | 1.359 |
-| 2B to 4B | 44 | Unit | Adaptive | 7.650 | 1.516 |
-| 2B to 4B | 42 | Adaptive | Unit | 4.769 | −1.365 |
-| 2B to 4B | 43 | Adaptive | Unit | 4.666 | −1.468 |
-| 2B to 4B | 44 | Adaptive | Unit | 4.896 | −1.238 |
-| 2B to 4B | 42 | Adaptive | Adaptive | 6.149 | 0.015 |
-| 2B to 4B | 43 | Adaptive | Adaptive | 6.131 | −0.003 |
-| 2B to 4B | 44 | Adaptive | Adaptive | 6.109 | −0.025 |
-| 2B to 9B | 42 | Unit | Unit | 7.437 | 0.148 |
-| 2B to 9B | 43 | Unit | Unit | 7.434 | 0.144 |
-| 2B to 9B | 44 | Unit | Unit | 7.400 | 0.111 |
-| 2B to 9B | 42 | Unit | Adaptive | 8.139 | 0.850 |
-| 2B to 9B | 43 | Unit | Adaptive | 8.031 | 0.741 |
-| 2B to 9B | 44 | Unit | Adaptive | 8.021 | 0.732 |
-| 2B to 9B | 42 | Adaptive | Unit | 6.390 | −0.899 |
-| 2B to 9B | 43 | Adaptive | Unit | 6.390 | −0.899 |
-| 2B to 9B | 44 | Adaptive | Unit | 6.269 | −1.020 |
-| 2B to 9B | 42 | Adaptive | Adaptive | 7.092 | −0.197 |
-| 2B to 9B | 43 | Adaptive | Adaptive | 6.987 | −0.302 |
-| 2B to 9B | 44 | Adaptive | Adaptive | 6.889 | −0.400 |
-| 4B to 9B | 42 | Unit | Unit | 1.294 | 0.211 |
-| 4B to 9B | 43 | Unit | Unit | 1.320 | 0.237 |
-| 4B to 9B | 44 | Unit | Unit | 1.135 | 0.052 |
-| 4B to 9B | 42 | Unit | Adaptive | 1.918 | 0.835 |
-| 4B to 9B | 43 | Unit | Adaptive | 1.889 | 0.806 |
-| 4B to 9B | 44 | Unit | Adaptive | 1.692 | 0.609 |
-| 4B to 9B | 42 | Adaptive | Unit | 0.344 | −0.739 |
-| 4B to 9B | 43 | Adaptive | Unit | 0.389 | −0.694 |
-| 4B to 9B | 44 | Adaptive | Unit | 0.276 | −0.807 |
-| 4B to 9B | 42 | Adaptive | Adaptive | 0.968 | −0.115 |
-| 4B to 9B | 43 | Adaptive | Adaptive | 0.958 | −0.125 |
-| 4B to 9B | 44 | Adaptive | Adaptive | 0.833 | −0.250 |
-
-Source data · [counts.csv.gz](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/counts.csv.gz) · [output_tokens.csv.gz](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/output_tokens.csv.gz) · [companion_predictions.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/companion_predictions.csv)
-
-**Three corrections.** In the first row, subtracting 6.13 moves the seed-42 unit pair from 6.12 to −0.01 and the switch to adaptive from 7.50 to 1.37. The seed-44 cases at −0.400 and +0.609 stayed correct in 75.2% and 72.1% of question resamples, respectively.
-
-**Table 2.** **Three offsets suffice for 36 correct decisions.** The open intervals give all offsets that recover a row's 12 labels. They use the answers retrospectively. The last column counts references in that interval among 18 candidates.
-
-| Sizes | Offsets for 12/12 | Initial | Companion | Panel mean | Inside |
-| --- | --- | --- | --- | --- | --- |
-| 2B to 4B | (5.937, 6.528) | 6.620 | 6.134 | 6.163 | 12/18 |
-| 2B to 9B | (6.937, 7.389) | 7.777 | 7.289 | 7.207 | 13/18 |
-| 4B to 9B | (0.889, 1.192) | 1.371 | 1.083 | 1.085 | 8/18 |
-
-Source data · [offsets.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/offsets.csv) · [centering.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/centering.csv) · [agreement.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/agreement.csv) · [reference_offsets.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/reference_offsets.csv)
-
-Subtracting the mean of all 12 scores per size pair also gives 36/36. A companion can supply a correction when only one target pair is available (Appendix F).
-
-## 4. What does the successful prediction identify?
-
-### 4.1 A fixed rule can look adaptive
-
-Adaptive weighting changes both the typical allocation of feedback and how often the trainer recomputes it. [Li et al. (2026)](https://arxiv.org/abs/2609.35347v1), Appendix C.6 supply two alternatives chosen after inspecting adaptive runs. The constant rule sets math, code and instruction multipliers to (2,1,0.25). The frozen rule retains the initial adaptive multipliers at each size.
-
-**Table 3.** **Fixed weights can reproduce the apparent adaptive signal.** False calls count switches misread as involving adaptive weights when the two rules were unit and fixed. All other columns concern a separate test of fixed versus adaptive. Direct sums correct no-switch and direction judgments with the companion. Ordered counts size pairs that rank both switch directions correctly around the no-switch scores. Best uses an optimal offset per pair in hindsight.
-
-| Fixed rule | False calls | Same | Direction | Direct | Ordered | Best |
-| --- | --- | --- | --- | --- | --- | --- |
-| Constant | 6/6 | 3/6 | 1/6 | 4/12 | 1/3 | 7/12 |
-| Frozen | 6/6 | 4/6 | 2/6 | 6/12 | 0/3 | 6/12 |
-
-Source data · [companions.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/companions.csv) · [rival_order.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/rival_order.csv) · [rival_summary.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/rival_summary.csv) · [suite_stress.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/suite_stress.csv)
-
-**Substituting a fixed rule.** We fit unit versus adaptive on all three seeds and test on seed 42. At 16K the test recognized all six unchanged cases per substitute. It also called all six real switches in the expected direction but incorrectly implied that one endpoint used adaptive weighting. Using seed 42 alone for fitting gives the same counts.
-
-**Distinguishing the algorithms.** We now fit and test fixed versus adaptive on seed 42. Always predicting no switch gives 6/12. Changing the reference cannot repair a reversed ordering. Even the best offsets give only 7 and 6 correct, with question-resampling ranges [6,10] and [6,9]. These bounds concern the combined score. On LiveCodeBench v6 alone, hindsight offsets gave 12/12 against the constant rule. The companion gave 5/12. Only 340 of 2,000 question resamples still admitted perfect offsets (Appendix B).
-
-### 4.2 The mathematics suite matters
-
-Removing both AIME suites reduced the original result from 36 to 19 correct. Dropping either other domain alone left it at 36. MATH-500 is the only additional math suite in the release. It lacks lengths and the early-imitation student. We therefore compare one accuracy per endpoint at seed 42, using a math-only student as the common trained reference.
-
-**Table 4.** **The achievable count depends on the test suite.** Correct out of 12 at 16K. Raw uses no reference. Initial and Math use starting models and math students. Best allows a separate optimal offset per size pair. The last column gives the 95% question-resampling range for Math.
-
-| Fit | Test | Raw | Initial | Math | Best | Math range |
-| --- | --- | --- | --- | --- | --- | --- |
-| AIME | AIME | 3 | 12 | 12 | 12 | [6, 12] |
-| AIME | MATH-500 | 5 | 6 | 7 | 9 | [6, 9] |
-| MATH-500 | AIME | 3 | 9 | 9 | 12 | [5, 10] |
-| MATH-500 | MATH-500 | 4 | 6 | 6 | 9 | [6, 8] |
-
-Source data · [math_summary.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/math_summary.csv) · [math_limits.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/math_limits.csv) · [math_difference.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/math_difference.csv)
-
-With AIME calibration and a math reference, changing the test cost five decisions. The paired resampling range for that loss was [−2,6]. The gap is uncertain. Yet even the best offsets leave at least three errors on these particular MATH-500 scores.
-
-## 5. When can a reference correct the score?
-
-For one seed, take a difference of two scalar endpoint scores under a fixed projection. Let x and y be the effects of switching the rule at the two test sizes. Orient the scores so the calibration effect t is positive. Section 3 uses projected effects with t=1. Table 4 uses accuracy gains in points.
-
-**Proposition.** One offset can place all four comparisons on the correct sides of the thresholds −t/2 and t/2 if and only if
-
-The absolute difference between x and y must be strictly smaller than t, and t must be strictly smaller than x plus y.
-
-**Proof.** Up to a common shift, the two no-switch scores are 0 and y−x. The switch scores are −x and y. Both pairs have midpoint (y−x)/2. The inner pair must fit strictly inside a band of width t and the switches must lie on opposite sides outside it. These are the two inequalities. When they hold, subtracting the midpoint works. The offset may differ from that midpoint by strictly less than half the smaller of t−|x−y| and x+y−t. For several seeds, intersect the intervals before centering.
-
-**Ordering, spacing and placement.** Correct ordering requires x>0 and y>0. Even then, the threshold spacing can fail. In Table 3, constant versus adaptive at 2B and 9B has positive effects summing to only 0.295 against t=1. When the spacing is valid, check that the chosen offset lies inside the interval.
-
-**Figure 3.** **Both calibration effects fit all three AIME ranges and none on MATH-500.** Each bar spans the values of t that admit a perfect offset, using the test effects on the indicated benchmark. The markers use the held-out third size for calibration. All effects use percentage points at 16K, seed 42.
-
-| Test | Pair | Calibration size | Lower (pp) | Upper (pp) | AIME effect (pp) | MATH-500 effect (pp) |
-| --- | --- | --- | --- | --- | --- | --- |
-| AIME | 2B to 4B | 9B | 0.026 | 7.474 | 3.984 | 0.738 |
-| AIME | 2B to 9B | 4B | 0.260 | 7.708 | 3.750 | 1.250 |
-| AIME | 4B to 9B | 2B | 0.234 | 7.734 | 3.724 | 5.950 |
-| MATH-500 | 2B to 4B | 9B | 4.700 | 7.200 | 3.984 | 0.738 |
-| MATH-500 | 2B to 9B | 4B | 5.213 | 6.688 | 3.750 | 1.250 |
-| MATH-500 | 4B to 9B | 2B | 0.513 | 1.988 | 3.724 | 5.950 |
-
-Source data · [math_limits.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/math_limits.csv)
-
-**Score dependence.** The 2B, 4B and 9B gains were 3.72, 3.75 and 3.98 on AIME, versus 5.95, 1.25 and 0.74 on MATH-500. For three positive gains on one scale the largest must be smaller than the sum of the other two. Only AIME passes. Using log odds of aggregate accuracy raised the best direct MATH-500 score from 9 to 12. With initial models as references it raised the direct count from 6 to 10 on MATH-500 but lowered it from 12 to 10 on AIME.
-
-**Pretraining can change the effect.** Subtracting the models under the first rule fixes the first score at zero. A symmetric cutoff must then exceed |x−y| and fall below both effects. [Lu et al. (2026)](https://arxiv.org/abs/2607.25063v1), Table 13 varied the last 500 million pretraining tokens of two Pythia branches. After supervised tuning, the same preference update reduced refusal by 25.3 and 10.5 points. The difference of 14.8 under identical training exceeds the smaller effect of 10.5. Thus no symmetric cutoff works after this subtraction on the published means (Appendix G).
-
-**A check before choosing a reference.** For positive effects, centering on the first rule admits some symmetric cutoff exactly when the larger effect is less than twice the smaller. Our [calculator](https://github.com/BrandeisPatrick/openbench/tree/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify) reports this test and the interval of acceptable offsets given x, y and t. Both effects require labeled runs on both starting models. A user with only one anonymous pair cannot measure them.
-
-## 6. Which reference can serve as a control?
-
-We chose early imitation before comparing references, knowing that initial checkpoints could help. This recipe lay outside the prediction tasks. The 160-update unit and adaptive references continue the seed-42 targets ([Li et al., 2026](https://arxiv.org/abs/2609.35347v1), Appendix C.2).
-
-**Figure 4.** **Seven of 18 references recover all 36 comparisons at 16K.** Each row applies the same reference recipe at both sizes. For each limit we recalibrate at the unused size. 16K and 8K denote 16,384 and 8,192 tokens. Math, code and instruction students each use one expert on all prompts. The line at 18 marks the score from always predicting no switch.
-
-| Reference | 16K / 36 | 8K / 36 |
+| Cost | Specialists (%) | One model (%) |
 | --- | --- | --- |
-| Initial checkpoint | 26 | 32 |
-| Mean of experts | 36 | 32 |
-| Task arithmetic | 20 | 33 |
-| Early imitation | 36 | 34 |
-| Dynamic router | 35 | 35 |
-| Uniform pool | 35 | 35 |
-| Fixed multipliers | 36 | 32 |
-| Frozen multipliers | 36 | 31 |
-| Math student | 33 | 35 |
-| Code student | 36 | 36 |
-| Instruction student | 30 | 34 |
-| Offline distillation | 36 | 24 |
-| Unit, 160 updates | 35 | 32 |
-| Adaptive, 160 updates | 36 | 30 |
-| Code, 160 updates | 33 | 32 |
-| Math expert | 31 | 35 |
-| Code expert | 34 | 34 |
-| Instruction expert | 26 | 27 |
+| 0 | 0.08 | 0.0 |
+| 1 | 6.13 | 5.3 |
+| 2 | 8.16 | 13.2 |
+| 5 | 12.96 | 13.3 |
+| 10 | 34.39 | 54.7 |
 
-Source data · [companions.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/companions.csv)
+Source data · [observations.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/observations.csv)
 
-**Choosing without target labels.** At the calibration size, pick the reference closest in projection to the midpoint of the two rule means. Use that recipe at both test sizes. This exploratory rule gave 35/36 at 16K and 34/36 at 8K. It needs all 18 calibration references and sometimes chose the coding teacher.
+The two series differ. An observer could distinguish these particular systems. A harder question is whether *any* fixed set of possible answers could produce the specialist results. We give an exact test, construct a population that passes it and show which additional measurement breaks the match.
 
-**Withholding a decision.** At 16K, all references agreed on 12 of 36 judgments. All 12 were correct. With either fixed substitute, all 17 remaining references still agreed on three of six switches. Agreement does not establish adaptive training.
+This distinction also matters when comparing model releases. An observer who can rule out a proposed filtering rule can narrow the search even without access to weights. We apply the same reasoning to a different way of hiding content, truncating a reply before the code appears.
 
-**Uncertainty.** With the runs held fixed, the middle 95% of 2,000 question resamples gave 29 to 36 correct for early imitation at 16K. Its advantage over the initial checkpoint was 27.8 points [11.1,47.2]. At 8K the difference was 5.6 points [−5.6,22.2]. The comparisons share models. They cannot establish performance on a new family.
+## 2. What can an observer recover about the reward?
 
-## 7. Do the measurements transfer to another study?
+[Mohamadi et al. (2026)](https://arxiv.org/abs/2511.11500v3) evaluate a correct answer at one point, a mistake at −λ and abstention at zero. Their training rule adds a format penalty of −0.5λ for violations. We study the three-outcome evaluation score first. How much of the cost of a mistake can we recover from the fractions correct, wrong and withheld?
 
-[Sun et al. (2026)](https://arxiv.org/abs/2609.23697v4), Table 11 report a different intervention. Instead of choosing one teacher for a prompt, they combine all three. Uniform gives each teacher one third of the weight at every token. TrustMOPD adapts the weights to the current prefix. The authors report gains from that change. We ask whether the measurements identify which students received it.
+We study five Qwen3.5-4B specialists on MATH, trained at costs 0, 1, 2, 5 and 10. Four Qwen3-1.7B specialists trained at the first four costs appear on both MedMCQA and MedQA. Those two evaluations reuse the same policies. We hide names, prompts, confidence and cost labels from each prediction rule. The models themselves may see the cost in the prompt. Varying a cost can therefore change both training and the request. Our retrospective tests count format errors as wrong, following the authors.
 
-**Three conditions.** The original condition uses SmolLM3-3B. One variant changes the source of the training prompts. Another keeps the original prompt source and changes the starting model and specialists to the DeepSeek-R1-Distill-Qwen-7B family. Each condition crosses two rules with two mixtures of training prompts. One mixture has single-domain tasks. The other also has tasks spanning several domains.
+**Order two models.** Choose the one that abstains more as the higher-cost policy. This orders every specialist pair within each evaluation (Table 1). Sorting gives all labels if each candidate cost occurs exactly once and its value is known in advance. The ten MATH pairs reuse five policies.
 
-**Primary comparison.** We fit the change in math, coding and instruction accuracy on the original condition, separately for each mixture. We use the accuracy term of Section 3 with the same thresholds. We test the two variants against each other. They differ in both model family and prompt source. For each mixture we use all four pairs of rules. As a reference we subtract the difference between Uniform students trained on the other mixture.
+**Table 1.** **Exact ordering does not ensure a unique reward.** Ordered counts pairs ranked by residual abstention. Own cost counts rows optimal at their assigned cost. Only own requires that this be the only compatible grid value. Slack 1 allows one point of regret per 100 attempts in the same test. The fixed model has deployment costs only.
 
-**Table 5.** **The reference improves the primary count from two to six.** The primary column (Both) varies the model family, teachers and prompt source together. Model varies the family and teachers alone. Source varies the prompts alone. Each comparison has four switches and four unchanged cases. The first five rows fit on the remaining Sun condition. The last two use Qwen calibration. Trained references use the other mixture. The 24 decisions reuse 12 trained profiles, each a mean over five seeds.
-
-| Calibration | Reference | Both /8 | Model /8 | Source /8 | Total |
+| Evaluation | Rows | Ordered | Own cost | Only own | Only own, slack 1 |
 | --- | --- | --- | --- | --- | --- |
-| Sun, three domains | None | 2 | 2 | 7 | 11/24 |
-| Sun, three domains | Initial students | 3 | 4 | 7 | 14/24 |
-| Sun, three domains | Uniform | 6 | 5 | 8 | 19/24 |
-| Sun, three domains | TrustMOPD | 6 | 6 | 8 | 20/24 |
-| Sun, overall mean | Uniform | 7 | 6 | 6 | 19/24 |
-| Qwen, three domains | Uniform | 8 | 8 | 7 | 23/24 |
-| Qwen, math only | Uniform | 8 | 8 | 7 | 23/24 |
+| MATH | 5 | 10/10 | 3/5 | 2/5 | 3/5 |
+| MedMCQA | 4 | 6/6 | 3/4 | 2/4 | 3/4 |
+| MedQA | 4 | 6/6 | 3/4 | 2/4 | 2/4 |
+| Fixed model | 5 | 9/10 | 3/5 | 1/5 | 1/5 |
 
-Source data · [sun_summary.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/sun_summary.csv) · [sun_calls.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/sun_calls.csv) · [sun_axes.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/sun_axes.csv)
+Source data · [ordering.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/ordering.csv) · [inverse_summary.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/inverse_summary.csv)
 
-We [specified two predictions](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/sun.md) after reading the published results and before calculating the classifications. Both held on the primary comparison. The Uniform reference reduced false alarms from four to one and beat subtraction of the initial models, six correct versus three. It got all four comparisons right on the first mixture and two on the second.
+**Identify one model.** Assign the label of the closest reference in squared distance across the three rates. Ties receive no credit. On the four shared costs, MATH references identify two of four MedMCQA policies. Reversing the direction gives one of four. Yet the five MATH references correctly identify four of five *cutoffs* on the fixed model in Figure 1. The prediction can succeed even when no weight has changed.
 
-**A simpler explanation.** We also transferred the direction of the three domain gains from Qwen3.5. With the same Uniform reference it gave 8/8 on the primary comparison and 23/24 overall. A follow-up using only math made exactly the same decisions (Appendix C). The Qwen math cutoff was 1.80 points. With the answers in hand, a one-point cutoff on math fits all 24. Moving one published mean at a time by one standard error yielded 19 to 24 correct with the transferred three-domain score.
+**Infer a set of costs.** Suppose a policy maximizes terminal utility among the observed alternatives, including always abstaining. Let Cᵢ and Wᵢ denote correct and wrong answers per 100 attempts. Find every cost at which policy i would be optimal.
 
-**A false attribution.** On the original single-domain mixture, replacing Uniform with a rule that chose one teacher by prompt label also triggered a positive TrustMOPD call. This test transferred a pattern of gains across projects. It did not establish why the gains occurred.
+The feasible costs are all nonnegative λ for which Cᵢ − λWᵢ is at least zero and at least Cⱼ − λWⱼ for every alternative j.
 
-## 8. What can a model developer learn?
+The MATH policy trained at 1 is optimal at 1, 2 and 5. The policy trained at 2 is never optimal on this menu. As a sensitivity check, charging another half error per reported format failure lowers the cost-2 regret from 1.43 to 1.33 points and the cost-5 regret from 0.70 to 0.175. The [compatible grid values](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/format_cost.csv) stay the same. An empty interval challenges exact optimality, which imperfect training and noisy evaluation can both violate. Appendix A gives the specialist intervals.
 
-**A test for a proposed explanation.** Distributional tests can distinguish API outputs ([Gao et al., 2025](https://proceedings.iclr.cc/paper_files/paper/2025/file/d73234a13815fc1f9779dd17d89be9b4-Paper-Conference.pdf), [Dima et al., 2025](https://arxiv.org/abs/2504.12335)). A developer who wants to explain the difference can start by measuring the same intervention on two starting checkpoints. Section 5 gives a check before investing in a reference model. If the two effects differ too much for a given calibration scale, no common offset will recover the four labels on that score. If the check passes, use the labeled runs to assess a candidate reference. Then fix the reference and threshold before testing an unseen branch. This last step remains unvalidated.
+## 3. How much of a change can filtering explain?
 
-**A test for a particular algorithm.** [Rawat et al. (2026)](https://arxiv.org/abs/2607.09692) compare a student with an earlier checkpoint to detect alignment with candidate teachers. [Jang et al. (2026)](https://arxiv.org/abs/2609.32749) compare recurring syntactic patterns with candidate profiles. In the first study we hold the teacher selection rule fixed and ask if the feedback weights changed. The fixed alternatives in Table 3 show why a study of adaptive weighting should include a simple fixed allocation with similar average weights. We do not evaluate either teacher detector here.
+We first treat the reported proportions as exact requirements on one finite population or probability distribution. A failure to match them need not rule out independent samples from a common source.
 
-**A serving control.** In a binary test on 27 Qwen3.5 comparisons, an accuracy rule mistook all 18 increases in the token limit for changes in weighting. In a separate test allowing both factors to vary, adding length improved joint classification from 33 to 45 of 54. On a wider set of models, 24 of 62 limit increases still triggered false training labels (Appendix D).
+Each potential answer has one outcome type and a score. Raising a threshold can hide the answer forever. It cannot change its type. We allow scores to correlate arbitrarily with quality. At decision time the filter sees only the score.
 
-**Does the diagnosis help a tuner?** We forecast gains on a related suite. Even with the true recipe, our mean absolute error was 1.75 points, against 1.68 for simply carrying over the measured gain. Picking a recipe per domain at 2B came close to the best choice in hindsight at 4B and 9B. Its advantage over simply choosing the matching specialist was only 0.15 points and changed sign when we exchanged suites (Appendix I). The detector has yet to improve a tuning decision.
+Let pᵢⱼ be the fraction of all attempts that return type j at setting i, from the least restrictive to the most restrictive setting. Types must be disjoint. Abstention is the remaining mass. We do not observe which answers recur across settings.
 
-### 8.1 What would justify an attribution to a frontier release?
+**Proposition 1.** Call one attempt across settings a slot. The smallest fraction of slots that must be allowed to behave arbitrarily, with all others following a single filter, is
 
-The starting checkpoint can affect the transfer of training updates ([Zhou and Li, 2026](https://arxiv.org/abs/2612.17722v1), [Lu et al., 2026](https://arxiv.org/abs/2607.25063v1)). In the Qwen study, size, initialization and specialists change together. In the Pythia example, changing the end of pretraining changes how the model responds to a common update. Neither observation identifies which stage caused a difference between two anonymous releases.
+Minimum exception fraction = the maximum over settings of the sum, over visible types, of the current fraction minus its lowest value up to that setting.
 
-For a family such as Claude Opus, an observer could compare every adjacent release under the same serving settings, including changes within a version series. The system cards ([Anthropic, 2026](https://www.anthropic.com/system-cards)) can narrow the alternatives. They do not give us verified reference pairs. If a change in output limits, starting weights or fixed multipliers remains consistent with the observations, we would report those alternatives and withhold an algorithm label.
+A surviving answer of type j must have been visible at every earlier setting. The running minimum therefore bounds its possible mass. Add the deficits at the same setting and take the largest total. A backward construction attains the bound, even for integer counts (Appendix B). In particular, a perfect match exists exactly when no returned type increases.
 
-A stronger test would vary final pretraining data at fixed architecture, then apply unit, fixed unequal and adaptive weights to each branch. We would freeze the score and reference choice before inspecting a new family and measure how often the predictor withholds a label for unfamiliar recipes. Separately, distinguishing joint reinforcement learning from distillation would require matched training tasks. On our earlier response openings this comparison got only three of six labels right (Appendix H).
+Both correct and wrong rates fall throughout all three specialist panels. A fixed filter fits them. Could it even use a calibrated probability of correctness? A model maximizing the three-outcome score should answer above λ/(1+λ) ([Franc et al., 2023](https://www.jmlr.org/papers/v24/21-0048.html), [Mohamadi et al., 2026](https://arxiv.org/abs/2511.11500v3)). This gives a second test.
 
-### 8.2 Conclusion
+**Figure 2.** **The answers lost at cost 2 are too accurate for a calibrated cutoff.** Bars show scores that would remove each group at the stated MATH cost. Points show implied accuracy. Shares use differences in rounded correct and wrong rates in Table 7. The diamond falls outside its bar. The initially withheld 0.08% are omitted.
 
-A reference helped in both projects. In one, fixed weights looked adaptive. In the other, a domain router did too. For a frontier release, first ask which simpler interventions reproduce the change. For a tuning decision, compare those alternatives on a fresh training branch and measure the gain over a simple default.
+| Answers | Share (%) | Allowed scores (%) | Accuracy (%) |
+| --- | --- | --- | --- |
+| Lost at 1 | 6.06 | 0.0–50.0 | 14.36 |
+| Lost at 2 | 2.03 | 50.0–66.7 | 90.15 |
+| Lost at 5 | 4.79 | 66.7–83.3 | 82.88 |
+| Lost at 10 | 21.44 | 83.3–90.9 | 88.43 |
+| Kept at 10 | 65.60 | 90.9–100.0 | 95.81 |
+
+Source data · [blocks.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/blocks.csv)
+
+Between costs 1 and 2, the correct rate falls 1.83 points and the wrong rate only 0.20. Thus 90.1% of answers lost under the filter must be correct. Their scores cannot exceed 66.7%. Even the best score in the allowed interval misses by 23.48 percentage points.
+
+Averaging changes the interpretation. The group accounts for just 2.03% of attempts. All other groups can take their implied accuracy as a score. A filter can therefore match the MATH rates with mean absolute calibration error arbitrarily close to 0.477 point. Appendix C gives the derivation. This is the least error an explanation would require. We have no observation of an actual confidence score for these specialists.
+
+## 4. Can a filter match summaries of frequently skipped questions?
+
+A stronger test uses information about the questions behind the averages. [Mohamadi et al. (2026)](https://arxiv.org/abs/2511.11500v3), Table 11 identify the questions on which each specialist abstains at least eight times in sixteen draws. They then report how often the zero-cost model answers those questions correctly and incorrectly. At cost 1, the MATH specialist frequently skips 154 questions. The initial policy is correct on just 33.6% of attempts there, against 88.5% overall.
+
+If a filter simply withheld random replies, that difference would be surprising. A filter with a score correlated with difficulty might instead pick precisely the questions on which the initial policy struggles. Can it match the numbers at every cost simultaneously?
+
+**A finite construction.** Give each question sixteen slots. A slot has a potential grade and a fixed score. At a higher cost it can only turn into an abstention. We grouped questions by the first setting at which at least half their slots disappear. We solved for integer counts of slots in each group, then generated all sixteen positions on every question and replayed the thresholds. Appendix B gives the construction and the [complete example](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/synthetic.csv).
+
+**Table 2.** **One synthetic MATH population fits the three outcomes and all four question subsets.** The last columns count questions with at least eight abstentions and report initial accuracy on that subset. A second construction splits format errors from other wrong answers. All counts are synthetic.
+
+| Cost | Correct | Wrong | Of which format | Abstain | Questions | Initial correct |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 35,931 | 4,645 | 644 | 32 | n/a | n/a |
+| 1 | 35,578 | 2,539 | 84 | 2,491 | 154 | 33.6% |
+| 2 | 34,835 | 2,458 | 43 | 3,315 | 200 | 41.4% |
+| 5 | 33,223 | 2,122 | 2 | 5,263 | 321 | 54.8% |
+| 10 | 25,524 | 1,117 | 15 | 13,967 | 878 | 75.2% |
+
+Source data · [synthetic_replay.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/synthetic_replay.csv) · [format_replay.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/format_replay.csv) · [format_bounds.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/format_bounds.csv)
+
+The confidence-model control in Figure 1 also admits a fixed pool, as expected. Appendix B checks how rounding affects this control.
+
+We also find one solution for each of the two medical panels. In total, three populations with 127,904 slots match 13 rows of aggregate results and ten conditional subsets at the reported precision, including conditional accuracy among answered attempts. For the medical panels we match the reported coverage and wrong rates directly. The tables leave the identities of the questions and their joint responses unspecified. Our example establishes compatibility with the reported summaries. It supplies neither an implementable confidence estimator nor evidence that filtering actually occurred.
+
+**One additional observation breaks the match.** The MATH table reports format errors separately. At cost 5, a reported 0.00% permits at most two such errors among 40,608 attempts. At cost 10, 0.04% requires at least fifteen. A filter cannot create those thirteen extra errors. Changing thirteen continuously wrong slots from ordinary errors to format errors at the last setting suffices. All three original outcome totals and the question summaries stay unchanged. The conclusion is exact for a common finite population. Independent samples from an unchanged model can show reversals by chance.
+
+## 5. A second study separates ordering from filtering
+
+[Jha et al. (2026)](https://arxiv.org/abs/2601.20126v1) give a correct answer +1, an error −1 and an abstention reward r. Raising r favors abstention. Some runs use reinforcement learning (RL) alone. Others first train on supervised examples that replace either random answers or answers the base model missed with abstentions. We use every sweep in their Tables 3–6.
+
+**Figure 3.** **At the same reward, abstention ranges from 7% to 78%.** Diamonds mark zero reward for abstaining. The three panels use the same model family and task. Random and targeted refer to which examples teach abstention before RL. In the center panel, abstention rises from 13% to 21% as correct answers rise from 31% to 39% between rewards −0.40 and −0.25 (Table 10).
+
+| Granite on MedMCQA | Reward | Stated abstention (%) |
+| --- | --- | --- |
+| RL alone | −0.50 | 0.0 |
+| RL alone | −0.25 | 7.0 |
+| RL alone | 0.00 | 78.0 |
+| RL alone | 0.30 | 100.0 |
+| Random, then RL | −0.50 | 3.0 |
+| Random, then RL | −0.40 | 13.0 |
+| Random, then RL | −0.25 | 21.0 |
+| Random, then RL | −0.20 | 38.0 |
+| Random, then RL | −0.10 | 42.0 |
+| Random, then RL | 0.00 | 73.0 |
+| Targeted, then RL | −0.50 | 4.0 |
+| Targeted, then RL | −0.25 | 8.0 |
+| Targeted, then RL | 0.00 | 7.0 |
+| Targeted, then RL | 0.10 | 5.0 |
+
+Source data · [replication_rows.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/replication_rows.csv) · [matched.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/matched.csv)
+
+For random supervision, abstention orders all 15 pairs correctly. We use the authors' Table 4 where the correct rate rises by eight points, contrary to the monotone decline described in their text. Hiding replies cannot add correct answers. Proposition 1 gives an exact minimum of 8% exceptions over the six rows. A separate four-point rise in errors occurs later. Both violations can occupy the same exceptional slots.
+
+**Table 3.** **Three sweeps require exceptions at the printed rates.** Ordered counts pairs correctly ranked by abstention. Min. gives the smallest incompatible fraction. The last column counts rows whose three rates cannot sum to 100 by rounding alone. The conservative outer bounds allow for rounding and inconsistent totals (Appendix C).
+
+| Procedure | Data | Rows | Ordered | Min. (%) | Range (%) | Flags |
+| --- | --- | --- | --- | --- | --- | --- |
+| Granite, RL | MedMCQA | 4 | 6/6 | 0.0 | 0.00 | 2 |
+| Qwen, RL | MedMCQA | 4 | 6/6 | 0.0 | 0.00 | 3 |
+| Granite, random | MedMCQA | 6 | 15/15 | 8.0 | 7.85–8.15 | 0 |
+| Granite, targeted | MedMCQA | 4 | 3/6 | 4.0 | 3.85–4.15 | 1 |
+| Granite, targeted | MATH | 12 | 66/66 | 7.8 | 7.65–7.95 | 2 |
+
+Source data · [replication.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/replication.csv)
+
+Across Granite procedures on MedMCQA, higher reward predicts more abstention in 41 of 55 comparisons with different rewards and procedures. Thirteen pairs reverse and one ties. Within a procedure, 24 of 27 pairs agree. The same endpoints recur in many comparisons.
+
+The authors report about 100 held-out examples. For scale, if two independent samples of 100 trials each shared 35% accuracy, their difference would have a standard deviation of 6.7 points, close to the observed eight. This is an illustration. The cross-policy covariance is unavailable. The five sweeps cannot establish that supervised training causes the observed reversals.
+
+## 6. Could truncation explain a change between Opus releases?
+
+Both tests rely on the same restriction. A filter may hide an answer, but it must preserve the labels of answers it shows. On a closed service, we can use this restriction without knowing any candidate rewards. Could the observed replies be reconciled with identical empirical distributions of function position before truncation? Each release may independently erase any suffix or hide an entire reply, even after inspecting its content.
+
+We reanalyze [existing OpenBench measurements](https://github.com/BrandeisPatrick/openbench/tree/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/confirm) on 96 quantitative coding problems, with two instructions and two draws per instruction per release. Each request had a 512-token limit. We record the position of the first definition marker through its opening parenthesis. Once that marker is visible, extending the reply cannot move it. We let every unseen marker, even in a refusal or a normally completed reply, fall in any bin or never appear.
+
+**Table 4.** **The early decline persists among visible definitions.** Counts on the matched panel, 384 replies per release. Bins refer to character positions in trimmed text. A marker need not be a complete function. Unknown includes every reply without a visible marker.
+
+| Opus | 1–128 | 129–256 | 257–512 | After 512 | Unknown |
+| --- | --- | --- | --- | --- | --- |
+| 4.7 | 342 | 8 | 32 | 2 | 0 |
+| 4.8 | 105 | 96 | 166 | 17 | 0 |
+| 5 | 17 | 112 | 234 | 12 | 9 |
+| 5.5 | 27 | 98 | 179 | 79 | 1 |
+
+Source data · [positions.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/censoring/results/positions.csv)
+
+**Proposition 2.** Let pⱼ,qⱼ be the fractions of all replies with a visible marker in bin j on each release. Include the absence of a marker as an additional possibility when allocating unknown mass. The smallest and largest total variation distances compatible with these observations are
+
+The smallest distance is the positive part of the sum of the larger observed rates per bin minus one. The largest is one minus the sum of the smaller observed rates.
+
+Total variation is the smallest fraction of outcomes that must differ under any pairing of two distributions. We compare distributions over the same mixture of prompts. A match after pooling could hide opposite changes on individual prompts.
+
+The lower endpoint measures how much the combined requirements exceed one unit of probability. The upper endpoint removes the overlap already unavoidable. Both are attainable (Appendix D).
+
+**Example.** For Opus 4.8 and 5 the larger counts in the four bins are 105, 112, 234 and 17. Together they require 468 slots, but a common distribution has only 384. All nine unknowns on Opus 5 were refusals with no visible text. Even assigning them favorably leaves a discrepancy of 84/384, or 21.9 points. The upper endpoint is 24.2. This range concerns the coarse empirical distribution. It does not pair draws across releases.
+
+This calculation relaxes the first test in two ways. Either release can hide more answers, and it can hide them selectively without following a score threshold. The relaxation is useful because a release name supplies no natural ordering of cutoffs.
+
+Truncation alone cannot reconcile the two empirical distributions. Independent samples from the same generator can differ even without truncation. To learn about that generator we need sampling assumptions, which we examine next.
+
+## 7. The largest release shift differs across panels
+
+In two panels of 96 problems each, the largest shift in marker position occurred between 4.7 and 4.8. On 48 other problems, the largest shift under standard wording was 4.8 to 5. With code first, it was 5 to 5.5, just 3 of 96. No allocation of missing markers changes these empirical rankings. The sets vary both problems and instructions, so neither change is isolated.
+
+**Table 5.** **The largest change moves from one release pair to another.** Feasible total variation in percentage points at 512 tokens. Opposite moves each instruction across the facts on the matched problems. The last two columns use the same 48 problems. Thinking mode changed between 4.5 and 4.6.
+
+| Opus change | Initial 96 | Matched 96 | Opposite 96 | Standard 48 | Code first 48 |
+| --- | --- | --- | --- | --- | --- |
+| 4.5 → 4.6 | 0.0 | n/a | n/a | n/a | n/a |
+| 4.6 → 4.7 | 15.1–15.4 | n/a | n/a | n/a | n/a |
+| 4.7 → 4.8 | 51.0–51.3 | 61.7 | 58.1–58.6 | 31.3 | 0.0 |
+| 4.8 → 5 | 26.0–27.9 | 21.9–24.2 | 25.0–25.5 | 38.5–39.6 | 0.0 |
+| 5 → 5.5 | 15.4–18.2 | 17.7–20.3 | 21.1–22.7 | 25.0–26.0 | 3.1 |
+
+Source data · [positions.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/censoring/results/positions.csv)
+
+**Change the request.** On the same 48 problems, the original design crossed two response limits with an added instruction. It read *“Start with the Python code itself. Put any explanation after the complete function.”* Tripling the cap alone left a large 4.8-to-5 difference. Asking for code first put both releases at the ceiling at both caps. All 96 replies per cell had an early marker. This measure can hide large differences in code quality.
+
+**Figure 4.** **Asking for code first removes the measured 4.8-to-5 gap.** Capped lines show the feasible distance in percentage points (pp). A symbol marks coincident endpoints. The lower four conditions share 48 problems. Ranges account for missing markers only.
+
+| Set and cap | Minimum (%) | Maximum (%) | Counts |
+| --- | --- | --- | --- |
+| Initial 96  /  512 | 26.04 | 27.86 | 100–107 of 384 |
+| Matched 96  /  512 | 21.88 | 24.22 | 84–93 of 384 |
+| Standard 48  /  512 | 38.54 | 39.58 | 37–38 of 96 |
+| Standard 48  /  1,536 | 45.83 | 45.83 | 44–44 of 96 |
+| Code first 48  /  512 | 0.00 | 0.00 | 0–0 of 96 |
+| Code first 48  /  1,536 | 0.00 | 0.00 | 0–0 of 96 |
+
+Source data · [positions.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/censoring/results/positions.csv)
+
+**Sampling matters.** Comparing the two draws of 4.8 on the matched problems gives a minimum distance of 10.4 points within a single release. Under independent problem clusters, a simultaneous lower limit for 4.8 versus 5 is 7.3 points across the three matched comparisons. It falls to 3.4 across all 57 checks. We chose the measure after inspecting outputs, so actual coverage is unknown (Appendix D). Matching only identical prompts raises the minimum for 4.8 versus 5 from 84 to 195 of 384. It also amplifies sampling noise. Appendix E uses repeated draws to examine that tradeoff.
+
+## 8. What should a model developer infer?
+
+The tests can distinguish some observed changes from pure filtering. They cannot identify training as the cause. This distinction still leaves a useful decision for a model developer.
+
+**Choose policies by the behavior that matters.** Suppose a wrong answer costs as much as a correct one earns. A natural choice is the model trained at cost 1. On MedMCQA validation, however, the cost-2 specialist scores higher. Does that choice transfer?
+
+**Table 6.** **Validation selects the best available policy at each of four test costs.** Match uses the specialist trained at the test cost. Select chooses on MedMCQA. Always 0 uses the zero-cost model. Scores are MedQA utility per 100 attempts. Regret is the loss from matching relative to the best MedQA score.
+
+| Test cost | Selected cost | Match | Select | Always 0 | Match regret |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0 | 52.50 | 52.50 | 52.50 | 0.00 |
+| 1 | 2 | 10.04 | 11.86 | 5.00 | 1.82 |
+| 2 | 2 | 4.78 | 4.78 | −42.50 | 0.00 |
+| 5 | 5 | 0.81 | 0.81 | −185.00 | 0.00 |
+
+Source data · [tuning.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/tuning.csv)
+
+At cost 1, selection gains 1.82 utility points. The other three decisions coincide. This small example evaluates a choice among four available models on two related benchmarks. It offers no evidence about deploying a model in clinical practice.
+
+**What would justify a training claim?** To infer a method, a test must also distinguish alternatives that favor the same behavior. The supplementary open-model studies illustrate the problem. A detector learned on adaptive teacher weighting recognized all 36 constructed comparisons with a matched reference. It also called every switch to two fixed substitutes adaptive. Even the same preference update can have different effects after changes to pretraining (Appendices F and G).
+
+**Relation to earlier work.** Many rewards can rationalize a policy ([Skalse et al., 2023](https://proceedings.mlr.press/v202/skalse23a.html)). Language-model studies infer useful rewards from demonstrations ([Joselowitz et al., 2025](https://arxiv.org/abs/2410.12491v3)) and quantify uncertainty over objectives ([Bou et al., 2026](https://arxiv.org/abs/2510.06096v3)). [Mohamadi et al. (2026)](https://arxiv.org/abs/2511.11500v3), Appendix E.2 already show why a calibrated filter and direct training share an ideal decision boundary. Our question concerns the observed outputs of imperfect systems. We calculate how closely one fixed population can reproduce a family of measurements and give an example that survives published question-level checks.
+
+**Scope.** We test decisions that hide or truncate an existing answer. A system that samples again, routes prompts to different models or revises a draft can change the distribution of returned answers in other ways. The exact bounds apply only to the stated observations and alternatives.
+
+**Conclusion.** A behavioral test can rank rewards within a known experiment and still misidentify what changed. A useful next experiment holds the starting checkpoint and prompts fixed, crosses training reward with deployment cutoff and records matched candidate answers before and after filtering. An observer seeing only final answers could then be tested on unseen combinations, including unchanged training. Without controls of that kind, the Opus comparisons locate a change in behavior and leave its cause unresolved.
 
 ## References
 
-- Anthropic (2026). [Model system cards](https://www.anthropic.com/system-cards)
+- Alexander Torgovitsky (2019). [Partial identification by extending subdistributions](https://doi.org/10.3982/QE634)
 
-- Dima et al. (2025). [You've Changed: Detecting Modification of Black-Box Large Language Models](https://arxiv.org/abs/2504.12335)
+- Bou et al. (2026). [The Alignment Auditor: A Bayesian Framework for Verifying and Refining LLM Objectives](https://arxiv.org/abs/2510.06096v3)
 
-- Gao et al. (2025). [Model Equality Testing: Which Model Is This API Serving?](https://proceedings.iclr.cc/paper_files/paper/2025/file/d73234a13815fc1f9779dd17d89be9b4-Paper-Conference.pdf)
-
-- Gao et al. (2026). [Open-MOPD: Diagnosing and Fixing Capability Imbalance in Multi-Teacher On-Policy Distillation](https://arxiv.org/abs/2608.19098v1)
+- Franc et al. (2023). [Optimal Strategies for Reject Option Classifiers](https://www.jmlr.org/papers/v24/21-0048.html)
 
 - Gretton et al. (2012). [A Kernel Two-Sample Test](https://jmlr.org/papers/v13/gretton12a.html)
 
-- Jang et al. (2026). [Retrospective Distillation Attribution via Normalized Response Similarity](https://arxiv.org/abs/2609.32749)
+- Hua et al. (2026). [Multi-Teacher On-Policy Distillation via Gated Meta-Learning](https://arxiv.org/abs/2612.32062v1)
 
-- Lambert et al. (2024). [Tülu 3: Pushing Frontiers in Open Language Model Post-Training](https://arxiv.org/abs/2411.15124v5)
+- Jha et al. (2026). [Rewarding Intellectual Humility Learning When Not To Answer In Large Language Models](https://arxiv.org/abs/2601.20126v1)
+
+- Joselowitz et al. (2025). [Insights from the Inverse: Reconstructing LLM Training Goals Through Inverse Reinforcement Learning](https://arxiv.org/abs/2410.12491v3)
+
+- Li et al. (2025). [Can One Domain Help Others? A Data-Centric Study on Multi-Domain Reasoning via Reinforcement Learning](https://arxiv.org/abs/2507.17512v1)
 
 - Li et al. (2026). [Beyond Teacher Assignment: Domain-Normalized Multi-Teacher On-Policy Distillation](https://arxiv.org/abs/2609.35347v1)
 
 - Lu et al. (2026). [Similar Models Learn Differently: Final-Window Pretraining Shapes Post-Training Beyond SFT](https://arxiv.org/abs/2607.25063v1)
 
-- Ma et al. (2026). [MOPD: Multi-Teacher On-Policy Distillation for Capability Integration in LLM Post-Training](https://arxiv.org/abs/2606.30406v1)
+- Mohamadi et al. (2026). [Honesty over Accuracy: Trustworthy Language Models through Reinforced Hesitation](https://arxiv.org/abs/2511.11500v3)
 
-- Rawat et al. (2026). [Reference-Based Distillation Detection in LLMs](https://arxiv.org/abs/2607.09692)
+- Skalse et al. (2023). [Invariance in Policy Optimisation and Partial Identifiability in Reward Learning](https://proceedings.mlr.press/v202/skalse23a.html)
 
 - Sun et al. (2026). [Distill What You Trust: Reliability-Aware Multi-Teacher On-Policy Distillation](https://arxiv.org/abs/2609.23697v4)
 
-- Team Olmo (2025). [Olmo 3](https://arxiv.org/abs/2512.13961v2)
+- Wang et al. (2026). [To Mix or To Merge: Toward Multi-Domain Reinforcement Learning for Large Language Models](https://arxiv.org/abs/2602.12566v4)
 
-- Trung et al. (2026). [M3OPD-Reasoner: An Open Recipe for Post-Training Multimodal Reasoning with Multi-Teacher On-Policy Distillation](https://arxiv.org/abs/2611.23034v2)
+- Waudby-Smith and Ramdas (2022). [Estimating means of bounded random variables by betting](https://arxiv.org/abs/2010.09686v7)
 
 - Wu et al. (2026). [Consolidating RLVR Capabilities Across Domains: A Deep Dive into Fusion Paradigms](https://arxiv.org/abs/2608.27409v2)
 
-- Zhou and Li (2026). [The Arithmetic of LLM Post-Training: Merging and Distillation on a Moving Recipient](https://arxiv.org/abs/2612.17722v1)
+- Zhang et al. (2026). [Composable Soft-Prompt Distillation of RL Experts: Toward Continual Post-Training](https://arxiv.org/abs/2611.27376v2)
 
-## A. Data and measurement
+## A. Reward data and inversion
 
-**Source.** We used the [public evaluation records](https://github.com/LiXin97/DN-MOPD/tree/7a973203a765f6d54ec6e5457debd5015f90b667/reproduce) of [Li et al. (2026)](https://arxiv.org/abs/2609.35347v1). The six-suite grid covers 80 model configurations under two limits, with 3,095,680 graded samples in total. It includes the initial models, specialists, intermediate checkpoints and controls. Only 18 configurations are the targets of Figure 1. The other 62 enter a check in Appendix D. They do not constitute 62 independent studies.
+**Source and selection.** We used version 3 of [Mohamadi et al. (2026)](https://arxiv.org/abs/2511.11500v3). Table 4 reports MATH levels 4 and 5. All five specialists start at warm-up step 20. The authors select steps 110, 140, 140, 150 and 110 in cost order on that validation set. Table 6 thresholds a step-120 confidence model at λ/(1+λ). Table 10 reports four settings at step 150 on 4,183 MedMCQA validation questions and 1,273 MedQA test questions, with sixteen draws per question. These specialists share a step-30 warm-up. Their prompts explicitly state the cost. The planned fifth medical setting is available only in a different evaluation and is excluded.
 
-**Tasks.** Each of AIME 2025 and AIME 2026 contains 30 questions with 64 sampled answers apiece. LiveCodeBench v5 and v6 have 167 and 175 items with six samples per item. IFEval and IFBench have 541 and 300 items with 16 samples per item. These counts sum to 1,243 questions and 19,348 samples per configuration and limit. We use correctness as scored by the original authors, including strict instruction-following grades. A question contributes the fraction of its samples graded correct. Each suite gives equal weight to questions. Global means give equal weight to suites.
+**Table 7.** **Only the extreme training costs are unique and correct in the main panels.** Rates are per 100 attempts. Medical correct rates subtract rounded errors from rounded coverage. Intervals allow ties and universal abstention. Grid lists compatible costs. Regret is the utility shortfall per 100 attempts at the training cost.
 
-**Lengths.** The authors generated responses in non-thinking mode at temperature and top-p equal to one, with a common evaluation seed of 42. We use their output token counts. For each question we recover the token total by multiplying the reported mean by the number of draws and rounding. The reconstructed suite means agree with the 960 reported cells within 10⁻⁸ tokens. We take the logarithm after averaging lengths within each suite. We never estimate hidden reasoning length.
-
-**Additional mathematics data.** The same release reports MATH-500 for four 80-step or initial conditions at each of the three sizes and two caps, with 16 samples per question. These 192,000 additional grades have no recorded lengths. Table 4 averages the two AIME scores before fitting or testing. The MATH-500 scalar is its mean accuracy. Each fit uses one size, a single training seed and three possible directions. The ordinary predictions use percentage points. The bounds use the true labels, and the log-odds check transforms each aggregate score before differencing.
-
-### A.1 Uncertainty conditional on the released runs
-
-We take 2,000 bootstrap samples of questions within each suite, preserving the paired outcomes for all sizes, rules, caps and training seeds. Each sample uses its own estimates, reference subtraction and thresholds in the original units. The prediction rule in normalized units stays fixed. An interval is the empirical central 95% range, including discrete endpoints, with no adjustment for scanning analyses. We use a separate stream for MATH-500 and pair its replicates by index with the six-suite replicates.
-
-The bootstrap describes sensitivity to these empirical question sets. Shared student seeds and checkpoints make the 36 predictions dependent. A binomial interval on 36 independent successes would therefore be inappropriate. The observed score can lie outside a percentile range when the classification boundary is discontinuous. We report observed counts separately from resampling ranges.
-
-### A.2 Timing
-
-The [first analysis plan](https://github.com/BrandeisPatrick/openbench/blob/26a67e714ff430ea4f66ce5588828cfadbf9e53a/experiments/identify/protocol.md) covered classifying individual checkpoints and making tuning decisions after seeing published results. Failure cases prompted the [cap experiment](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/limits.md), the [cross-size test](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/lineage.md) and the [comparison of references](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/access.md). We chose the companion before scoring the last of those comparisons. Its strong showing motivated the [wider reference study](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/companions.md) and [math transfer check](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/transfer.md). The [chronology](https://github.com/BrandeisPatrick/openbench/tree/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify) records the remaining extensions. All are exploratory. The offset ranges, seed controls and AIME-only checks followed the companion result. The [bounds](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/bounds.md) and [fixed alternatives](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/rivals.md) followed the math test. We specified the [external comparison](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/sun.md) after seeing the published gains. The [alternative explanations](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/sun_controls.md), single-suite tests, panel imbalance and perturbations of shared inputs followed the main results.
-
-## B. Individual checkpoints and sensitivity to fixed alternatives
-
-For a single checkpoint, we estimate a centroid per class from the other two sizes, averaging over seeds and then sizes. We assign the nearest class in squared Euclidean distance without requiring balanced predictions.
-
-We considered four menus. The first asks which one of three teachers supplied feedback on all prompts. The second distinguishes task arithmetic, supervised fitting to teacher answers and label-routed on-policy distillation. Their exposure to training tokens and compute differ. The third distinguishes averaging teachers' probabilities, choosing a teacher based on the generated response and choosing by the prompt's domain. The last distinguishes the two weighting rules of Section 2. Only that menu uses three training seeds. The others use one matched run per size and recipe, with seed 42 for trained students.
-
-**Table 6.** **Subtracting the initial model helps some predictions much more than others.** Entries count correctly labeled checkpoints at 16K. End uses the six final accuracies. Mean uses the average gain. Six uses the six gains separately. Centered removes their mean. Capped uses changes in the six cap-hit rates. The range is for Six. Checkpoints recur across rows.
-
-| Question | Runs | End | Mean | Six | Centered | Capped | Range |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Which single teacher? | 9 | 3 | 5 | 8 | 7 | 7 | [6, 8] |
-| How combined? | 9 | 3 | 6 | 6 | 4 | 4 | [4, 7] |
-| Which router? | 9 | 4 | 3 | 4 | 5 | 4 | [3, 6] |
-| Which weighting rule? | 18 | 9 | 13 | 16 | 13 | 11 | [12, 18] |
-
-Source data · [accuracy.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/accuracy.csv)
-
-**A simple baseline.** Choosing the domain with the largest average gain recovered the teacher in seven of nine cases. The six-gain rule got eight, missing the 9B coding student. Both weighting errors involved 9B adaptive runs. Fitting at 16K and testing at 8K changed nine of 18 weighting predictions, leaving 11 correct. Refitting at 8K gave 18.
-
-**Hard alternatives.** At 16K, the binary predictor labeled all six fixed approximations adaptive. We then trained directly on fixed versus adaptive examples, pooling the two fixed alternatives within the fixed class. It recovered 3 of 6 fixed and 3 of 9 adaptive runs. Averaging the two class recalls gives 41.7%. Using only seed 42 gave the same balanced result. Including all three classes of unit, fixed and adaptive gave 61.1% balanced accuracy. Relabeling the original binary prediction as unit versus unequal gives 9 of 9 unit and 13 of 15 unequal. This last grouping was chosen after seeing the errors.
-
-**Two component changes.** The source paper reports that lowering only the instruction multiplier improved mathematics more than doubling only the math multiplier ([Li et al., 2026](https://arxiv.org/abs/2609.35347v1), Appendix C.6). At 2B and 4B we also measured the contribution to the classifier's preference for adaptive weights. The margin is squared distance to the unit center minus squared distance to the adaptive center, divided by the squared separation of the centers. We average each factor's effect over the two orders in which the factors could be applied. Lowering the instruction multiplier contributed 2.13 and 1.58 units, respectively. Doubling the math multiplier contributed 0.46 and 1.03. Only one student seed supplies this factorial comparison.
-
-**Limited independent variation.** We permuted class names at each size, keeping seeds together, then refit. Of 216 assignments for the three-class problems, 6, 12 and 84 equaled or exceeded the observed correct counts, respectively. For weighting, 2 of just 8 assignments reached the observed score. These are descriptive reference counts. Training labels were not randomly assigned.
-
-**Other scores for paired models.** For Table 3, we enumerated all regions between successive decision boundaries, repeating the search in each resample. At 16K the best offsets gave at most 9/12 against constant and 7/12 against frozen weights across six measurements. We tested accuracy, log length and cap rate separately, the original combination, all three together and AIME cap rates alone. The [full grid](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/rival_summary.csv) includes 8K. A zero training contrast counts as unresolved. Looking at [each suite separately](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/suite_stress.csv) afterward, we found that constant minus adaptive accuracy on LiveCodeBench v6 differed by 9, 4 and 12 correct answers per 1,050. The largest falls just one below the sum of the other two, satisfying Section 5.
-
-## C. What transferred across projects?
-
-**Fitting the direction.** Both projects report AIME 2025 and 2026, LiveCodeBench v5 and v6, IFEval and IFBench. We average the two accuracies in each domain. The projects differ in training, student families and generation settings. [Sun et al. (2026)](https://arxiv.org/abs/2609.23697v4), Tables 5 and 11 use temperature 0.6 and 16, 5 and 1 draw per item for math, code and instruction following, respectively. We have only the reported means and standard deviations across training seeds.
-
-For Sun calibration, we take TrustMOPD minus Uniform at the remaining condition. The scalar version uses the authors' overall score. For transfer, we average the adaptive minus unit differences in Qwen3.5 across the three sizes and three seeds at 16K. The resulting direction is (3.608,1.623,0.201) in points. Each prediction uses the accuracy projection of Section 3. For math alone the cutoffs are half the math effect in either direction.
-
-**Figure 5.** **Math alone makes the same 23 correct decisions and the same mistake.** Each point gives the absolute change in math accuracy after subtracting the Uniform pair trained on the other mixture. The upper and lower tracks show the single-domain and mixed training sets. All 12 switches had the correct sign. The Qwen cutoff misses one switch at 1.39 points. The shaded open interval from 0.99 to 1.39 gives the cutoffs fitting all 24 in hindsight.
-
-| Change | Mixture | First | Second | Math change (pp) | Absolute (pp) | Both predictions |
+| Panel | Cost | Correct | Wrong | Optimal interval | Grid | Regret |
 | --- | --- | --- | --- | --- | --- | --- |
-| Both | single | Uniform | Uniform | −0.15 | 0.15 | No switch |
-| Both | single | Uniform | TrustMOPD | 3.05 | 3.05 | To TrustMOPD |
-| Both | single | TrustMOPD | Uniform | −2.21 | 2.21 | To Uniform |
-| Both | single | TrustMOPD | TrustMOPD | 0.99 | 0.99 | No switch |
-| Both | multi | Uniform | Uniform | 0.15 | 0.15 | No switch |
-| Both | multi | Uniform | TrustMOPD | 2.28 | 2.28 | To TrustMOPD |
-| Both | multi | TrustMOPD | Uniform | −2.15 | 2.15 | To Uniform |
-| Both | multi | TrustMOPD | TrustMOPD | −0.02 | 0.02 | No switch |
-| Model only | single | Uniform | Uniform | −0.82 | 0.82 | No switch |
-| Model only | single | Uniform | TrustMOPD | 2.38 | 2.38 | To TrustMOPD |
-| Model only | single | TrustMOPD | Uniform | −2.59 | 2.59 | To Uniform |
-| Model only | single | TrustMOPD | TrustMOPD | 0.61 | 0.61 | No switch |
-| Model only | multi | Uniform | Uniform | 0.82 | 0.82 | No switch |
-| Model only | multi | Uniform | TrustMOPD | 2.95 | 2.95 | To TrustMOPD |
-| Model only | multi | TrustMOPD | Uniform | −1.90 | 1.90 | To Uniform |
-| Model only | multi | TrustMOPD | TrustMOPD | 0.23 | 0.23 | No switch |
-| Source only | single | Uniform | Uniform | −0.67 | 0.67 | No switch |
-| Source only | single | Uniform | TrustMOPD | 1.39 | 1.39 | No switch |
-| Source only | single | TrustMOPD | Uniform | −2.44 | 2.44 | To Uniform |
-| Source only | single | TrustMOPD | TrustMOPD | −0.38 | 0.38 | No switch |
-| Source only | multi | Uniform | Uniform | 0.67 | 0.67 | No switch |
-| Source only | multi | Uniform | TrustMOPD | 2.97 | 2.97 | To TrustMOPD |
-| Source only | multi | TrustMOPD | Uniform | −2.05 | 2.05 | To Uniform |
-| Source only | multi | TrustMOPD | TrustMOPD | 0.25 | 0.25 | No switch |
+| MATH | 0 | 88.48 | 11.44 | 0.000–0.168 | 0 | 0.00 |
+|  | 1 | 87.61 | 6.25 | 0.168–5.686 | 1, 2, 5 | 0.00 |
+|  | 2 | 85.78 | 6.05 | empty | none | 1.43 |
+|  | 5 | 81.81 | 5.23 | 5.686–7.645 | none | 0.70 |
+|  | 10 | 62.85 | 2.75 | 7.645–22.855 | 10 | 0.00 |
+| MedMCQA | 0 | 50.07 | 49.91 | 0.000–0.648 | 0 | 0.00 |
+|  | 1 | 31.89 | 21.87 | 0.648–0.958 | none | 0.70 |
+|  | 2 | 15.89 | 5.17 | 0.958–2.265 | 1, 2 | 0.00 |
+|  | 5 | 6.31 | 0.94 | 2.265–6.713 | 5 | 0.00 |
+| MedQA | 0 | 52.50 | 47.50 | 0.000–0.658 | 0 | 0.00 |
+|  | 1 | 42.82 | 32.78 | 0.658–0.929 | none | 1.82 |
+|  | 2 | 18.94 | 7.08 | 0.929–2.250 | 1, 2 | 0.00 |
+|  | 5 | 4.81 | 0.80 | 2.250–6.013 | 5 | 0.00 |
 
-Source data · [sun_perturbations.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/sun_perturbations.csv) · [sun_effects.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/sun_effects.csv) · [sun_axes.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/sun_axes.csv) · [sun_replacements.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/sun_replacements.csv) · [shared_input.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/shared_input.csv)
+Source data · [observations.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/observations.csv) · [intervals.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/intervals.csv) · [format_cost.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/format_cost.csv)
 
-**Access and dependence.** The test conditions share a starting model or training prompts with the calibration condition in the primary comparison. A reference in one comparison is a target in another. For example, exchanging the mixtures negates the corrected Uniform-to-Uniform difference. We do not treat these 24 judgments as independent trials.
+Intersect the inequalities (Wᵢ−Wⱼ)λ≤ Cᵢ−Cⱼ+δ, with regret tolerance δ equal to zero or one. Removing the outside option leaves the main exact grid decisions unchanged. The MATH cost-5 row is optimal between 5.686 and 7.645, an interval containing no candidate.
 
-**Sensitivity.** We allowed each printed mean to vary by 0.005 points. One of 24 judgments using the three Sun domains and the Uniform reference could change. All 24 with the Qwen direction were stable. We then allowed each mean in one comparison to move by its reported standard deviation divided by the square root of five. Each Qwen judgment could change under an adverse combination of signs. We also [moved one input at a time](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/shared_input.csv) by the same amount in all of its uses. Of 72 shifts, 59 left the count at 23. Lowering the single-domain DeepSeek Uniform math score by 1.39 points reduced it to 19. These are sensitivity analyses, with no probability assigned to the changes.
+**Table 8.** **Matching one isolated operating point.** Counts of exact labels using the common grid. Ties and Stable refer to the all-rate classifier. Stable counts decisions unchanged throughout our rounding bounds. Logic uses estimates from the authors' utility grid.
 
-**Alternatives.** In [follow-up checks](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/sun_controls.md), a one-point cutoff on the unweighted mean gave 20/24. From Uniform within the same mixture, the Qwen direction detected all six switches to TrustMOPD. Random weighting and single math or coding teachers gave no switches. The instruction teacher alone gave two reverse switches. The prompt router gave a forward switch on its only mixture ([Sun et al., 2026](https://arxiv.org/abs/2609.23697v4), Table 1).
-
-## D. Can a longer answer budget imitate training?
-
-An outside observer may also face different generation settings. We hold size fixed within each pair and fit on the other two sizes. We raise the token cap from 8,192 to 16,384.
-
-**What a binary test misses.** We first compare nine switches at 16K with 18 cap increases on unchanged models. Choosing the closer of the 16K weighting change in accuracy and zero flags all 27 as weighting changes. Simply attributing longer answers to a cap increase gets all 27 right on this restricted test.
-
-**Figure 6.** **Both interventions can improve accuracy, but their effects on length differ.** Each point compares students of the same size and seed. Switches go from unit to adaptive. The plot averages over six suites. The classifier uses all six separately. Some marks overlap.
-
-| Group | Start | End | Limits | Accuracy change (pp) | Log length ratio |
+| Reference | Test | All rates | Abstention | Ties | Stable |
 | --- | --- | --- | --- | --- | --- |
-| limit | q35_2b_s_route | q35_2b_s_route | 8192 to 16384 | 1.645 | 0.3735 |
-| reweight | q35_2b_s_route | q35_2b_s_mdnorm | 8192 to 8192 | 2.915 | −0.0215 |
-| both_up | q35_2b_s_route | q35_2b_s_mdnorm | 8192 to 16384 | 4.001 | 0.2520 |
-| opposed | q35_2b_s_route | q35_2b_s_mdnorm | 16384 to 8192 | 1.270 | −0.3950 |
-| reweight | q35_2b_s_route | q35_2b_s_mdnorm | 16384 to 16384 | 2.356 | −0.1215 |
-| limit | q35_2b_s_mdnorm | q35_2b_s_mdnorm | 8192 to 16384 | 1.086 | 0.2734 |
-| limit | q35_2b_ctl_observe_s43 | q35_2b_ctl_observe_s43 | 8192 to 16384 | 2.100 | 0.3757 |
-| reweight | q35_2b_ctl_observe_s43 | q35_2b_ctl_dnorm_s43 | 8192 to 8192 | 2.875 | −0.0206 |
-| both_up | q35_2b_ctl_observe_s43 | q35_2b_ctl_dnorm_s43 | 8192 to 16384 | 4.336 | 0.2590 |
-| opposed | q35_2b_ctl_observe_s43 | q35_2b_ctl_dnorm_s43 | 16384 to 8192 | 0.775 | −0.3963 |
-| reweight | q35_2b_ctl_observe_s43 | q35_2b_ctl_dnorm_s43 | 16384 to 16384 | 2.236 | −0.1167 |
-| limit | q35_2b_ctl_dnorm_s43 | q35_2b_ctl_dnorm_s43 | 8192 to 16384 | 1.461 | 0.2796 |
-| limit | q35_2b_ctl_observe_s44 | q35_2b_ctl_observe_s44 | 8192 to 16384 | 2.111 | 0.3628 |
-| reweight | q35_2b_ctl_observe_s44 | q35_2b_ctl_dnorm_s44 | 8192 to 8192 | 2.834 | 0.0009 |
-| both_up | q35_2b_ctl_observe_s44 | q35_2b_ctl_dnorm_s44 | 8192 to 16384 | 4.544 | 0.2866 |
-| opposed | q35_2b_ctl_observe_s44 | q35_2b_ctl_dnorm_s44 | 16384 to 8192 | 0.723 | −0.3619 |
-| reweight | q35_2b_ctl_observe_s44 | q35_2b_ctl_dnorm_s44 | 16384 to 16384 | 2.433 | −0.0762 |
-| limit | q35_2b_ctl_dnorm_s44 | q35_2b_ctl_dnorm_s44 | 8192 to 16384 | 1.711 | 0.2857 |
-| limit | q35_4b_s_route | q35_4b_s_route | 8192 to 16384 | 4.825 | 0.2904 |
-| reweight | q35_4b_s_route | q35_4b_s_mdnorm | 8192 to 8192 | 3.083 | −0.0600 |
-| both_up | q35_4b_s_route | q35_4b_s_mdnorm | 8192 to 16384 | 7.060 | 0.1461 |
-| opposed | q35_4b_s_route | q35_4b_s_mdnorm | 16384 to 8192 | −1.742 | −0.3504 |
-| reweight | q35_4b_s_route | q35_4b_s_mdnorm | 16384 to 16384 | 2.235 | −0.1442 |
-| limit | q35_4b_s_mdnorm | q35_4b_s_mdnorm | 8192 to 16384 | 3.977 | 0.2062 |
-| limit | q35_4b_ctl_observe_s43 | q35_4b_ctl_observe_s43 | 8192 to 16384 | 4.730 | 0.2885 |
-| reweight | q35_4b_ctl_observe_s43 | q35_4b_ctl_dnorm_s43 | 8192 to 8192 | 2.736 | −0.0764 |
-| both_up | q35_4b_ctl_observe_s43 | q35_4b_ctl_dnorm_s43 | 8192 to 16384 | 6.583 | 0.1248 |
-| opposed | q35_4b_ctl_observe_s43 | q35_4b_ctl_dnorm_s43 | 16384 to 8192 | −1.994 | −0.3649 |
-| reweight | q35_4b_ctl_observe_s43 | q35_4b_ctl_dnorm_s43 | 16384 to 16384 | 1.853 | −0.1637 |
-| limit | q35_4b_ctl_dnorm_s43 | q35_4b_ctl_dnorm_s43 | 8192 to 16384 | 3.847 | 0.2012 |
-| limit | q35_4b_ctl_observe_s44 | q35_4b_ctl_observe_s44 | 8192 to 16384 | 5.561 | 0.2755 |
-| reweight | q35_4b_ctl_observe_s44 | q35_4b_ctl_dnorm_s44 | 8192 to 8192 | 3.008 | −0.0668 |
-| both_up | q35_4b_ctl_observe_s44 | q35_4b_ctl_dnorm_s44 | 8192 to 16384 | 7.382 | 0.1610 |
-| opposed | q35_4b_ctl_observe_s44 | q35_4b_ctl_dnorm_s44 | 16384 to 8192 | −2.553 | −0.3423 |
-| reweight | q35_4b_ctl_observe_s44 | q35_4b_ctl_dnorm_s44 | 16384 to 16384 | 1.821 | −0.1145 |
-| limit | q35_4b_ctl_dnorm_s44 | q35_4b_ctl_dnorm_s44 | 8192 to 16384 | 4.374 | 0.2278 |
-| limit | q35_9b_s_route | q35_9b_s_route | 8192 to 16384 | 5.552 | 0.2565 |
-| reweight | q35_9b_s_route | q35_9b_s_mdnorm | 8192 to 8192 | 2.471 | −0.0413 |
-| both_up | q35_9b_s_route | q35_9b_s_mdnorm | 8192 to 16384 | 6.727 | 0.1585 |
-| opposed | q35_9b_s_route | q35_9b_s_mdnorm | 16384 to 8192 | −3.081 | −0.2979 |
-| reweight | q35_9b_s_route | q35_9b_s_mdnorm | 16384 to 16384 | 1.175 | −0.0981 |
-| limit | q35_9b_s_mdnorm | q35_9b_s_mdnorm | 8192 to 16384 | 4.256 | 0.1998 |
-| limit | q35_9b_ctl_observe_s43 | q35_9b_ctl_observe_s43 | 8192 to 16384 | 6.002 | 0.2476 |
-| reweight | q35_9b_ctl_observe_s43 | q35_9b_ctl_dnorm_s43 | 8192 to 8192 | 2.616 | −0.0147 |
-| both_up | q35_9b_ctl_observe_s43 | q35_9b_ctl_dnorm_s43 | 8192 to 16384 | 7.083 | 0.1802 |
-| opposed | q35_9b_ctl_observe_s43 | q35_9b_ctl_dnorm_s43 | 16384 to 8192 | −3.386 | −0.2623 |
-| reweight | q35_9b_ctl_observe_s43 | q35_9b_ctl_dnorm_s43 | 16384 to 16384 | 1.081 | −0.0674 |
-| limit | q35_9b_ctl_dnorm_s43 | q35_9b_ctl_dnorm_s43 | 8192 to 16384 | 4.467 | 0.1949 |
-| limit | q35_9b_ctl_observe_s44 | q35_9b_ctl_observe_s44 | 8192 to 16384 | 6.054 | 0.2684 |
-| reweight | q35_9b_ctl_observe_s44 | q35_9b_ctl_dnorm_s44 | 8192 to 8192 | 3.047 | −0.0231 |
-| both_up | q35_9b_ctl_observe_s44 | q35_9b_ctl_dnorm_s44 | 8192 to 16384 | 7.159 | 0.1694 |
-| opposed | q35_9b_ctl_observe_s44 | q35_9b_ctl_dnorm_s44 | 16384 to 8192 | −3.007 | −0.2915 |
-| reweight | q35_9b_ctl_observe_s44 | q35_9b_ctl_dnorm_s44 | 16384 to 16384 | 1.105 | −0.0991 |
-| limit | q35_9b_ctl_dnorm_s44 | q35_9b_ctl_dnorm_s44 | 8192 to 16384 | 4.111 | 0.1924 |
+| MATH | MedMCQA | 2/4 | 2/4 | 0 | 4/4 |
+| MedMCQA | MATH | 1/4 | 1/4 | 0 | 4/4 |
+| MATH | MedQA | 2/4 | 2/4 | 0 | 4/4 |
+| MedMCQA | MedQA | 4/4 | 4/4 | 0 | 4/4 |
+| MATH | Fixed model | 4/5 | 4/5 | 0 | 5/5 |
+| Fixed model | MATH | 2/5 | 3/5 | 2 | 3/5 |
+| MATH | Logic | 2/5 | 2/5 | 0 | 5/5 |
+| Logic | MATH | 1/5 | 1/5 | 0 | 5/5 |
 
-Source data · [limits.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/limits.csv)
+Source data · [transfer_summary.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/transfer_summary.csv)
 
-**Allowing both to change.** Each size and seed supplies four evaluations, crossing the two weighting rules with both limits. We use the six distinct pairs among them. We hide the cap values and require the predictor to recover both directions, allowing either factor to stay fixed (Appendix E).
+For logic we fit each row of [Mohamadi et al. (2026)](https://arxiv.org/abs/2511.11500v3), Figure 1 by least squares in the evaluation cost, using the intercept and negative slope. Each fitted utility rounds to the reported precision. The same check on greedy MATH (their Table 5) misses two rows, so we omit that transfer.
 
-**Table 7.** **Adding length improves the joint score from 33 to 45 of 54.** Entries count predictions with both directions right. The last column gives the central 95% range for the combined result under question resampling. The last row uses 62 additional checkpoints from the same study.
+## B. Sharpness and verification of the filter construction
 
-| Change | Pairs | Scores | Lengths | Both | Range |
+**Construction for Proposition 1.** Set uᵢⱼ=min(h ≤ i) pₕⱼ and R=1−εₘᵢₙ. We construct nested visible masses xᵢⱼ with xᵢⱼ≤ uᵢⱼ and row totals sᵢ=min(R,Σⱼ  uᵢⱼ). Work backwards. At the last row fill any cells up to their capacities until their sum reaches sᵢ. In earlier rows first retain every later mass, then fill up to sᵢ. Both the capacities and the target total can only grow as we work backwards, so this always succeeds.
+
+The common population hides R−sᵢ at setting i. By definition of εₘᵢₙ this is at most the observed hidden mass 1−Σⱼ  pᵢⱼ. Subtracting the constructed population therefore leaves nonnegative cells totaling εₘᵢₙ at every setting. Couple those residual rows arbitrarily. For each visible type, assign its successive drops scores strictly between successive cutoffs. Initially hidden and finally retained slots take the two extremes. With integer counts every fill can be integral. This is a finite instance of extending partial observations to a joint distribution ([Alexander Torgovitsky, 2019](https://doi.org/10.3982/QE634)). The code compares the formula to exhaustive histories for two or three returned types in small populations.
+
+**Measurement precision.** For the medical panels Table 7 subtracts rounded wrong rates from rounded coverage to obtain C. This can differ by 0.01 point from rounding the synthetic correct rate directly, as at MedMCQA costs 0 and 2. Otherwise use C,W as printed. Define abstention as the residual. Some rows sum to 99.99% at their printed precision. The two middle cutoffs on the confidence model each give 13.3% by residual, while the directly printed values in Figure 1 differ by 0.1 point. Using the latter gives ten correct orders. We intersect the probability simplex with each display interval, extending half a last digit on either side. For each cost, the smallest and largest possible utility occur at vertices. Comparing the best possible target with the worst alternatives and conversely bounds regret. This retains all six unique correct labels across the three specialist panels. These calculations address rounding only.
+
+**Known filter control.** The confidence model in Figure 1 also needs zero exceptions. A [finite example](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/finite.csv) fits the rounding cells. Across all continuous values in those cells, only costs 2 and 5 permit an increase. At 2 the true correct and wrong rates must reach at least 80.90 and 5.80 points, since printed abstention is 13.2%. At 5 the respective upper limits are 80.95 and 5.85. Total coverage cannot increase, so at most one type can rise, by at most 0.05 point. The authors give sixteen draws per question without specifying whether the same draws were reused across cutoffs.
+
+**Question constraints.** For each panel let a cohort contain n questions that first reach eight hidden slots at setting k. At most 7n slots can have disappeared before k and at most 8n remain visible at k. Distribute these early and late slots separately in round-robin order. Each question receives at most seven early and eight late slots. Fill the remaining positions with slots that disappear at k. In the last cohort, which never qualifies, hide at most seven per question over the entire sequence.
+
+We used a small integer feasibility program to assign counts by cohort, grade and number of settings survived. At each setting we require a feasible integer pair of correct and wrong counts, including the displayed accuracy among answered attempts. On each cumulative qualifying set, the initial correct and wrong totals must lie strictly inside their respective rounding cells. A separate verifier reconstructs the individual questions and recomputes all summaries without an optimizer.
+
+**Adding the format flag.** In the MATH example, mark two continuously wrong slots as format errors at every setting. Mark another 41, 41 and 560 as format errors until they disappear at costs 5, 2 and 1 respectively. This gives 644, 84, 43, 2 and 2 errors. Mark thirteen other continuously wrong slots as malformed only at 10. The final count rises to 15 while all coarse measurements remain unchanged. No assumption about independence enters this finite construction.
+
+We treat the sixteen slots as common across thresholds only to exhibit a possible joint arrangement. The authors evaluated different policies. Their published rates supply no covariance across policies. In particular the reversal in format errors is not a paired significance test.
+
+## C. Calibration error and a worked example of the filter test
+
+For confidence S and correctness indicator Y, measure calibration error by the mean of |Pr(Y=1 | S)−S|. Decide ties independently of the grade given the score.
+
+**Block calculation.** Group slots by when they first disappear. If group b has mass m(b), correct fraction a(b) and allowable score interval J(b), its contribution to absolute calibration error is at least m(b) times the distance from a(b) to J(b), by convexity. Use adjacent cutoffs as endpoints and one as the final upper limit. Give initially hidden answers grade and score zero. For each other block approach the nearest point from inside its interval. The sum is therefore sharp as an infimum.
+
+**Table 9.** **Small mean calibration errors can hide a large local discrepancy.** All entries are in percentage points. Mean and Worst group are infima at the specified cutoffs. Rounding gives a display envelope for the mean, rounded to three decimals. Free cuts fits an ordered score with unknown cutoff locations. Finite mean uses the constructed populations.
+
+| Panel | Mean | Rounding | Worst group | Free cuts | Finite mean |
 | --- | --- | --- | --- | --- | --- |
-| Weighting only | 18 | 18 | 16 | 18 | [15, 18] |
-| Limit only | 18 | 7 | 12 | 15 | [8, 16] |
-| Weighting and higher limit | 9 | 6 | 5 | 6 | [6, 9] |
-| Weighting and lower limit | 9 | 2 | 9 | 6 | [5, 8] |
-| All pairs | 54 | 33 | 42 | 45 | [37, 50] |
-| Other models, limit only | 62 | 18 | 43 | 38 | [23, 57] |
+| MATH | 0.477 | 0.472–0.482 | 23.48 | 0.148 | 0.477 |
+| MedMCQA | 0.350 | 0.335–0.365 | 1.07 | 0.000 | 0.362 |
+| MedQA | 0.910 | 0.895–0.925 | 1.84 | 0.000 | 0.913 |
 
-Source data · [limits_summary.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/limits_summary.csv)
+Source data · [calibration.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/calibration.csv)
 
-On those 62 models the combined rule recovered every cap increase but also inferred 24 spurious changes in weighting. This motivates matching the cap whenever possible.
+For adjacent costs l<h, let c,w be the losses of correct and wrong mass. Keeping the block at l requires c≥ lw, and rejecting at h requires c≤ hw. These are exactly the comparisons between adjacent policies. Compare the final block with universal abstention. A nested panel therefore admits perfect calibration exactly when every row maximizes utility at its own cost. Adjacent blocks tied at a boundary have equal correct fractions and permit randomized retention.
 
-## E. Joint prediction and the effect of changing size
+For the rounding envelope we bound the larger of zero, (lw−c)/(1+l) and (c−hw)/(1+h) for each block over adjacent display cells. Omit the last expression for the retained group. For unknown cutoffs, minimize weighted absolute deviation from a nondecreasing sequence of block accuracies. We solve the finite problem over observed accuracies, since a weighted median minimizes absolute deviation on a constant segment. Small strictly ordered perturbations give the infimum.
 
-### E.1 Crossing an intervention with a generation limit
+**Table 10.** **The largest combined excess is eight points.** Granite on MedMCQA with random supervised examples before RL ([Jha et al., 2026](https://arxiv.org/abs/2601.20126v1), Table 4). Each excess subtracts the smallest rate so far for that outcome. The six increasing abstention rates give 15 correctly ordered pairs.
 
-At each size we average profiles across the three student seeds separately for each of four states. A state specifies unit or adaptive weighting and a low or high cap. For each ordered pair of distinct states, we average the corresponding difference over the two training sizes. These 12 vectors plus zero form the alternatives. We normalize each channel by the root mean square of the norms of the 12 training differences for that channel.
+| Abstention reward | −0.50 | −0.40 | −0.25 | −0.20 | −0.10 | 0.00 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Correct | 39.0 | 31.0 | 39.0 | 28.0 | 20.0 | 13.0 |
+| Wrong | 58.0 | 56.0 | 40.0 | 34.0 | 38.0 | 14.0 |
+| Abstain | 3.0 | 13.0 | 21.0 | 38.0 | 42.0 | 73.0 |
+| Correct above minimum | 0 | 0 | 8 | 0 | 0 | 0 |
+| Wrong above minimum | 0 | 0 | 0 | 0 | 4 | 0 |
+| Sum of excesses | 0 | 0 | 8 | 0 | 4 | 0 |
 
-At the remaining size we test each of six unordered pairs once per seed. We orient weighting changes toward adaptive and cap-only changes toward the higher cap. The alternatives include both directions. Reversing a pair negates the observed vector and gives no new evidence. A prediction is correct if the nearest vector agrees on the sign of each change, including zero. Ties that disagree on either sign are unresolved. A higher limit can therefore be correctly detected while a spurious training change still makes the joint prediction wrong.
+Source data · [replication_rows.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/replication_rows.csv) · [replication.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty/results/replication.csv)
 
-When the only alternatives were a switch at 16K and more tokens with no switch, a simple rule distinguished all 27 cases. It predicted more tokens if the mean log length ratio was positive. This rule fails to describe the full problem, where both factors can change together. In the full comparison, lengths alone recovered the cap direction in 54 of 54 cases and both directions in 42. The combined method got both right in 45. On the additional 62 checkpoints it detected every cap increase and falsely inferred a simultaneous switch to unit in 12 and to adaptive in 12.
+**Second study.** For [Jha et al. (2026)](https://arxiv.org/abs/2601.20126v1), subtracting r and dividing by 1−r gives λ=(1+r)/(1−r) for the accuracy component. Only cost 1 overlaps the first grid. Eight of 30 rows miss 100% by more than rounding permits. At r=−0.70 their Table 6 prints 28.0% correct, 58.0% wrong and 18.0% abstention, totaling 104.0%. Use printed abstention for ranks and the 14.0% residual for filtering. For shortfalls, subtract 0.05 point per rate, floor at zero and allocate remaining mass arbitrarily. For the excess, add 0.05 per rate and remove excess mass arbitrarily. Comparing lower rates with earlier upper rates and conversely bounds the deficits. No sampling variation enters this calculation.
 
-### E.2 When two sizes are withheld
+## D. Marker observations, sharpness and sampling
 
-We next learned all 13 alternatives on one size and compared the other two. The test cap stayed fixed within each pair but was hidden from the classifier. We included both caps. For the 36 pairs with the same weighting rule the combined method wrongly called a switch in every case. It got the training direction right for 18 of 36 actual switches, always favoring adaptive. After subtracting the difference between initial checkpoints, the corresponding scores were 27 of 36 unchanged and 30 of 36 switches. Both directions, including the unchanged cap, were correct in 57 of 72 cases. Only four had both directions correct without subtraction.
+**Data.** We reuse 7,104 numerical coding records from three earlier OpenBench experiments. The [initial 96](https://github.com/BrandeisPatrick/openbench/tree/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/shift) include 384 replies per release across six releases, plus 96 per release with thinking disabled on 24 problems for 4.8 and 5. On the [matched 96](https://github.com/BrandeisPatrick/openbench/tree/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/confirm), four releases each contribute 384 replies at the assigned placement and 384 at the opposite placement. The [other 48](https://github.com/BrandeisPatrick/openbench/tree/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/delivery) contribute 96 per release at each of four settings. The main settings use low effort, adaptive thinking except on 4.5, and a single user request. No additional inference was performed.
 
-In Figure 1 we instead fix and disclose the cap. This removes the need to infer it and lets us test reference choices under a common, known limit.
+The existing [marker rule](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/delivery/parse.py) searches the trimmed string for a Python definition keyword, a name and the opening parenthesis, allowing an asynchronous declaration. It need not be executable. No interior character of the pattern can be an opening parenthesis, so extending a reply cannot create an earlier match ending after the one already visible. We use all missing markers and refusals as unknowns. We discard the lengths of unfinished prefixes, which could further constrain completions.
 
-**Table 8.** **The companion adjustment is less reliable for the router.** At 16K, each percentage averages the fraction of correctly identified unchanged pairs and the fraction of switched pairs labeled with the exact direction. Always predicting no switch yields 50%. Raw uses the observed difference. Initial and Companion subtract their own differences.
+**Proof of Proposition 2.** For any completed probability vectors, total variation is the sum of coordinatewise maxima minus one, or one minus the sum of minima. These identities give the two bounds. If the observed maxima sum to at most one, fill both vectors to those maxima and put the remainder on no marker. Otherwise, increase each vector toward those maxima until its total is one, leaving all maxima unchanged. To maximize distance, put missing masses on different coordinates where each vector is already at least as large as the other. The additional no-marker coordinate, initially zero on both sides, resolves one-sided dominance. No minimum increases.
 
-| Target | Raw | Centered | Two caps | Initial | Companion |
+**Table 11.** **Missing observations and sampling variation answer different questions.** Count is out of 384 per release. Position and Plus fence give possible empirical distances in points, the latter also distinguishing openings with a Markdown fence. The last two columns give nominal simultaneous 95% lower limits for position across each family of contrasts.
+
+| Opus change | Count | Position | Plus fence | 3 contrasts | 57 contrasts |
 | --- | --- | --- | --- | --- | --- |
-| Single teacher | 13.9 | 30.6 | 52.8 | 83.3 | 86.1 |
-| Integration | 13.9 | 25.0 | 33.3 | 61.1 | 77.8 |
-| Router | 11.1 | 25.0 | 30.6 | 22.2 | 52.8 |
-| Weights | 25.0 | 41.7 | 41.7 | 72.2 | 100.0 |
+| 4.7 → 4.8 | 237 | 61.7 | 69.3 | 44.0 | 38.9 |
+| 4.8 → 5 | 84–93 | 21.9–24.2 | 21.9–24.2 | 7.3 | 3.4 |
+| 5 → 5.5 | 68–78 | 17.7–20.3 | 17.7–20.3 | 3.0 | 0.0 |
 
-Source data · [access_summary.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/access_summary.csv)
+Source data · [positions.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/censoring/results/positions.csv) · [events.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/censoring/results/events.csv) · [fence.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/censoring/results/fence.csv)
 
-For each three-class problem we test all nine combinations of two endpoint labels per size pair, including three with no change. The six ordered differences at the training size and zero supply the templates. Centered removes the mean of each six-element channel. Two caps measures how each endpoint responds to the higher cap, then differences those responses.
+**Conditional sensitivity.** For each of the 14 nonempty, proper subsets of the four bins, let Xᵢ be the visible fraction inside the subset on release A plus the visible fraction outside it on B minus one, averaged over the replies for problem i. Averaged across problems, its expectation cannot exceed the pooled latent distance. For candidate bound b≥0, average the product below over t=0.1,0.2,…,0.9.
 
-## F. Robustness to features and the sampling budget
+For each t, multiply the factors 1 + t(Xᵢ − b)/(1 + b) across problems.
 
-**Offsets.** For an unadjusted score s, a correct no-switch prediction needs an offset between s−0.5 and s+0.5. A switch to adaptive needs an offset below s−0.5 and the reverse above s+0.5. Table 2 intersects these restrictions. Using the mean score of the eight comparisons with the other two seeds gave 36/36 at 16K and 35/36 at 8K. At each seed the four-score mean equals the midpoint in Section 5. We then removed all adaptive-to-unit switches and centered the remaining scores across all three seeds per size pair. This gave 20/27 at 16K. Removing the opposite direction instead gave 22/27. The companion retained 27/27 in both subsets.
+With independent problems and average expected contrast at most b, each product has expectation at most one by independence and the arithmetic–geometric mean inequality. Invert the decreasing mixture at 14K/0.05 for K contrasts by Markov's inequality and a union bound ([Waudby-Smith and Ramdas, 2022](https://arxiv.org/abs/2010.09686v7)). Problems can have different means. The simultaneous 95% guarantee assumes a fixed analysis and independent problems. Shared prompts or batches may induce dependence, and the marker was chosen after inspection. We report nominal limits only. The 57 comparisons cover 23 release contrasts, 14 comparisons of draws, four on the 24-problem subset, and 16 changes in prompt or budget.
 
-**Seeds.** Fitting on each seed alone with early imitation gave 36/36 at 16K and 34, 33 and 32 at 8K. Pairing different seeds across endpoints and fitting on all three gave 72/72 and 69/72. Both rotations of the other seed in Figure 1 gave identical counts at 16K. These checks reuse the same runs. Both labeled scores in Figure 2 used seed 44.
+## E. What changes when the prompt must match?
 
-### F.1 Which measurements carry the prediction?
+The calculation in Section 6 could pair an early marker on a math problem with an early marker on an unrelated problem. To prevent this, we repeat Proposition 2 within each of the 192 prompts and sum the counts. Each prompt specifies the problem, instruction and placement. This is a post hoc check on the same data.
 
-**Table 9.** **Omitting mathematics costs more than omitting either other domain.** Correct out of 36 with the early-imitation companion. Ranges are the middle 95% of question resamples at each cap.
+**Table 12.** **Matching by prompt raises the minimum disagreement, even within a release.** Pooled and Within show the range of minimum mismatch counts over completions, out of 384 replies per arm. Repeat compares the two draws of the earlier release on 192 prompts. Score is the agreement contrast below, multiplied by 100. The last two columns give nominal simultaneous 95% lower limits in points for average within-prompt total variation.
 
-| Available information | 16K | Range | 8K | Range |
+| Opus change | Pooled /384 | Within /384 | Repeat /192 | Score ×100 | 3 tests | 15 tests |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4.7 → 4.8 | 237 | 253 | 16 | 44.0 | 33.3 | 31.4 |
+| 4.8 → 5 | 84–93 | 195–204 | 72 | 22.3–24.9 | 13.3 | 11.8 |
+| 5 → 5.5 | 68–78 | 194–204 | 46–54 | 22.7–25.4 | 12.9 | 11.3 |
+
+Source data · [within.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/censoring/results/within.csv) · [agreement.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/censoring/results/agreement.csv)
+
+For 4.8 and 5 the minimum rises from 84 to 195. But two draws of 4.8 alone disagree on 72 of 192 prompts. With so few draws, empirical histograms can differ substantially by chance. The two counts use different denominators, so their difference cannot measure the effect of the release.
+
+**Use repeats to measure agreement.** For one prompt, let A₁,A₂ and B₁,B₂ be independent draws of the full position bin from the respective release distributions p and q. Include the no-marker category. With I the indicator function, average agreement within releases and subtract agreement between releases.
+
+S is half the sum of the two within-release match indicators minus one quarter of the sum of the four between-release match indicators.
+
+This is half an unbiased squared maximum mean discrepancy statistic with the equality kernel ([Gretton et al., 2012](https://jmlr.org/papers/v13/gretton12a.html)). Under independent draws, expected within-release agreement equals the average sum of squared probabilities. Expected cross-release agreement is their inner product. Hence
+
+The expected score is half the sum of squared differences in bin probabilities. It cannot exceed the total variation on that prompt.
+
+The expectation vanishes for equal distributions. The realized score can be negative. For missing markers, exhaust every joint assignment of the four outcomes on that prompt and keep the smallest and largest scores. The minimum cannot exceed the score for the unobserved completion. Averaging these minima across prompts therefore gives a statistic whose expectation is at most the average within-prompt total variation.
+
+**Sensitivity.** Average the two prompt minima per problem. Their range is [−0.5,1], so we use the product in Appendix D with denominator 0.5+b. With one score per contrast the inversion threshold is K/0.05. We use the three matched transitions and separately all fifteen eligible two-draw comparisons. The latter include eleven release changes across three placements or panels and four comparisons in the thinking subset. These calculations require independent draws within prompts as well as independent problems. The data do not establish either assumption. The target here is the average distance across prompts. A positive limit conditional on these assumptions still leaves the training method unresolved.
+
+## F. Supplementary tests of training domains
+
+Can accuracy gains identify what was emphasized when the learning method changes? We tested this question in a separate set of open models with documented post-training.
+
+**Data.** We used the public [evaluation records](https://github.com/LiXin97/DN-MOPD/tree/7a973203a765f6d54ec6e5457debd5015f90b667/reproduce) of [Li et al. (2026)](https://arxiv.org/abs/2609.35347v1). At each of 2B, 4B and 9B, three Qwen3.5 specialists learned by reinforcement on math, coding or instruction following. Each then supplied feedback to an 80-update student trained by on-policy distillation on a common mixture of prompts at that size. The nine students are the targets. For each held-out size we use experts from the other two. We do not impose known class counts on the predictions.
+
+Average per-question correctness over draws, then average within a suite and equally over the two suites for each domain. Math uses AIME 2025 and 2026 (30 questions each, 64 draws). Code uses LiveCodeBench v5 and v6 (167 and 175 questions, six draws). Instructions use IFEval and IFBench (541 and 300 questions, sixteen draws). We repeat at output limits of 16,384 and 8,192 tokens.
+
+**Table 13.** **The clearest signal comes from the specialties themselves.** The first three rows predict the teacher of one student. The next two order student pairs. The last row counts false acceptance of mixed models as single-source. Ranges are the central 95% of 2,000 paired question resamples, conditional on these checkpoints.
+
+| Decision | 16K | Range | 8K | Range |
 | --- | --- | --- | --- | --- |
-| Accuracy only | 33 | [20, 34] | 36 | [26, 36] |
-| Lengths only | 36 | [31, 36] | 26 | [22, 31] |
-| Overall mean accuracy | 27 | [19, 33] | 36 | [24, 36] |
-| Overall mean log length | 29 | [22, 33] | 23 | [15, 25] |
-| Remove overall means | 35 | [26, 36] | 34 | [23, 36] |
-| Omit mathematics | 19 | [10, 25] | 12 | [10, 20] |
-| Omit code | 36 | [28, 36] | 35 | [26, 36] |
-| Omit instructions | 36 | [29, 36] | 36 | [31, 36] |
-| Hold out seed and second suites | 35 | [25, 36] | 34 | [26, 36] |
-| Hold out seed and first suites | 35 | [25, 35] | 29 | [23, 33] |
+| Raw accuracies | 3/9 | 3–4 | 4/9 | 3–5 |
+| Largest gain | 7/9 | 6–9 | 8/9 | 7–9 |
+| Closest gain profile | 8/9 | 6–8 | 9/9 | 8–9 |
+| Order from other tasks | 3/9 | 2–7 | 6/9 | 3–7 |
+| Order from the two named tasks | 9/9 | 7–9 | 8/9 | 6–9 |
+| Mixed cases accepted as single | 14/18 | 6–18 | 17/18 | 5–18 |
 
-Source data · [companions.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/companions.csv)
+Source data · [isolated_summary.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/objectives/results/isolated_summary.csv) · [paired_summary.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/objectives/results/paired_summary.csv) · [abstention_summary.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/objectives/results/abstention_summary.csv)
 
-Single-channel tests use only accuracy or length. Overall means reduce each observation to one number. The last two rows exclude the target seed from fitting and also hold out one suite per domain. The first suites are AIME 2025, LiveCodeBench v5 and IFEval. The second are AIME 2026, LiveCodeBench v6 and IFBench. Domain order is fixed.
+**Prediction.** Average the experts' three-dimensional profiles by specialty over the two calibration sizes. Assign the closest profile by Euclidean distance. Subtracting the matched initial model from each profile improves the score. The largest gain alone is competitive. On six single-teacher students in two prompt mixtures of [Sun et al. (2026)](https://arxiv.org/abs/2609.23697v4), both rules recover every label using the Qwen experts for calibration.
 
-### F.2 Subsampling from recorded outputs
+**Do unrelated tasks carry the signal?** For each domain pair contrast expert accuracies question by question. Multiply by the corresponding student contrast after subtracting each contrast's suite mean. Average the products as above. Positive means the true order wins over its reversal. At 16K, when both candidate domains are removed, 1,809 of 2,000 permutations of question identity on the student side equal or exceed the three correct orders. This is a diagnostic for question alignment. Questions need not be exchangeable.
 
-Each repetition uses 25 questions per suite, sampled without replacement and shared across models. We draw from recorded test counts without replacement using the hypergeometric distribution. Each checkpoint and question contributes the same draw subset to every contrast. Subsets are independent across models. Calibration stays fixed.
+Finally, require a gap between the two largest gains at least as large as the smallest gap among calibration experts. At 16K this accepts eight single-teacher students, seven correctly labeled. It also accepts fourteen of eighteen mixed controls, including students and weight merges. The single-teacher task does not justify assuming that an unknown model has one teacher.
 
-With early imitation, accuracy alone averaged 37.6%, 42.3%, 49.0% and 53.8% correct for one, two, four and six draws per question. Keeping all draws on those problems (4,300 calls per checkpoint) gave 76.5% with accuracy and 95.3% after adding length. Lengths are unavailable for draw subsets.
+**What if the number of domains is unknown?** On all seven nonempty combinations of math, code and puzzles reported by [Li et al. (2025)](https://arxiv.org/abs/2507.17512v1), Table 12, score each candidate set by the sum of its domain gains divided by the square root of its size. Maximizing this score identifies two sets. Comparing just the nine pairs that add one subject to a nonempty set, the largest gain names the addition in every case. Even the strictest gain cutoff preserving all nine calls falsely flags 14 of 24 ordered changes of dataset within a domain. The [complete analysis](https://github.com/BrandeisPatrick/openbench/tree/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/objectives) reports four of four mixtures after fitting scales to the same grid, but only five of ten additional single-domain cases.
 
-The equal-call comparison (Appendix G) uses five draws per question plus a sixth on 110 random questions. Keeping every draw on five questions per suite instead assigns 640 of 860 calls to math, up from about 287. Expected output volume rises from 4.88 to 5.84 million tokens per checkpoint, averaged over 18 targets and three companions.
+Related controls change specialists and model families ([Wu et al., 2026](https://arxiv.org/abs/2608.27409v2), [Wang et al., 2026](https://arxiv.org/abs/2602.12566v4), [Hua et al., 2026](https://arxiv.org/abs/2612.32062v1)). Restoring a learned prompt on a fixed backbone ([Zhang et al., 2026](https://arxiv.org/abs/2611.27376v2)) produces the largest gain in the restored domain in three of four comparisons in the original order and two of four in the reverse order. A domain gain alone does not locate the intervention in the weights.
 
-We sample cap hits separately from grades. With the companion on all 1,243 questions, cap incidence alone gave 36/36 at 16K, 30 at 8K and 28 when fitting at 16K and testing at 8K.
+## G. Supplementary tests of weighting and pretraining
 
-## G. What can an observer measure in practice?
+**Known intervention.** In [Li et al. (2026)](https://arxiv.org/abs/2609.35347v1), Appendix C.6 the math multiplier can be 1 or 2 and the instruction multiplier 0.25 or 1, with the code multiplier fixed. At both 2B and 4B we compare the four edges of that square, oriented toward an increase. On the other size, estimate the mean change in accuracy across the three domains for each increase. At 16K the nearest vector identifies all eight changes. So does predicting math when math improves and instruction otherwise. The largest positive gain gives five of eight.
 
-**An alternative without a companion.** We examined the 60 AIME questions with 64 draws each after seeing the effect of dropping math.
+Allow either sign by adding the negatives of the two mean vectors. Adding a zero vector for no change yields six of eight correct, with eight false changes on 24 directed seed pairs. These use the two sizes and three seeds under each of two rules, with each unordered pair counted both ways. Adding sums and differences for simultaneous changes identifies two of four diagonal moves. These comparisons are exploratory and share training runs.
 
-**Table 10.** **Cap rates alone recover 32 of 36 comparisons without a reference at 16K.** Raw uses only the target pair after calibration. Adjusted also uses early imitation. Each test needs a labeled third size.
+**Rule versus emphasis.** A separate comparison uses unit and adaptive weighting. Both choose teachers by prompt domain. At each update the adaptive rule divides the pooled standard deviation of token feedback by the per-domain standard deviation and clips the resulting multiplier to [0.25,4]. The authors already show that fixed multipliers can yield similar gains. We ask how often a switch between the two main rules can be recognized when size also changes.
 
-| AIME only | Raw 16K | Adjusted 16K | Raw 8K | Adjusted 8K |
+**Table 14.** **A matched reference changes the diagnosis.** Counts at 16K on 36 comparisons of 18 checkpoints. Same gives correct no-switch calls. Direction requires the right switch direction. The last row changes weighting in the reference itself. Ranges resample questions.
+
+| Correction | Same / 18 | Direction / 18 | Total / 36 | Range |
 | --- | --- | --- | --- | --- |
-| Two accuracies | 9 | 35 | 9 | 36 |
-| Two lengths | 24 | 36 | 18 | 33 |
-| Two cap rates | 32 | 36 | 27 | 28 |
-| Scores and lengths | 9 | 36 | 12 | 36 |
+| No reference | 0 | 9 | 9 | 9–12 |
+| Initial checkpoints | 12 | 14 | 26 | 18–31 |
+| Same early imitation | 18 | 18 | 36 | 29–36 |
+| Unit to adaptive reference | 1 | 9 | 10 | 9–14 |
 
-Source data · [math_features.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/math_features.csv)
+Source data · [centering.csv](https://github.com/BrandeisPatrick/openbench/blob/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/identify/results/centering.csv)
 
-The six-suite combined score with the companion gained four decisions over raw AIME cap rates at 16K. The paired resampling range was [−3,12]. Cap rates transferred poorly to science (Appendix H).
+For each pair of sizes, cross the two rules at each of three matched training seeds. At the third size, estimate the adaptive-minus-unit difference over six accuracies and separately six log mean response lengths. Subtract a reference change from the observed change. Project each corrected vector onto its calibration difference, dividing by that difference's squared norm. Average the coefficients and round to the nearest of −1,0,1. A reference pair trained with the same early teacher imitation at both sizes gives 36/36. With that reference, length on AIME 2026 alone ties the full score. Replacing the adaptive run with either constant multipliers or frozen initial multipliers triggers all six switch calls per replacement. Both would be mistaken attributions of adaptation. Fitting directly to distinguish fixed from adaptive on seed 42 gives at most 7/12 and 6/12 with this score, even allowing the best shift in hindsight. Always calling no switch gives 6/12.
 
-**One exam.** We [checked each suite separately](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/baselines.csv). With the companion, log mean length on AIME 2026 alone gave 36/36 at 16K and 32/36 at 8K. The other five suites gave 10 to 33 correct at 16K. Both the AIME 2026 length and raw AIME cap rules falsely attributed all six switches per fixed substitute to adaptive weighting at 16K.
+**Why the starting model matters.** In the Pythia comparison of [Lu et al. (2026)](https://arxiv.org/abs/2607.25063v1), Tables 11 and 13, the same preference training lowers overall refusal by 25.3 points after a web continuation but 10.5 after a safety continuation. The branches differ in the last 500 million pretraining tokens. The comparison averages three seeds. A release number alone does not supply that control.
 
-**Table 11.** **Concentrating calls on fewer questions did little for accuracy alone.** Mean percentage correct over 36 comparisons, 2,000 subsamples at 16K and 860 calls per checkpoint. The 95% range is for early imitation. Always predicting no switch gives 50%.
-
-| Measurements | Items | Raw | Initial | Companion | Range |
-| --- | --- | --- | --- | --- | --- |
-| Accuracy only | 150 | 25.0 | 51.5 | 53.2 | [33.3, 75.0] |
-| Accuracy only | 30 | 25.3 | 49.5 | 52.7 | [33.3, 75.0] |
-| Cap incidence only | 150 | 74.1 | 48.9 | 88.7 | [63.9, 100.0] |
-| Cap incidence only | 30 | 72.9 | 49.2 | 87.8 | [66.7, 100.0] |
-| Mean lengths only | 30 | 54.1 | 60.5 | 89.5 | [72.2, 100.0] |
-| Accuracy and lengths | 30 | 27.4 | 61.3 | 72.6 | [50.0, 91.7] |
-
-Source data · [allocation.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/allocation.csv) · [volume.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/volume.csv)
-
-One allocation uses 150 questions with five or six draws each. The other uses 30 with more draws on math. Only the latter allows us to reconstruct lengths. A direct comparison requires 1,720 test calls, rising to 3,440 for the companion adjustment without caching. Both assume existing calibration.
-
-**Table 12.** **The same preference update can have different effects.** Decreases in refusal in points after direct preference optimization (DPO) from [Lu et al. (2026)](https://arxiv.org/abs/2607.25063v1), Tables 11 and 13, averaged over three seeds. Base skips further pretraining. Web and Safety use different data for the last 500 million tokens.
-
-| Outcome | OLMo Base | OLMo Web | OLMo Safety | Pythia Web | Pythia Safety |
-| --- | --- | --- | --- | --- | --- |
-| AdvBench | 21.6 | 11.7 | 8.4 | 10.0 | −0.3 |
-| BeaverTails | 36.7 | 33.0 | 27.8 | 32.7 | 11.6 |
-| XSTest-unsafe | 55.0 | 51.9 | 35.7 | 33.2 | 20.2 |
-| Overall | 37.8 | 32.2 | 24.0 | 25.3 | 10.5 |
-
-Source data · [pretraining.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/pretraining.csv)
-
-On Pythia, compare stopping after supervised training with adding DPO. Given the OLMo Web effect of 32.2 points, offsets between −9.2 and −5.6 relative to the supervised pair work. With OLMo Base, 37.8 exceeds the sum of the Pythia effects and no shift works. Rounding moves each inequality by at most 0.15 points. Uncertainty over further training runs remains unknown.
-
-## H. Transfer across training projects
-
-**Comparisons.** The direct test of multi-teacher on-policy distillation against mixed reinforcement learning uses the 4B and 8B Qwen3 pairs of [Wu et al. (2026)](https://arxiv.org/abs/2608.27409v2) and a Qwen3.5 9B pair from [Trung et al. (2026)](https://arxiv.org/abs/2611.23034v2). The latter project trains multimodal specialists. We measure only text. The merge test uses both Qwen3 sizes, Open-MOPD SmolLM3 ([Gao et al., 2026](https://arxiv.org/abs/2608.19098v1)) and three Qwen3.5 sizes ([Li et al., 2026](https://arxiv.org/abs/2609.35347v1)). For SmolLM3 we constructed a task-arithmetic merge with coefficient 0.6. For the latter three sizes we used a coefficient of one. The stage comparison uses [Lambert et al. (2024)](https://arxiv.org/abs/2411.15124v5) and [Team Olmo (2025)](https://arxiv.org/abs/2512.13961v2). The preference and final reinforcement stages start from different checkpoints and do not isolate the effect of one optimizer.
-
-**Openings.** We reanalyze 36,864 saved replies from 32 configurations to 48 shared problems, each posed as a solution, a program or a rewrite under two instructions with four draws per prompt. We truncate at 128 normalized characters from 64-token generations. Similarity averages prefix agreement, literal character-trigram cosine similarity and trigram cosine similarity after masking words and numbers. For each task we measure agreement between distinct draws and agreement across wordings. The change representation takes the two differences from the parent and adds half the unbiased squared maximum mean discrepancy ([Gretton et al., 2012](https://jmlr.org/papers/v13/gretton12a.html)) from that parent, per task.
-
-**Table 13.** **Ordering a known pair is easier than recognizing an isolated update in the merge test.** Single counts decisions on one checkpoint or update. Order forces one example of each label per pair. The last columns refit single predictions separately on each half of the questions.
-
-| Alternatives | Input | Single | Order | Half 1 | Half 2 |
-| --- | --- | --- | --- | --- | --- |
-| Student or mixed RL | Endpoint | 2/6 | 0/3 | 3/6 | 2/6 |
-| Student or mixed RL | Change | 3/6 | 1/3 | 4/6 | 3/6 |
-| Student or merge | Endpoint | 6/12 | 5/6 | 7/12 | 6/12 |
-| Student or merge | Change | 9/12 | 6/6 | 9/12 | 8/12 |
-| DPO or final RL | Endpoint | 2/4 | 0/2 | 2/4 | 2/4 |
-| DPO or final RL | Change | 4/4 | 2/2 | 4/4 | 4/4 |
-
-Source data · [opening_summary.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/opening_summary.csv) · [opening_predictions.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/opening_predictions.csv)
-
-We fit centroids on all other projects, averaging sizes within project before weighting projects equally. On the six student versus merge pairs the change rule got every ordering right. Replacing the three Li sum merges with averages at test time reduced this to four. When comparing endpoints across projects using only the six agreement features, subtracting the original parents gave 9 of 22 unchanged cases and 10 of 22 switch directions correct. The cross-project comparison does not reproduce the weighting result.
-
-**Earlier science questions.** A second panel contains 50,400 replies to 150 problems, four requests each and six draws on 14 configurations. We calculate the feature mean for each of ten topics and four requests, with both a direct and a parent-adjusted version. We use the two Qwen3 pairs and the multimodal pair for the mixed-RL test. For merges we replace the multimodal pair with SmolLM3. We hold out the entire test project.
-
-**Table 14.** **Cap incidence fails to separate the student from mixed RL.** Entries are correct labels out of six per column. Three raw decisions on the actual cap were ties and received no credit in the mixed-RL comparison. The 1,024-token deadline rescores the same 2,048-token generations.
-
-| Feature | RL raw | RL adjusted | Merge raw | Merge adjusted |
-| --- | --- | --- | --- | --- |
-| Cap at 2,048 | 2 | 3 | 3 | 3 |
-| Deadline at 1,024 | 3 | 3 | 3 | 4 |
-| Response length | 3 | 2 | 3 | 3 |
-| Accuracy | 4 | 3 | 3 | 3 |
-
-Source data · [science_summary.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/science_summary.csv)
-
-Weights, log probabilities and private reasoning are never inputs to these predictors. The public files contain numeric measurements. The underlying OpenBench replies remain private.
-
-## I. Forecasting, selection and reproduction
-
-**Menu.** Each Qwen3.5 size contributes the three single-teacher students, the uniform pool, the dynamic router, the ordinary label router and the domain-normalized label router. All seven use the published 80-update, seed-42 schedule. Every gain is relative to that size's initial model.
-
-**Table 15.** **Correct recipe labels do not guarantee the most accurate forecast.** Mean absolute errors in percentage points over 63 predictions per split, from three sizes, seven recipes and three domains. Each target size is held out of fitting.
-
-| Forecast | Forward error | Reverse error |
-| --- | --- | --- |
-| Inferred recipe | 1.85 | 2.08 |
-| True recipe | 1.75 | 2.23 |
-| Carry over the observed domain change | 1.68 | 1.68 |
-| Mean change across recipes | 2.46 | 2.52 |
-| Predict no change | 2.95 | 2.71 |
-
-Source data · [tuning.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/tuning.csv) · [forecast.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/forecast.csv) · [utility.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/utility.csv)
-
-We fit three-dimensional centroids to the first suites at the other two sizes, then identify the nearest recipe for each held-out student. We forecast its changes on the second suites using that recipe's mean changes at the two training sizes. The inferred labels were correct in 8 of 21 cases and in 10 when we reversed the suites. A tie falls back to the pooled mean. The carry-over rule uses the observed change at the test size in each domain. Its error minus the inferred-recipe error was −0.17 points [−0.85,0.45] in the forward split and −0.40 [−0.95,0.30] in reverse.
-
-**Table 16.** **A domain-specific choice at 2B came close to the best observed gain.** Means across three domains and two target sizes in percentage points. The reverse analysis swaps which suite informs the choice and which evaluates it. Values are rounded separately.
-
-| Selection rule | Gain | Regret | Reverse gain | Reverse regret |
-| --- | --- | --- | --- | --- |
-| Domain winner at 2B | 4.86 | 0.028 | 3.52 | 0.081 |
-| Matching teacher | 4.71 | 0.174 | 3.53 | 0.069 |
-| Overall winner at 2B | 4.12 | 0.762 | 2.12 | 1.479 |
-| Uniform choice | 2.28 | 2.601 | 1.49 | 2.112 |
-| Hindsight best | 4.88 | 0.000 | 3.60 | 0.000 |
-
-Source data · [tuning.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/tuning.csv) · [selection.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/selection.csv) · [utility.csv](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/results/utility.csv)
-
-We chose the 2B winner per domain and tested it on the second suite at each larger size. Both splits picked the corresponding teacher for math and code and adaptive weights for instruction following. Regret is the gain lost relative to the best candidate in hindsight. We average gains over ties. In the forward split only instruction following at 9B fell short, by 0.17 points. The gain over choosing the matching specialist was 0.15 points [−1.14,0.31]. The observed mean gap to the best candidate of 0.028 points is small relative to the range [0.016,1.597] from reselecting both the 2B recipe and the target winner on each question resample. Selection on noisy scores affects the hindsight comparator too.
-
-### I.1 Reproduction and availability
-
-The [experiment directory](https://github.com/BrandeisPatrick/openbench/tree/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify) contains all prediction tables, the [initial protocol](https://github.com/BrandeisPatrick/openbench/blob/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify/protocol.md), subsequent plans and an input manifest. The study uses OpenBench revision `2e915f0660`. Run `python -m experiments.identify` in its development environment to recompute the 54 tables offline. The [manuscript directory](https://github.com/BrandeisPatrick/manuscripts/tree/main/post-training) includes the figures, their underlying values and the build instructions.
-
-The adapted grade, token and truncation counts are from [Li et al. (2026)](https://arxiv.org/abs/2609.35347v1) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We include no third-party benchmark text. The available numeric inputs permit independent statistical reproduction. Inspection of the earlier response text requires the private archive. No new inference, optimization or proprietary model attribution was conducted in this reanalysis.
+**Reproduction.** The [analysis archive](https://github.com/BrandeisPatrick/openbench/tree/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments) contains the design sequence, data and verification code. The [earlier edition](https://github.com/BrandeisPatrick/manuscripts/blob/e121a61e3bbb2a7dacbb4088f314c2272fe3c015/post-training/paper.pdf) details the weighting analysis. All results here reuse published summaries or existing OpenBench measurements.

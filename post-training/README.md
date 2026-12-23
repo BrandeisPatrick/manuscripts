@@ -1,50 +1,49 @@
-# Calibrating Black-Box Tests for Changes in Post-Training
+# Can Black-Box Tests Distinguish Post-Training from Output Filtering?
 
-[Read the PDF](paper.pdf) · [Reflowable text with numerical figures](generated/paper.md) · [Study and data](https://github.com/BrandeisPatrick/openbench/tree/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify) · [Calibration check](https://github.com/BrandeisPatrick/openbench/tree/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify#can-any-correction-work)
+[Read the paper](paper.pdf) · [Reflowable text and figure values](generated/paper.md) · [OpenBench experiments](https://github.com/BrandeisPatrick/openbench/tree/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments)
 
-**Working paper, December 2026.** In a study of Qwen3.5 students, the starting models and teachers changed alongside size. Using a reference pair raised the score for recognizing a change in teacher weighting from 9/36 to 36/36. A single exam's mean answer length reproduced all 36 decisions with the same reference. Both scores detected all six changes for each of two fixed rules and falsely attributed them to adaptive weighting. For the combined accuracy and length score, even optimal offsets gave only 7/12 and 6/12 in direct tests of adaptive weighting against each fixed rule.
+**OpenBench working paper · December 2026**
 
-In a second project, a matched reference improved the primary comparison from 2/8 to 6/8. A score transferred from Qwen3.5 with a uniformly weighted reference trained on another prompt mixture got 23/24 across that study. Math accuracy alone made the same decisions. Selecting one teacher by prompt label also triggered a false attribution of adaptive weighting.
+A change in behavior can point to a training objective even when several procedures could have produced the same measurements. We study which explanations can be ruled out using numerical summaries of model replies.
 
-Both analyses are exploratory. The first reuses 18 target checkpoints and three offsets. The second reuses 12 profiles averaged over training seeds. We make no attribution about the training of a closed model.
+* **A known reward.** Abstention sorts five math specialists by the penalty for a wrong answer. A single population of fixed answers can match the reported rates and conditional summaries by changing only what it withholds. Counting malformed answers separately requires 13 exceptions in 40,608 slots. These are constructed counts compatible with published tables.
+* **A second training study.** In one six-setting sweep, abstention rises in all 15 pairwise comparisons. Correct answers also increase at one step. At the printed rates, filtering alone leaves at least 8% of the population unexplained.
+* **Frontier releases.** Even allowing all missing function markers to fall anywhere, the empirical distributions pooled over 96 problems differ by 21.9–24.2 points between Opus 4.8 and 5. Matching only identical prompts raises the minimum to 195 of 384 replies and amplifies sampling noise. On a different 48 problems, asking for code first puts both releases at the ceiling. These tests leave the underlying training method unresolved.
 
 ## Reading guide
 
 | Pages | Question |
 |---|---|
-| 1–3 | What can an observer infer about teacher weighting? Why do three corrections change so many decisions? |
-| 4–5 | When can a different reference help? What do the fixed alternatives and a second mathematics benchmark show? |
-| 6–7 | Can we select a reference without test labels? What transferred to a second training project? |
-| 8 | How can a developer use the test? What would justify applying it to a frontier release? |
-| 9–12 | Sources, measurement, conditional uncertainty, direct classification and the math-only explanation |
-| 13–15 | Changes to inference settings, feature sensitivity and sampling costs |
-| 16–18 | Pretraining branches, transfer tests on earlier replies and tuning decisions |
-
-A developer with pilot runs can [check three measured intervention effects](https://github.com/BrandeisPatrick/openbench/tree/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify#can-any-correction-work). It tests the order of outcomes, the distance between thresholds and the placement of those thresholds. It cannot supply missing training labels for anonymous model releases.
+| 1–2 | When does ranking rewards succeed, and when does recovering one cost fail? |
+| 3–5 | Can a filter reproduce the observations? How many exceptions does it need? |
+| 6–7 | Which comparisons survive arbitrary loss of a response suffix? |
+| 8 | What can developers do without knowing a private training recipe? |
+| 9–14 | Sources, proofs, reproducing the construction and sensitivity to sampling |
+| 15–16 | How well do labels transfer across open models, teachers and starting checkpoints? |
 
 ## Evidence
 
-[Li et al.](https://arxiv.org/abs/2609.35347v1) supplied the main training experiment, including the fixed alternatives. OpenBench adapted [their evaluation records](https://github.com/LiXin97/DN-MOPD/tree/7a973203a765f6d54ec6e5457debd5015f90b667/reproduce) into question-level success counts, token totals and cap hits under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The cross-project evaluation uses the [training results of Sun et al.](https://arxiv.org/abs/2609.23697v4), Tables 1 and 11. The pretraining illustration uses the published means of [Lu, Tang and Cavallaro](https://arxiv.org/abs/2607.25063v1), Tables 11 and 13. Earlier OpenBench experiments contribute numerical summaries of response openings and science answers.
+The analysis uses the published training experiments of [Mohamadi, Wang and Li](https://arxiv.org/abs/2511.11500v3) and [Jha et al.](https://arxiv.org/abs/2601.20126v1). OpenBench provides the [inverse reward tests and synthetic example](https://github.com/BrandeisPatrick/openbench/tree/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty), the [response truncation tests](https://github.com/BrandeisPatrick/openbench/tree/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/censoring) and [training-domain controls](https://github.com/BrandeisPatrick/openbench/tree/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/objectives). Opus measurements are numerical indicators from three existing collections. No new model inference was required. All analyses are retrospective.
 
-[OpenBench](https://github.com/BrandeisPatrick/openbench/tree/2e915f066045103fd4151b549719bf138d4d6eaf/experiments/identify) contains the design sequence, estimation code and individual predictions. [Input hashes](generated/inputs.json) and [figure and table data](generated/tables.json) connect this edition to the experiment. The paper can be built without any experiment checkout. Recomputing the statistical results requires only the public numbers. The earlier raw replies remain private.
+The open-model supplement uses [X. Li et al.](https://arxiv.org/abs/2609.35347v1) and other documented interventions. Their [question-level evaluation files](https://github.com/LiXin97/DN-MOPD/tree/7a973203a765f6d54ec6e5457debd5015f90b667/reproduce) were adapted to anonymous success counts, token totals and limit hits under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [previous edition](https://github.com/BrandeisPatrick/manuscripts/blob/e121a61e3bbb2a7dacbb4088f314c2272fe3c015/post-training/paper.pdf) gives the full teacher-weighting study. Its [source](https://github.com/BrandeisPatrick/manuscripts/tree/e121a61e3bbb2a7dacbb4088f314c2272fe3c015/post-training) remains available. A [separate paper](../openbench/paper.pdf) studies code extraction.
 
 ## Build
 
-With Tectonic 0.17.0 installed, run this command from the manuscript directory.
+With Tectonic 0.17.0, run the following from this directory. The included figures, tables and references support a build without the experiment repository.
 
 ```sh
 tectonic --keep-intermediates paper.tex
 ```
 
-To rebuild all exhibits, first make a clean, separate checkout of the pinned experiment. Use a fresh Python 3.12 environment. The commands below run from this directory. They do not request generations or download model weights.
+To verify the data and regenerate every exhibit, use a fresh Python 3.12 environment with a clean, separate checkout of the pinned experiment. From this directory run
 
 ```sh
 git clone https://github.com/BrandeisPatrick/openbench.git ../../openbench-paper
-git -C ../../openbench-paper checkout --detach 2e915f066045103fd4151b549719bf138d4d6eaf
+git -C ../../openbench-paper checkout --detach e46664a77b2950ec56ba2b7ba261fa0162bbcf19
 python -m pip install numpy==2.3.5 reportlab==4.4.10
 python exhibits.py ../../openbench-paper
 python edition.py
 tectonic --keep-intermediates paper.tex
 ```
 
-The exhibit script checks the exact OpenBench revision, reruns its 54 result tables and regenerates six vector figures and sixteen tables. The text edition uses the same source and values. The [earlier Opus paper](../openbench/paper.pdf) addresses a separate question about extracting code from model replies.
+The script runs the four relevant offline analyses, records [hashes of 115 input files](generated/inputs.json) at the specified revision and produces four vector figures and fourteen tables. The [exhibit values](generated/tables.json) also supply the text edition. No API key, model download or original response text is needed.
