@@ -9,4 +9,4 @@ When we leave out a size, the classifier predicts a single recipe for every chec
 
 \plotart{queries}{\textbf{More questions help when we compare checkpoints together.} Mean number of correct labels out of twelve over 4,096 nested subsets of the initial problems, keeping fitted predictions fixed. Each problem adds twelve replies per checkpoint. Horizontal steps index the five tested budgets. Chance gives three correct in expectation.}
 
-At a new size the three rules gave 3/12, 7/12 and 8/12 with all 96 problems. We tried centering after seeing the balanced results. Balanced matching gave 3/12 and 8/12 on the two fixed halves. At 9B the correct match won only 43.2\% of problem resamples (Appendix~\ref{app:calibration}).
+With 96 problems the three rules gave 3/12, 7/12 and 8/12. Balanced matching gave 0/4 at 2B and 4/4 at both 4B and 9B. It gave 3/12 and 8/12 on the two fixed halves. We tried centering after seeing these results. At 9B the correct match won only 43.2\% of resamples (Appendix~\ref{app:calibration}).

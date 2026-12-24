@@ -1,4 +1,371 @@
 {
+  "boxes": {
+    "source": [
+      "graders/invariance",
+      "graders/batches",
+      "graders/matching"
+    ],
+    "header": [
+      "Step",
+      "Panel",
+      "Earlier only",
+      "Later only",
+      "Paired problems",
+      "Neither",
+      "Both",
+      "Adjusted p"
+    ],
+    "rows": [
+      [
+        "4.5 → 4.6",
+        "Initial",
+        "1",
+        "8",
+        "84",
+        "75",
+        "0",
+        "1"
+      ],
+      [
+        "4.6 → 4.7",
+        "Initial",
+        "13",
+        "1",
+        "91",
+        "77",
+        "0",
+        "0.1684570312"
+      ],
+      [
+        "4.7 → 4.8",
+        "Initial",
+        "1",
+        "44",
+        "83",
+        "37",
+        "1",
+        "2.405613486e-10"
+      ],
+      [
+        "4.7 → 4.8",
+        "Matched",
+        "0",
+        "55",
+        "84",
+        "29",
+        "0",
+        "5.107025913e-15"
+      ],
+      [
+        "4.8 → 5",
+        "Initial",
+        "30",
+        "3",
+        "72",
+        "24",
+        "15",
+        "0.0001289080828"
+      ],
+      [
+        "4.8 → 5",
+        "Matched",
+        "26",
+        "5",
+        "77",
+        "26",
+        "20",
+        "0.01768195629"
+      ],
+      [
+        "5 → 5.5",
+        "Initial",
+        "13",
+        "1",
+        "71",
+        "56",
+        "1",
+        "0.1684570312"
+      ],
+      [
+        "5 → 5.5",
+        "Matched",
+        "17",
+        "2",
+        "73",
+        "52",
+        "2",
+        "0.06703186035"
+      ]
+    ]
+  },
+  "referrals": {
+    "source": [
+      "graders/contrasts",
+      "graders/routing",
+      "graders/sensitivity"
+    ],
+    "header": [
+      "Key",
+      "Panel",
+      "Problems",
+      "Replies per release",
+      "Count gap",
+      "Gap (pp)",
+      "Low",
+      "High"
+    ],
+    "rows": [
+      [
+        "Plain",
+        "Initial",
+        "96",
+        "384",
+        "-7",
+        "−1.82",
+        "−7.03",
+        "2.86"
+      ],
+      [
+        "Plain",
+        "Matched",
+        "96",
+        "384",
+        "-8",
+        "−2.08",
+        "−8.59",
+        "4.17"
+      ],
+      [
+        "Boxed",
+        "Initial",
+        "96",
+        "384",
+        "68",
+        "+17.71",
+        "8.07",
+        "27.08"
+      ],
+      [
+        "Boxed",
+        "Matched",
+        "96",
+        "384",
+        "53",
+        "+13.80",
+        "2.60",
+        "24.74"
+      ],
+      [
+        "Change",
+        "Initial",
+        "96",
+        "384",
+        "75",
+        "+19.53",
+        "10.68",
+        "28.13"
+      ],
+      [
+        "Change",
+        "Matched",
+        "96",
+        "384",
+        "61",
+        "+15.89",
+        "6.77",
+        "25.00"
+      ]
+    ]
+  },
+  "rules": {
+    "source": [
+      "graders/rewards",
+      "graders/pairs"
+    ],
+    "header": [
+      "Program grade",
+      "Pairs",
+      "Program",
+      "AI",
+      "Second chance",
+      "Pass bonus"
+    ],
+    "rows": [
+      [
+        "Both fail",
+        "38,711",
+        "Tie",
+        "AI",
+        "AI",
+        "Tie"
+      ],
+      [
+        "Both pass",
+        "60,522",
+        "Tie",
+        "AI",
+        "Tie",
+        "AI"
+      ],
+      [
+        "Opposite winners",
+        "2,338",
+        "Program",
+        "AI",
+        "Tie",
+        "Program"
+      ]
+    ]
+  },
+  "rankings": {
+    "source": [
+      "graders/pairs",
+      "graders/coverage",
+      "graders/missing",
+      "graders/macro"
+    ],
+    "header": [
+      "Key",
+      "Both tie",
+      "Program only",
+      "AI only",
+      "Same winner",
+      "Opposite"
+    ],
+    "rows": [
+      [
+        "Original",
+        "180,282",
+        "7,931",
+        "99,233",
+        "4,767",
+        "2,338"
+      ],
+      [
+        "Reparsed",
+        "183,725",
+        "4,488",
+        "101,586",
+        "3,687",
+        "1,065"
+      ]
+    ]
+  },
+  "sourcecheck": {
+    "source": [
+      "graders/transfer",
+      "graders/sampling",
+      "graders/separation"
+    ],
+    "header": [
+      "Questions",
+      "Known rates",
+      "Other sources",
+      "Fallback flagged",
+      "Direct AI flagged"
+    ],
+    "rows": [
+      [
+        "1",
+        "56.1%",
+        "56.1%",
+        "0.0%",
+        "0.0%"
+      ],
+      [
+        "24",
+        "73.6%",
+        "56.2%",
+        "9.9%",
+        "10.3%"
+      ],
+      [
+        "96",
+        "88.1%",
+        "55.4%",
+        "88.3%",
+        "89.8%"
+      ],
+      [
+        "384",
+        "98.1%",
+        "52.4%",
+        "100.0%",
+        "100.0%"
+      ]
+    ]
+  },
+  "readouts": {
+    "source": [
+      "graders/mentions",
+      "graders/answers"
+    ],
+    "header": [
+      "Rule",
+      "Initial 4.8",
+      "Initial 5",
+      "Initial gap (pp)",
+      "Matched 4.8",
+      "Matched 5",
+      "Matched gap (pp)"
+    ],
+    "rows": [
+      [
+        "Checker pass",
+        "288",
+        "222",
+        "−17.2",
+        "301",
+        "248",
+        "−14.1"
+      ],
+      [
+        "Marked number",
+        "312",
+        "320",
+        "+2.1",
+        "322",
+        "312",
+        "−2.7"
+      ],
+      [
+        "Final line",
+        "305",
+        "311",
+        "+1.6",
+        "291",
+        "311",
+        "+5.3"
+      ],
+      [
+        "Last number",
+        "252",
+        "210",
+        "−10.9",
+        "268",
+        "227",
+        "−10.9"
+      ],
+      [
+        "Last three",
+        "338",
+        "303",
+        "−9.1",
+        "327",
+        "299",
+        "−7.4"
+      ],
+      [
+        "Anywhere",
+        "379",
+        "384",
+        "+1.3",
+        "368",
+        "372",
+        "+1.1"
+      ]
+    ]
+  },
   "placement": {
     "source": [
       "paths/choices"

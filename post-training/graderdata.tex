@@ -1,0 +1,18 @@
+\section{A corpus of paired grades and the limits of transfer}
+\label{app:graderdata}
+
+\lead{Coverage.} We read grade and grouping columns from the 39 shards of \href{https://huggingface.co/datasets/open-r1/OpenR1-Math-Raw/tree/8d393c2b3e26e522ba5a9f57ded43211a55e65c7}{OpenR1-Math-Raw}. The dataset contains 516,499 problems with 1,209,403 DeepSeek R1 answers. All three grade vectors are complete on 376,956 problems with 944,106 answers. We recover the card's totals of 613,535 original-key passes, 679,358 reparsed-key passes and 602,766 AI passes. Llama also produced the reparsed keys. Its errors can therefore be shared between the second and third readings.
+
+\tableart{rankings}{\textbf{Most changes involve a tie.} Both rows use the same 294,551 complete pairs and Llama judgments. Program only and AI only count strict preferences by one grader when the other tied. With original keys, both graders chose a winner on 7,105 pairs and disagreed in 32.9\% of these.}
+
+Among complete pairs, the two original graders disagree on 225,140 of 589,102 replies (38.2\%). They choose opposite winners on 0.79\% of pairs. Of 420,305 two-answer problems, 125,754 lack program grades. Keeping the available AI preferences and assigning all possible binary grades to missing entries bounds the overall opposite-winner rate between 0.56\% and 10.10\%. Missingness is substantial. One source, Chinese school mathematics, supplies 248,753 of the complete pairs. Giving each of the eight sources equal weight changes the 0.79\% complete-case rate to 0.48\%.
+
+\lead{One selected answer.} Consider two hypothetical selectors on these pairs. One maximizes the program score. The other maximizes the larger of the two grades, with all rejected replies eligible for a second chance. Both break ties uniformly. Mark an answer if only the AI passes it. The share of marked selections rises from 20.54\% to 28.43\%.
+
+On each problem the second selector adds probability only to marked answers. If there are existing passes, it expands the maximizing set to include those answers. If there are none, it either restricts a uniform choice to the marked answers or leaves it unchanged. Thus the gain in marked share equals the average total variation distance between choices. Even seeing both graded options and the selected index gives at most 53.94\% accuracy for equal priors on one random pair. Seeing the selected answer's grades attains the same accuracy.
+
+\tableart{sourcecheck}{\textbf{Conditional accuracy can fail to transfer.} The first two rates are equal-prior classification accuracies given the marked count. The last two are positive detection rates in a different experiment with two services. Percentages are exact sampling calculations averaged equally over sources. Values of 100.0\% are rounded.}
+
+\lead{More selections.} We draw problems independently with replacement from a target source. For one service, compare two binomial likelihoods using either its source's true rates or those pooled over the other seven. Split likelihood ties equally. At 384 observations the latter detector is barely above chance. Repeated observations concentrate around the target rate, which may be on the same side of the learned threshold for both rules.
+
+For two services, one per selector, draw independently from the options on the same problem. Count a detection when the marked share rises and a two-sided exact sign test on discordances rejects at 5\%. We integrate the binomial switch count and then the directional count. Substituting a pure AI selector produces nearly the same detection rate. A positive result need not identify the rule.

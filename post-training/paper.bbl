@@ -1,9 +1,15 @@
-\begin{thebibliography}{23}
+\begin{thebibliography}{28}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Aggarwal et~al.(2026)Aggarwal, Ghazvininejad, Kim, et~al.]{aggarwal}
+Pranjal Aggarwal, Marjan Ghazvininejad, Seungone Kim, et~al.
+\newblock {Reasoning over mathematical objects: on-policy reward modeling and
+  test time aggregation}.
+\newblock \href{https://arxiv.org/abs/2603.18886v1}{arXiv:2603.18886v1}, 2026.
 
 \bibitem[Biderman et~al.(2023)Biderman, Schoelkopf, Anthony, et~al.]{pythia}
 Stella Biderman, Hailey Schoelkopf, Quentin~Gregory Anthony, et~al.
@@ -50,6 +56,12 @@ Arthur Gretton, Karsten~M. Borgwardt, Malte~J. Rasch, Bernhard Sch{\"o}lkopf,
 \newblock \emph{\href{https://jmlr.org/papers/v13/gretton12a.html}{Journal of
   Machine Learning Research}}, 13\penalty0 (25):\penalty0 723--773, 2012.
 
+\bibitem[Huang et~al.(2025)Huang, Zeng, Zeng, Zhu, and He]{huang}
+Yuzhen Huang, Weihao Zeng, Xingshan Zeng, Qi~Zhu, and Junxian He.
+\newblock {From Accuracy to Robustness: A Study of Rule- and Model-based
+  Verifiers in Mathematical Reasoning}.
+\newblock \href{https://arxiv.org/abs/2505.22203v3}{arXiv:2505.22203v3}, 2025.
+
 \bibitem[Ilharco et~al.(2023)Ilharco, Ribeiro, Wortsman, et~al.]{arithmetic}
 Gabriel Ilharco, Marco~Tulio Ribeiro, Mitchell Wortsman, et~al.
 \newblock {Editing Models with Task Arithmetic}.
@@ -91,10 +103,25 @@ Mohammad~Reza Modarres, Armin Tourajmehr, Artin Tavasoli, Yadollah
 \newblock {Every Model Leaves a Trace: Multi-Resolution LLM Fingerprinting}.
 \newblock \href{https://arxiv.org/abs/2610.28434v1}{arXiv:2610.28434v1}, 2026.
 
+\bibitem[{Open R1 Team}(2025)]{openr}
+{Open R1 Team}.
+\newblock {OpenR1-Math-Raw}.
+\newblock
+  \href{https://huggingface.co/datasets/open-r1/OpenR1-Math-Raw/tree/8d393c2b3e26e522ba5a9f57ded43211a55e65c7}{Hugging
+  Face Datasets, revision 8d393c2}, 2025.
+
 \bibitem[Pasquini et~al.(2025)Pasquini, Kornaropoulos, and Ateniese]{map}
 Dario Pasquini, Evgenios~M. Kornaropoulos, and Giuseppe Ateniese.
 \newblock {LLMmap: Fingerprinting For Large Language Models}.
 \newblock \href{https://arxiv.org/abs/2407.15847v4}{arXiv:2407.15847v4}, 2025.
+
+\bibitem[Rafailov et~al.(2023)Rafailov, Sharma, Mitchell, et~al.]{dpo}
+Rafael Rafailov, Archit Sharma, Eric Mitchell, et~al.
+\newblock {Direct Preference Optimization: Your Language Model is Secretly a
+  Reward Model}.
+\newblock In
+  \emph{\href{https://papers.nips.cc/paper_files/paper/2023/hash/a85b405ed65c6477a4fe8302b5e06ce7-Abstract-Conference.html}{Advances
+  in Neural Information Processing Systems 36}}, 2023.
 
 \bibitem[Rawat et~al.(2026)Rawat, Chen, Anand, Duan, Rotsted, and Min]{rawat}
 Rajat Rawat, Sizhe Chen, Akshay Anand, Michael Duan, Bob Rotsted, and Sewon
@@ -146,5 +173,11 @@ Siye Wu, Kai Yang, Yuchen Cai, et~al.
 \newblock {Consolidating RLVR Capabilities Across Domains: A Deep Dive into
   Fusion Paradigms}.
 \newblock \href{https://arxiv.org/abs/2608.27409v2}{arXiv:2608.27409v2}, 2026.
+
+\bibitem[Yoon et~al.(2026)Yoon, Seo, Ivison, et~al.]{yoon}
+Sangyeon Yoon, Wooseok Seo, Hamish Ivison, et~al.
+\newblock {Diagnosing and Correcting Reward Hacking in Verifiable Instruction
+  Following}.
+\newblock \href{https://arxiv.org/abs/2610.19525v1}{arXiv:2610.19525v1}, 2026.
 
 \end{thebibliography}

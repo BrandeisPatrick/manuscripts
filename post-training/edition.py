@@ -94,6 +94,7 @@ def build():
             .replace("~", " ")
             .replace(r"\%", "%")
             .replace("--", "–")
+            .replace("–check", "--check")
         )
         s = s.replace(r"\#", "#").replace(r"\_", "_")
         for k, v in aliases.items():
@@ -110,6 +111,7 @@ def build():
                 m[1].replace(r"\min_{h\leq i}", "min(h ≤ i) ").replace(r"\min(", "min(")
             )
             for a, b in [
+                (r"\boxed{19}", "19 inside a box"),
                 ("10^{-10}", "10⁻¹⁰"),
                 ("2^k", "2ᵏ"),
                 ("t^3", "t³"),
@@ -118,6 +120,15 @@ def build():
                 (r"\log", " log"),
                 ("1.9^4", "1.9⁴"),
                 (r"\lambda", "λ"),
+                (r"\beta", "β"),
+                (r"\max", "max"),
+                (r"\exp", "exp"),
+                (r"\mid", " | "),
+                (r"\pm", "±"),
+                (r"\approx", "≈"),
+                (r"\propto", " ∝ "),
+                (r"\Gamma", "Γ"),
+                ("_0", "₀"),
                 (r"\to", "→"),
                 (r"\times", "×"),
                 (r"\cdot", "·"),
@@ -189,7 +200,9 @@ def build():
         "# " + title,
         "OpenBench · Working paper · December 2026 · [PDF](../paper.pdf) · [Data and code]("
         + aliases["study"]
-        + "/paths)",
+        + "/paths) · [Grading experiments]("
+        + aliases["study"]
+        + "/graders)",
         "## Abstract",
     ]
     for i, lines in enumerate(pages):
@@ -219,6 +232,8 @@ def build():
                 body.append(exhibit(key))
             else:
                 body.append(clean(line))
+    if any("experiments –" in line for line in body):
+        raise ValueError("Invalid command flag in the text edition")
     if seen != set(bib):
         raise ValueError(set(bib) - seen)
     if {t[2] for t in tables.values()} != set(figures):

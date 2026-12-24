@@ -1,7 +1,7 @@
 \section{Testing an explanation without knowing the sources}
 \label{sec:symmetry}
 
-The simulated middle checkpoints in Section~\ref{sec:path} reproduced both timing directions. Could the four Opus releases themselves simply vary how often they select among three unchanged sources? A source here is a probability distribution over complete replies to one exact user message. The distributions may be unknown and entirely different for another message. Within a message the releases share the same sources. Each release can mix them in its own proportions. The choice precedes generation and the selected reply is returned unchanged.
+The simulated middle checkpoints in Appendix~\ref{sec:path} reproduced both timing directions. Could the four Opus releases themselves simply vary how often they select among three unchanged sources? A source here is a probability distribution over complete replies to one exact user message. The distributions may be unknown and entirely different for another message. Within a message the releases share the same sources. Each release can mix them in its own proportions. The choice precedes generation and the selected reply is returned unchanged.
 
 \lead{A limit on recognition.} With $s$ sources, a classifier given one reply from a uniformly chosen release has accuracy at most $s/4$. For any one source the probabilities of predicting the four labels sum to one. Its weight for each label is at most one, so its contribution to the sum of the four success probabilities is at most one \citep{signal}. On 96 new problems with the original instructions (the matched panel), the initial ridge classifier reached 72.6\%. This exceeds the two-source ceiling of 50\% and falls below the three-source ceiling of 75\%.
 

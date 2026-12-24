@@ -25,6 +25,16 @@ W = 480
 
 # Concise descriptions travel with the vector art. The text edition gives all values.
 DESCRIPTIONS = {
+    "boxes": (
+        "Among replies passing the same external program, one-sided use of a LaTeX "
+        "box favors Opus 4.8 over 4.7 by 44 to 1 and 55 to 0. It favors 4.8 over 5 "
+        "by 30 to 3 and 26 to 5. Only one and three API batches give untied votes."
+    ),
+    "referrals": (
+        "The Opus 5 minus 4.8 gap in eligibility for AI review rises by 19.5 and "
+        "15.9 percentage points when a box surrounds the reference key. Both "
+        "intervals for plain keys include zero."
+    ),
     "recognition": (
         "Four-way accuracy is 70.9% for Opus release, 29.3% for training recipe "
         "at a known Qwen size and 26.0% at a new size. Chance is 25%."
@@ -407,7 +417,7 @@ def queries(path, data):
     )
     for left, title, block in ((0, "Seen size", data[0]), (249, "New size", data[1])):
         text(c, left, 132, title, 10.3, INK, True)
-        x = lambda j, a=left: a + 27 + 48 * j
+        x = lambda j, a=left: a + 28 + 47.5 * j
         y = lambda v: 27 + 7.7 * v
         for tick in (0, 3, 6, 9, 12):
             line(
@@ -432,7 +442,7 @@ def queries(path, data):
         for j, values in enumerate(block):
             text(c, x(j), 12.8, str(values[0]), 9.6, INK, False, "center")
         for j, (_, color, mark, _) in enumerate(kinds):
-            pts = [(x(i) + (j - 1) * 5.9, y(q[j + 1])) for i, q in enumerate(block)]
+            pts = [(x(i) + (j - 1) * 7.7, y(q[j + 1])) for i, q in enumerate(block)]
             c.saveState()
             if j == 1:
                 c.setDash(3, 2)
@@ -441,7 +451,7 @@ def queries(path, data):
             c.restoreState()
         for j, (_, color, mark, _) in enumerate(kinds):
             for i, q in enumerate(block):
-                point(c, x(i) + (j - 1) * 5.9, y(q[j + 1]), color, mark, 2.55)
+                point(c, x(i) + (j - 1) * 7.7, y(q[j + 1]), color, mark, 2.55)
         text(c, left + 123, 1.8, "Problems per checkpoint", 9.2, MUTED, False, "center")
     finish(c)
 
@@ -508,4 +518,104 @@ def prompt(path, panels):
                 for tick in (a, b):
                     line(c, mid - 2.35, base(tick), mid + 2.35, base(tick), color, 1)
                 point(c, mid, base(z), color, shape, 2.75 if shape == "target" else 3.3)
+    finish(c)
+
+
+def boxes(path, rows):
+    """Aligned panels. Position, direction and a count identify the two outcomes."""
+    c = chart(path, 194, "Box use when both Opus replies pass")
+    text(
+        c,
+        240,
+        3,
+        "4.8 to 5  ·  Only 1 Initial and 3 Matched batches have an untied vote.",
+        9.7,
+        INK,
+        True,
+        "center",
+    )
+    c.translate(0, 20)
+    text(c, 0, 144, "Opus step", 10.1, INK, True)
+    centers = (155, 363)
+    ncols = (265, 477)
+    for x, x_n, label in zip(centers, ncols, ("Initial", "Matched"), strict=True):
+        text(c, x, 161, label, 10.5, INK, True, "center")
+        text(c, x - 6, 144, "Earlier only", 9.7, BLUE, True, "right")
+        text(c, x + 6, 144, "Later only", 9.7, RED, True)
+        text(c, x_n, 144, "Pairs", 9.35, MUTED, False, "right")
+        line(c, x, 20, x, 136, MUTED, 0.7)
+        for t in (-50, 0, 50):
+            z = x + t * 1.26
+            text(c, z, 6, str(abs(t)), 9.5, MUTED, False, "center")
+            if t:
+                line(c, z, 20, z, 136, GRID, 0.5)
+    line(c, 0, 137, W, 137, INK, 0.85)
+    line(c, 0, 19, W, 19, RULE, 0.6)
+    line(c, 277, 19, 277, 154, RULE, 0.55)
+    for k, (edge, init, match) in enumerate(rows):
+        y = 125 - k * 23.5
+        text(c, 0, y - 3.35, edge.replace("→", "to"), 10.2, INK, k in (2, 3))
+        for x, x_n, counts in zip(centers, ncols, (init, match), strict=True):
+            if counts is None:
+                text(c, x + 10, y - 3.2, "No data", 9.3, MUTED)
+                continue
+            a, b, n = counts
+            box(c, x - 1 - a * 1.26, y - 4.3, a * 1.26, 8.6, BLUE)
+            box(c, x + 1, y - 4.3, b * 1.26, 8.6, RED)
+            text(
+                c, x - a * 1.26 - 5, y - 3.3, a, 10, INK, True, "right", clear_grid=True
+            )
+            text(c, x + b * 1.26 + 5, y - 3.3, b, 10, INK, True, clear_grid=True)
+            text(c, x_n, y - 3.25, n, 9.9, MUTED, False, "right")
+    finish(c)
+
+
+def referrals(path, rows):
+    """Paired differences and change in differences in percentage points."""
+    c = chart(path, 188, "Opus 5 minus 4.8 in eligibility for a second grade")
+    for x, name, align in [
+        (0, "Key format", "left"),
+        (92, "Panel", "left"),
+        (250, "Gap in percentage points", "center"),
+        (478, "Estimate [interval]", "right"),
+    ]:
+        text(c, x, 174, name, 10, INK, True, align)
+    line(c, 0, 166, W, 166, INK, 0.85)
+
+    def scale(t):
+        return 197 + 4.8 * t
+
+    for v in (-10, 0, 10, 20, 30):
+        line(
+            c,
+            scale(v),
+            22,
+            scale(v),
+            166,
+            INK if v == 0 else GRID,
+            0.88 if v == 0 else 0.6,
+        )
+        text(
+            c,
+            scale(v),
+            7,
+            rounded(v, 0, True) if v else "0",
+            9.5,
+            MUTED,
+            False,
+            "center",
+        )
+    for k, (name, panel, v) in enumerate(rows):
+        color, shape = (BLUE, "dot") if k % 2 == 0 else (RED, "target")
+        y = 153 - 21 * k - 8 * (k // 2)
+        if k % 2 == 0:
+            text(c, 0, y - 13.5, name, 10, INK, True)
+            if k:
+                line(c, 0, y + 14.5, W, y + 14.5, RULE, 0.56)
+        text(c, 92, y - 3.2, panel, 9.55, INK)
+        whisker(c, scale, y, v, color, shape)
+        val, lo, hi = v
+        text(c, 396, y - 3.25, rounded(val, 1, True), 10, INK, True, "right")
+        span = "[" + rounded(lo, 1) + ", " + rounded(hi, 1) + "]"
+        text(c, 478, y - 3.25, span, 9.8, INK, False, "right")
     finish(c)

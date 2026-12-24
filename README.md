@@ -6,9 +6,9 @@ Working papers with typeset and reflowable editions, source files and links to t
 
 **OpenBench · Working paper · December 2026**
 
-With four known ways to combine specialist models, a classifier identified the correct recipe on 3 of 12 Qwen checkpoints at unseen sizes. Comparing the checkpoints as a group raised that to 7. Requiring each recipe exactly once gave 8. Asking for code first reduced an Opus release classifier’s accuracy from 80.5% to 28.1% and reversed a proposed training indicator on Opus 5. Its training recipe remains unknown.
+A classifier recovered 3 of 12 Qwen training labels at an unseen size. Comparing four anonymous checkpoints at each size gave 7 correct, and requiring one of each label gave 8. In an exploratory test of a fixed generator that weights every accepted reply equally, Opus 4.8 used more LaTeX boxes than Opus 5 even when both replies passed. Counting only API batches leaves the evidence inconclusive. The Opus recipes remain unknown.
 
-[PDF](post-training/paper.pdf) · [Reflowable text](post-training/generated/paper.md) · [Reading guide and reproduction](post-training/) · [Data and code](https://github.com/BrandeisPatrick/openbench/tree/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths)
+[PDF](post-training/paper.pdf) · [Reflowable text](post-training/generated/paper.md) · [Reading guide and reproduction](post-training/) · [Data and code](https://github.com/BrandeisPatrick/openbench/tree/ae5b376f9e7902e2a36281b1f6a0a52ef76406c2/experiments/paths) · [Grader study](https://github.com/BrandeisPatrick/openbench/tree/ae5b376f9e7902e2a36281b1f6a0a52ef76406c2/experiments/graders)
 
 ### [Which Code Block Counts? Comparing Claude Opus 4.8 and 5](openbench/paper.pdf)
 

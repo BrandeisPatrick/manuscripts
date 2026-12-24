@@ -1,10 +1,10 @@
 \section{What would count as recovering a training method?}
 \label{sec:intro}
 
-A new release begins its answers with code. Did its developer reward brevity, change the starting model, or ask the same model to respond differently? To attribute a change to training, a useful fingerprint must follow the intervention across new checkpoints and survive changes in how we ask the question.
+A model starts putting its answers in boxes. Did it learn to satisfy a mathematical checker? Did the service begin selecting answers that the checker accepted? Or did its instructions change? These explanations make different demands on a black-box audit. We test whether behavior predicts a known training label and whether it can contradict a proposed explanation.
 
-\plotart{recognition}{\textbf{The same questions support different predictions.} Four-way accuracy on 96 problems. Each task contributes one third of 4,608 Opus replies or 13,824 Qwen replies. The two Qwen rows score the same replies with a classifier trained at that size or the average of two trained at other sizes.}
+\plotart{recognition}{\textbf{The same questions support different predictions.} Four-way accuracy per reply on 96 problems, using the first 128 characters. Each task contributes one third of 4,608 Opus replies or 13,824 Qwen replies. The two Qwen rows score the same replies with a classifier trained at that size or the average of two trained at other sizes.}
 
-Moving to an unfamiliar Qwen size reduces per-reply accuracy from 29.3\% to 26.0\%. What if we ask for the size instead? Averaging classifier scores identifies the size of all twelve checkpoints when the classifier has never seen the target recipe. When the size is unseen, it identifies only three of the twelve recipe labels.
+Averaging the scores over replies gives one prediction per checkpoint. With the target recipe held out we identify the size of all twelve Qwen checkpoints. With the target size held out we recover the recipe for only three checkpoints.
 
-Opus provides context. Its four releases differ more in our text features than the four recipes within Qwen, with a mean pairwise distance of 62.63 versus 5.97. Generation settings also differ. We therefore ask a narrower question. If changing which model answers can imitate a training effect, can we rule out a system that simply routes four releases among three unchanged sources of replies?
+Opus releases are farther apart in our opening features than Qwen recipes within a size. The mean squared distances, multiplied by 100, are 62.63 and 5.97 (Appendix~\ref{app:calibration}). The generation settings also differ.

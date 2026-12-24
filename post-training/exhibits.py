@@ -14,7 +14,7 @@ import numpy as np
 
 import figures as fig
 
-REVISION = "5f271e3c6f469610c1e625e2daf122ef415756b1"
+REVISION = "ae5b376f9e7902e2a36281b1f6a0a52ef76406c2"
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "generated"
 EXHIBITS = {}
@@ -65,6 +65,11 @@ def record(name, source, headers, body, columns=None, breaks=()):
             "matched": (2, 3, "Unit versus Adaptive", "Who gets the Adaptive label?"),
             "signs": (2, 2, "Mean sign", "Exception bound"),
         }
+        if name == "readouts":
+            lines[2:2] = [
+                r" & \multicolumn{3}{c}{Initial (384 per release)} & \multicolumn{3}{c}{Matched (376 per release)} \\",
+                r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
+            ]
         if name == "refit":
             lines[2:2] = [
                 r" & & \multicolumn{2}{c}{Initial fit} & \multicolumn{2}{c}{Standard fit} & \multicolumn{2}{c}{Code-first fit} \\",
@@ -1027,7 +1032,229 @@ def extra_controls():
     )
 
 
+def graders():
+    boxes = []
+    rows = []
+    for a, b in itertools.pairwise(("45", "46", "47", "48", "5", "55")):
+
+        def name(r):
+            return r if len(r) == 1 else r[0] + "." + r[1]
+
+        label = name(a) + " → " + name(b)
+        counts = []
+        for panel in ("initial", "matched"):
+            if panel == "matched" and a in ("45", "46"):
+                counts.append(None)
+                continue
+            r = one(
+                "graders/invariance",
+                panel=panel,
+                first=a,
+                second=b,
+                grade="pass",
+                feature="used_box",
+                kind="adjacent",
+                match="first",
+            )
+            vec = [int(r[k]) for k in ("first_only", "second_only", "eligible")]
+            counts.append(vec)
+            rows.append(
+                [label, panel.title(), *vec, r["neither"], r["both"], r["bonferroni"]]
+            )
+        boxes.append((label, *counts))
+    record(
+        "boxes",
+        "graders/invariance graders/batches graders/matching",
+        [
+            "Step",
+            "Panel",
+            "Earlier only",
+            "Later only",
+            "Paired problems",
+            "Neither",
+            "Both",
+            "Adjusted p",
+        ],
+        rows,
+    )
+    fig.boxes(OUT / "boxes.pdf", boxes)
+
+    groups = []
+    rows = []
+    for measure, name in (
+        ("plain", "Plain"),
+        ("boxed", "Boxed"),
+        ("interaction", "Change"),
+    ):
+        for panel in ("initial", "matched"):
+            r = one("graders/contrasts", panel=panel, measure=measure)
+            val = tuple(float(r[k]) for k in ("pp", "low", "high"))
+            groups.append((name, panel.title(), val))
+            rows.append(
+                [
+                    name,
+                    panel.title(),
+                    r["problems"],
+                    r["draws_per_release"],
+                    r["delta"],
+                    signed(val[0]),
+                    num(val[1]),
+                    num(val[2]),
+                ]
+            )
+    record(
+        "referrals",
+        "graders/contrasts graders/routing graders/sensitivity",
+        [
+            "Key",
+            "Panel",
+            "Problems",
+            "Replies per release",
+            "Count gap",
+            "Gap (pp)",
+            "Low",
+            "High",
+        ],
+        rows,
+    )
+    fig.referrals(OUT / "referrals.pdf", groups)
+
+    cells = []
+    for k, title in [
+        ("program_fails", "Both fail"),
+        ("program_passes", "Both pass"),
+        ("program_wins", "Opposite winners"),
+    ]:
+        r = one("graders/rewards", panel="two", stratum=k)
+        cells.append(
+            [
+                title,
+                f"{int(r['pairs']):,}",
+                *[
+                    {"0": "Tie", "1": "AI", "-1": "Program"}[r[u]]
+                    if k != "program_wins"
+                    else {"0": "Tie", "1": "Program", "-1": "AI"}[r[u]]
+                    for u in ("program", "ai", "after_failure", "pass_bonus")
+                ],
+            ]
+        )
+    record(
+        "rules",
+        "graders/rewards graders/pairs",
+        ["Program grade", "Pairs", "Program", "AI", "Second chance", "Pass bonus"],
+        cells,
+        "lrcccc",
+        (2,),
+    )
+
+    rows = []
+    for key in ("program", "reparsed"):
+        t = one("graders/pairs", panel="two", first=key, second="ai")
+        rows.append(
+            [
+                "Original" if key == "program" else "Reparsed",
+                *[
+                    f"{int(t[k]):,}"
+                    for k in (
+                        "both_tie",
+                        "first_only",
+                        "second_only",
+                        "same",
+                        "opposite",
+                    )
+                ],
+            ]
+        )
+    record(
+        "rankings",
+        "graders/pairs graders/coverage graders/missing graders/macro",
+        ["Key", "Both tie", "Program only", "AI only", "Same winner", "Opposite"],
+        rows,
+        "lrrrrr",
+    )
+
+    rate = []
+    for n in (1, 24, 96, 384):
+        row = one("graders/transfer", source="macro", strength="1.0", n=n)
+        rate.append(
+            [
+                n,
+                *[
+                    num(row[k], 1) + "%"
+                    for k in ("known", "transfer", "positive", "ai_as_fallback")
+                ],
+            ]
+        )
+    record(
+        "sourcecheck",
+        "graders/transfer graders/sampling graders/separation",
+        [
+            "Questions",
+            "Known rates",
+            "Other sources",
+            "Fallback flagged",
+            "Direct AI flagged",
+        ],
+        rate,
+        "rrrrr",
+    )
+
+    rows = []
+    for group, display in (
+        ("program", "Checker pass"),
+        ("marked", "Marked number"),
+        ("last_line", "Final line"),
+        ("last", "Last number"),
+        ("last_three", "Last three"),
+        ("any", "Anywhere"),
+    ):
+        row = [display]
+        for panel in ("initial", "matched"):
+            sel = "marked" if group == "program" else group
+            v = [
+                one("graders/mentions", panel=panel, model=m, sample="all", window=sel)
+                for m in ("48", "5")
+            ]
+            n = int(v[0]["draws"])
+            x, y = [
+                int(t["program_pass" if group == "program" else "found"]) for t in v
+            ]
+            row.extend([x, y, signed(100 * (y - x) / n, 1)])
+        rows.append(row)
+    record(
+        "readouts",
+        "graders/mentions graders/answers",
+        ["Rule", "4.8", "5", "Gap", "4.8", "5", "Gap"],
+        rows,
+        "lrrrrrr",
+        (1,),
+    )
+    EXHIBITS["readouts"]["header"] = [
+        "Rule",
+        "Initial 4.8",
+        "Initial 5",
+        "Initial gap (pp)",
+        "Matched 4.8",
+        "Matched 5",
+        "Matched gap (pp)",
+    ]
+    tested = select("graders/published", route="ai")
+    assert [
+        sum(t["direction"] == k for t in tested)
+        for k in ("negative", "positive", "near zero")
+    ] == [6, 1, 1]
+    assert sum(int(r["n"]) for r in load("graders/items")) == 1104
+    assert (
+        sum(
+            r["match"] == "first" and float(r["bonferroni"]) < 0.05
+            for r in load("graders/invariance")
+        )
+        == 4
+    )
+
+
 def render():
+    graders()
     extra_controls()
     changed_instruction()
     cohorts()
@@ -1064,7 +1291,7 @@ def run():
     }
 
     sys.path.insert(0, str(ob))
-    for experiment in ("paths", "alignment"):
+    for experiment in ("paths", "alignment", "graders"):
         subprocess.run(
             [sys.executable, "-m", "experiments." + experiment],
             cwd=ob,

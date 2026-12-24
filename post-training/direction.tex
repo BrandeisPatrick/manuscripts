@@ -1,0 +1,24 @@
+\section{Conditional predictions, signal strength and a calibration design}
+\label{app:direction}
+
+Let $P$ and $Q$ denote the before and after distributions for one exact prompt. Take two candidates $a$ and $b$ with positive probability in both. Suppose $a$ has reward advantage $d$ and the after distribution multiplies the relative odds by $\exp(\beta d)$. Draw one independent reply from each distribution. Conditional on observing one of each, the odds of moving toward $a$ are
+%alt P(b) Q(a) / [P(a) Q(b)] = [Q(a)/Q(b)] / [P(a)/P(b)] = exp(βd).
+\[
+ \frac{P(b)Q(a)}{P(a)Q(b)}=\frac{Q(a)/Q(b)}{P(a)/P(b)}=\exp(\beta d).
+\]
+This is a conditional odds calculation. It requires no access to model probabilities. With two options, equal rewards give a fair switch direction even when the initial choice is strongly biased. If the baseline odds also change, the multiplier for that change appears in the same product. Altering the prompt to offer two options can itself change behavior. The model needs to hold for the prompts actually used.
+
+\lead{An idealized sample calculation.} Consider only the first two rows of Table~\ref{tab:rules}, orienting each pair toward the AI choice. Assume independent observations with a known common probability $p$ of switching toward that answer conditional on a switch when the rule favors it. A tie gives probability $1/2$. Collect $n$ switches per row. Each of four equiprobable rules corresponds to a distinct pair of probabilities. Given only the directions of these switches at fixed counts, the optimal average probability of identifying the rule is
+%alt [½ × Σ over k = 0,…,n of max(B(k, n, ½), B(k, n, p))]².
+\[
+ \left[\frac12\sum_{k=0}^{n} \max\{B(k,n,1/2),B(k,n,p)\}\right]^2.
+\]
+Here $B$ is a binomial probability mass. The two decisions factor because the prior on the two binary choices is uniform and the data are independent given the rule.
+
+With 48 switches in each group this gives 40.4\%, 57.5\% and 93.4\% for $p$ of 0.55, 0.60 and 0.75, respectively. These are \href{\sources/graders/results/switches.csv}{calculated rates}. At a balanced baseline, a switch requires four calls on average. If the initial probability of $a$ is 0.99 and $p=0.60$, the expected cost of a switch in a favored group rises to 121 calls. Waiting times could give further information about the policies. No such effect size is known for the checkpoints.
+
+\lead{Published comparisons.} In Tables 4 and 7 of \citet{aggarwal}, we compared gains from using a model grader in place of Math-Verify. In Table 4 the comparison is between four mathematical object tasks and two numerical tasks, excluding multiple choice. In Table 7 it is between physics and five contest math tests. Give each component equal weight within its group. Six differences favor the easier-to-verify group, one favors the harder group and one lies within 0.20 points of zero. We use 26.42 for the mean of the four GPT-OSS DeepScaleR object entries in Table 4, which prints 27.42. These eight contrasts share baselines. They do not establish a general rule about training data.
+
+\lead{A proposed check on trained models.} Four Qwen2.5-7B checkpoints use the same parent and math dataset \citep{huang}. Three add different AI graders after selected failures. In our \href{\sources/graders/protocol.md}{prospective test}, a checker accepts two equivalent renderings of 19 apples but rejects one for 19 pears. Across 20 noun pairs, we ask whether adding a grader attenuates the preference for the form the program accepts. The design checks wrong answers, presentation order, constrained choices, invalids and repeat variability. We verified 1,104 fixed checker decisions. In the apples example, the parser removes the noun when a text command encloses both the number and the noun. It keeps the noun for pears. When the text command encloses only the unit, the parser drops both nouns.
+
+For each policy we subtract the share choosing the whole text form for removed nouns from its share for retained nouns. We compare the mean of the three hybrids with the program-only policy. We require successful recovery of correct forms by the judges, a positive lower interval endpoint across noun pairs, agreement on direction, and \href{\sources/graders/protocol.md}{specified controls}. This planned study has only one program-only training run. Even success would require testing other families and training seeds.
