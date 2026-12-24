@@ -1,0 +1,16 @@
+\section{Code order, token limits and refitting}
+\label{app:order}
+
+\lead{A separate archive.} The \href{\study/delivery}{coding archive} supplies one Opus reply per label and exact request on the Prior problems. Each problem has two wordings at two limits, with and without the \href{\sources/delivery/design.py}{added instruction} “Start with the Python code itself. Put any explanation after the complete function.” We retain all replies including one empty refusal.
+
+\tableart{effects}{\textbf{Asking for code first lowered release accuracy by 52.3 percentage points.} The original ridge classifier stays fixed. Each comparison pairs the same 48 problems and 384 replies per condition. Intervals are nominal 95\% paired bootstrap intervals adjusted over the four contrasts.}
+
+Despite identical accuracy totals for the two limits, the predicted release changed on 41 standard and 20 code-first replies between limits. We used 200,000 whole-problem resamples within topic. For Figure~\ref{fig:prompt} the family of 44 comprises 16 score levels, 12 adjacent-release differences, eight prompt changes and eight cap changes. At 512 tokens, the interval for the score change within Opus 5 was $[-0.397,-0.310]$, compared with $[0.151,0.258]$ for the change from 4.8 to 5 under standard wording.
+
+\tableart{refit}{\textbf{A classifier can recover a release signal using code-first examples.} Std.\ and First indicate test instruction. The initial classifiers train on the 96 initial problems. Standard and code-first fits each train on one half of the 48 coding problems and predict the other. Every cell scores all 384 test replies across the two halves.}
+
+We mapped wordings in order and refitted separately by wording, limit and instruction. The folds use the first and last six problems per topic. Vocabulary is fitted on the training replies at each text width. Extra content and vocabulary can both affect full-text accuracy.
+
+\tableart{oneshot}{\textbf{The four-label determinant sign depends on wording.} Each row uses 384 replies, one per label and message. Bounds for three shared sources assume independent problems and use threshold 360. These data came from one batch.}
+
+The initial ridge classifier clears the threshold only under standard wording. Failure on code-first requests leaves the routing question open.

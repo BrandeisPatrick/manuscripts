@@ -1,7 +1,7 @@
 """Reproducible vector figures for the post-training study."""
 
-import itertools
 from decimal import ROUND_HALF_UP, Decimal
+from itertools import pairwise
 from pathlib import Path
 
 import reportlab
@@ -23,6 +23,39 @@ RED = "#AA431E"
 WHITE = "#FFFFFF"
 W = 480
 
+# Concise descriptions travel with the vector art. The text edition gives all values.
+DESCRIPTIONS = {
+    "recognition": (
+        "Four-way accuracy is 70.9% for Opus release, 29.3% for training recipe "
+        "at a known Qwen size and 26.0% at a new size. Chance is 25%."
+    ),
+    "matrix": (
+        "The highest score predicts a single recipe for all four checkpoints at each size. "
+        "Using each label once gives zero correct at 2B and four each at 4B and 9B."
+    ),
+    "queries": (
+        "With size held out, separate decisions stay near three correct out of twelve "
+        "from one to 96 problems. Centering reaches seven and balanced matching reaches eight."
+    ),
+    "timing": (
+        "The late change is larger on all three merge paths. Among six student paths, "
+        "2B Unit alone changes sign between question panels. Its interval includes zero."
+    ),
+    "prompt": (
+        "Under standard wording, the score rises from Opus 4.8 to 5. Asking for code first "
+        "leaves both scores near minus 0.3 at both token limits."
+    ),
+    "limits": (
+        "Allowing three shared sources, the accuracy bound is zero. Under independent sampling "
+        "the sign tests give lower bounds from 11.0% to 12.7% on exceptions. "
+        "All bounds are zero when only batches count as independent."
+    ),
+    "changes": (
+        "Opening distance peaks at the 4.7 to 4.8 transition on both panels. "
+        "The 4.8 to 5 values are 42.9 and 42.7 compared with 74.3 and 78.7 one step earlier."
+    ),
+}
+
 
 def chart(path, height, title):
     c = canvas.Canvas(
@@ -30,6 +63,10 @@ def chart(path, height, title):
     )
     c.setTitle(title)
     c.setAuthor("OpenBench")
+    description = DESCRIPTIONS[Path(path).stem]
+    c.setSubject(description)
+    encoded = description.encode("utf-16-be").hex()
+    c.addLiteral(f"/Figure << /Alt <FEFF{encoded}> >> BDC")
     return c
 
 
@@ -66,6 +103,7 @@ def rounded(value, digits=1, plus=False):
 
 
 def finish(c):
+    c.addLiteral("EMC")
     c.showPage()
     c.save()
 
@@ -99,347 +137,375 @@ def box(c, x, y, w, h, color):
     c.rect(x, y, w, h, stroke=0, fill=1)
 
 
-def ordering(path, data):
-    c = chart(path, 143, "Abstention when the error penalty changes")
-
-    def x(a):
-        return 84 + float(a) * 3.92
-
-    text(c, 1, 132, "Error cost", 10, INK, True)
-    text(c, 201, 132, "Abstentions (% of attempts)", 10, INK, True, "center")
-    for center, label, color, symbol in (
-        (371, "Trained", BLUE, "dot"),
-        (446, "Fixed", RED, "target"),
-    ):
-        text(c, center + 5, 132, label, 10, color, True, "center")
-        point(
-            c, center - 22 if label == "Fixed" else center - 25, 136, color, symbol, 2.9
-        )
-    line(c, 0, 125, W, 125, RULE)
-    for t in range(0, 61, 15):
-        line(c, x(t), 19, x(t), 125, GRID, 0.65)
-        text(c, x(t), 4, t, 9.5, MUTED, False, "center")
-    for i, (price, a, b) in enumerate(data):
-        y = 114 - i * 21
-        text(c, 30, y - 3.3, str(price), 10.6, INK, False, "right")
-        line(c, x(0), y + 3.4, x(a), y + 3.4, BLUE, 1.25)
-        point(c, x(a), y + 3.4, BLUE, "dot", 2.75)
-        c.setDash(3, 1.7)
-        line(c, x(0), y - 3.4, x(b), y - 3.4, RED, 1.1)
-        c.setDash()
-        point(c, x(b), y - 3.4, RED, "target", 2.6)
-        for edge, v, digits, clr in [(394, a, 2, BLUE), (469, b, 1, RED)]:
-            text(c, edge, y - 3.4, rounded(v, digits), 10.4, clr, True, "right")
-    line(c, 0, 19, W, 19, RULE)
-    finish(c)
-
-
-def calibration(path, rows):
-    c = chart(path, 159, "Which rejected answers contradict a calibrated cutoff?")
-
-    def x(p):
-        return 157 + float(p) * 240
-
-    text(c, 1, 147, "Answers", 10, INK, True)
-    text(c, 142, 147, "Share", 10, INK, True, "right")
-    text(c, 457, 147, "Correct", 10, INK, True, "center")
-    line(c, 152, 150, 170, 150, GRAY, 4)
-    text(c, 176, 147, "Allowed score", 10, INK)
-    point(c, 269, 150, BLUE, "dot", 3.1)
-    text(c, 278, 147, "Implied accuracy", 10, INK)
-    line(c, 0, 140, W, 140)
-    for t in range(0, 101, 20):
-        line(c, x(t / 100), 21, x(t / 100), 140, GRID)
-        text(c, x(t / 100), 5, str(t) + "%", 9.3, MUTED, False, "center")
-    for i, (name, share, lo, hi, p) in enumerate(rows):
-        y = 128 - 23.6 * i
-        miss = p < lo or p > hi
-        color = RED if miss else BLUE
-        text(c, 1, y - 3.4, name, 10, color if miss else INK, miss)
-        text(c, 142, y - 3.4, rounded(share, 2) + "%", 10, INK, False, "right")
-        line(c, x(lo), y, x(hi), y, GRAY, 4.1)
-        for limit in [lo, hi]:
-            line(c, x(limit), y - 4, x(limit), y + 4, GRAY, 1)
-        if miss:
-            c.setDash(2.7, 1.6)
-            line(c, x(min(hi, max(lo, p))), y, x(p), y, color, 1.3)
-            c.setDash()
-        point(c, x(p), y, WHITE, "dot", 5.0)
-        point(c, x(p), y, color, "target" if miss else "dot", 3.6)
-        text(c, 478, y - 3.4, rounded(100 * p, 1) + "%", 10.25, color, True, "right")
-    line(c, 0, 21, W, 21)
-    finish(c)
-
-
-def sweeps(path, rows, correct):
-    c = chart(path, 161, "Same reward on three Granite training procedures")
-    text(c, 0, 150, "Share of attempts (%)", 10, INK, True)
-    text(c, 479, 150, "Granite 3.3 2B  /  MedMCQA", 9.6, MUTED, False, "right")
-    line(c, 160, 153, 179, 153, BLUE, 1.45)
-    point(c, 169.5, 153, BLUE, "dot", 2.8)
-    text(c, 184, 150, "Abstain", 9.4, INK, True)
-    c.setDash(2.1, 1.65)
-    line(c, 238, 153, 257, 153, GRAY, 1.3)
-    c.setDash()
-    point(c, 247.5, 153, INK, "hollow", 2.55)
-    text(c, 262, 150, "Correct", 9.4, INK, True)
-    for i, (header, points) in enumerate(rows):
-        left = 27 + 155 * i
-        width = 128
-
-        def sx(r, left=left):
-            return left + (r + 0.5) * 160
-
-        def sy(v):
-            return 35 + v * 0.82
-
-        text(c, left + width / 2, 128, header, 10.4, INK, True, "center")
-        for t in (0, 50, 100):
-            line(c, left, sy(t), left + width, sy(t), RULE if t == 0 else GRID, 0.7)
-            if i == 0:
-                text(c, left - 6, sy(t) - 3, str(t), 9, MUTED, False, "right")
-        for tick in (-0.5, 0, 0.3):
-            if tick == 0:
-                line(c, sx(tick), sy(0), sx(tick), sy(100), RULE, 0.85)
-            line(c, sx(tick), sy(0) - 2, sx(tick), sy(0), GRAY, 0.75)
-            text(
-                c,
-                sx(tick),
-                20,
-                rounded(tick, 1) if tick else "0",
-                9,
-                MUTED,
-                False,
-                "center",
-            )
-        for (a, b), (u, v) in itertools.pairwise(points):
-            line(c, sx(a), sy(b), sx(u), sy(v), BLUE, 1.45)
-        for a, b in points:
-            point(
-                c,
-                sx(a),
-                sy(b),
-                RED if a == 0 else BLUE,
-                "target" if a == 0 else "dot",
-                3.3 if a == 0 else 2.8,
-            )
-            if a == 0:
-                text(
-                    c,
-                    sx(a) + (7 if i in (1, 2) else -7),
-                    sy(b) + 8,
-                    rounded(b, 0) + "%",
-                    10.5,
-                    RED,
-                    True,
-                    "left" if i in (1, 2) else "right",
-                    clear_grid=True,
-                )
-        if i == 1:
-            # Two correct rates, plotted at their own reward coordinates.
-            x1, x2 = sx(-0.40), sx(-0.25)
-            y1, y2 = (sy(rate) for rate in correct)
-            c.setDash(2.1, 1.65)
-            line(c, x1, y1, x2, y2, GRAY, 1.3)
-            c.setDash()
-            point(c, x1, y1, INK, "hollow", 2.55)
-            point(c, x2, y2, INK, "hollow", 2.55)
-
-            text(
-                c, x1 - 5, sy(69), f"{int(correct[0])}% to {int(correct[1])}%", 9.2, INK
-            )
-            line(c, x1 + 7, sy(65), x1 + 9, sy(42), GRAY, 0.65)
-    text(c, 240, 2, "Reward for abstaining", 10, INK, True, "center")
-    finish(c)
-
-
-def releases(path, rows):
-    c = chart(path, 192, "Opus 4.8 and 5 under two response instructions")
-    L = 151
-
-    def x(t):
-        return L + float(t) * 3.22
-
-    text(c, 0, 166, "Panel / token cap", 10, INK, True)
-    text(c, 247, 181, "Opus 4.8 vs. 5", 10.4, INK, True, "center")
-    text(
-        c,
-        247,
-        166,
-        "Total variation in marker position (pp)",
-        9.55,
-        INK,
-        True,
-        "center",
-    )
-    text(c, 477, 166, "Feasible range", 10, INK, True, "right")
-    line(c, 0, 159, W, 159)
-    for v in (0, 20, 40, 60):
-        line(c, x(v), 20, x(v), 159, GRID, 0.7)
-        text(c, x(v), 5, str(v), 9.5, MUTED, False, "center")
-    for i, (name, a, b) in enumerate(rows):
-        y = 148 - i * 21 - (11 if i >= 4 else 0)
-        if i == 4:
-            line(c, 0, y + 16, W, y + 16, RULE, 0.7)
-        text(c, 0, y - 3.4, name, 10.2, INK, False)
-        color = BLUE if i < 4 else RED
-        if a == b:
-            point(c, x(a), y, color, "target" if i >= 4 else "dot", 3.6)
-        else:
-            line(c, x(a), y, x(b), y, color, 4.5)
-            for v in (a, b):
-                line(c, x(v), y - 4.4, x(v), y + 4.4, color, 1.2)
-        label = rounded(a, 1) if a == b else rounded(a, 1) + "–" + rounded(b, 1)
-        text(c, 472, y - 3.5, label, 10.4, color, True, "right")
-    line(c, 0, 20, W, 20)
-    finish(c)
-
-
-def whisker(c, transform, y, triple, color, shape, radius=3):
-    center, lo, hi = map(float, triple)
-    left, right = transform(lo), transform(hi)
-    line(c, left, y, right, y, color, 1.45)
-    for position in (left, right):
-        line(c, position, y - 2.9, position, y + 2.9, color, 0.94)
-    point(c, transform(center), y, color, shape, radius)
-
-
-def headings(path, rates, effects):
-    """Different axes for the observed fractions and the signed alignment."""
-    c = chart(
-        path, 142, "Heading frequency and sensitivity of the Opus 5 to 5.5 comparison"
-    )
-    text(c, 0, 130, "A   Coding replies with a heading prefix", 10.6, INK, True)
-    text(c, 268, 130, "B   Signed similarity, all tasks", 10.5, INK, True)
-    line(c, 255, 2, 255, 140, GRID)
-    x0 = 112
-
-    def x(p):
-        return x0 + p * 1.205
-
-    point(c, 5, 111, BLUE, "hollow", 3.1)
-    text(c, 14, 107.8, "Before", 9.6)
-    point(c, 64, 111, BLUE, "dot", 3.1)
-    text(c, 73, 107.8, "After", 9.6)
-    for p in (0, 50, 100):
-        line(c, x(p), 28, x(p), 100, GRID, 0.65)
-        text(c, x(p), 11, str(p) + "%", 9, MUTED, False, "center")
-    for (title, before, after), y in zip(rates, (88, 62, 36), strict=True):
-        text(c, 0, y - 3.1, title, 9.6)
-        line(c, x(after), y, x(before), y, BLUE, 1.5)
-        point(c, x(before), y, BLUE, "hollow", 3.2)
-        point(c, x(after), y, BLUE, "dot", 3.2)
-        # Attach both values to the relevant row, keeping the comparison legible at 1x.
-        value = rounded(before) + " to " + rounded(after)
+def recognition(path, rows):
+    """Show the pooled percentage and the same rate separately by task."""
+    c = chart(path, 122, "Recognition on the same questions")
+    x = lambda p: 158 + 1.375 * p
+    text(c, 0, 108, "Prediction target", 10.1, INK, True)
+    text(c, 158, 108, "All replies", 10.1, INK, True)
+    text(c, 295.5, 108, "Accuracy", 9.6, MUTED, False, "right")
+    for h, pos in zip(("Solve", "Code", "Rewrite"), (354, 406, 479), strict=True):
+        text(c, pos, 108, h, 10, INK, True, "right")
+    line(c, 0, 100, 480, 100, INK, 0.8)
+    for p in (0, 25, 50, 75, 100):
+        mid = p == 25
+        line(c, x(p), 23, x(p), 98, INK if mid else GRID, 1 if mid else 0.55)
         text(
             c,
-            (x(51) if before > 55 else x(49)),
-            y - 3.1,
-            value,
-            9.1,
+            x(p),
+            8,
+            "25%" if mid else str(p),
+            9.4,
+            INK if mid else MUTED,
+            mid,
+            "center",
+        )
+    text(c, 0, 8, "Chance = 25%", 9.4, MUTED)
+    for j, (title, overall, per) in enumerate(rows):
+        col = BLUE if j == 0 else INK
+        y = 86 - 25 * j
+        text(c, 0, y - 3.5, title, 10.1, col, j == 0)
+        line(c, x(0), y, x(overall), y, col, 2.4)
+        point(c, x(overall), y, col, "dot" if j == 0 else "target", 3.45)
+        text(
+            c,
+            x(overall) + 8,
+            y - 3.4,
+            rounded(overall) + "%",
+            10.1,
+            col,
+            True,
+            clear_grid=True,
+        )
+        for pos, p in zip((354, 406, 479), per, strict=True):
+            text(c, pos, y - 3.5, rounded(p) + "%", 10.0, INK, False, "right")
+    finish(c)
+
+
+def matrix(path, groups):
+    c = chart(path, 193, "Recipe predictions by size held out")
+    text(c, 0, 151, "True", 9.7, INK, True)
+    text(c, 0, 139, "recipe", 9.7, INK, True)
+    text(c, 0, 181, "Candidate recipe and target size", 10, INK, True)
+    text(c, 480, 181, "Correct labels, separate / balanced", 9.5, MUTED, False, "right")
+    line(c, 0, 175, 480, 175, RULE, 0.6)
+    cw = 33
+    for f, (size, arr, match) in enumerate(groups):
+        x0 = 52 + f * 146
+        separate = sum(int(v.argmax() == i) for i, v in enumerate(arr))
+        joint = sum(int(j == i) for i, j in enumerate(match))
+        text(c, x0, 158, size, 10.65, INK, True)
+        text(
+            c,
+            x0 + 4 * cw,
+            158,
+            f"{separate} of 4 / {joint} of 4",
+            9.55,
             INK,
             False,
-            "center" if before > 55 else "left",
-            clear_grid=True,
+            "right",
         )
-
-    def sx(value):
-        return 349 + (value + 0.10) * 483
-
-    for val in (-0.1, 0, 0.1):
-        line(
-            c,
-            sx(val),
-            28,
-            sx(val),
-            100,
-            RULE if not val else GRID,
-            0.95 if not val else 0.65,
-        )
-        text(
-            c,
-            sx(val),
-            11,
-            rounded(val, 1, True) if val else "0",
-            9,
-            MUTED,
-            False,
-            "center",
-        )
-    text(c, 268, 107.8, "Opus 5 to 5.5 vs. Qwen distillation", 9.5, MUTED)
-    for (label, vals), y, color, marker in zip(
-        effects, (82, 45), (BLUE, GRAY), ("target", "hollow"), strict=True
-    ):
-        text(c, 268, y - 3.2, label, 9.6)
-        whisker(c, sx, y, vals, color, marker, 3.35)
-        text(
-            c,
-            sx(float(vals[0])),
-            y + 8.3,
-            rounded(float(vals[0]), 3, True),
-            9.6,
-            color,
-            True,
-            "center",
-            clear_grid=True,
-        )
+        for j, col in enumerate(("Mean", "Sum", "Unit", "Adapt.")):
+            text(c, x0 + cw * (j + 0.5), 139, col, 9.15, MUTED, True, "center")
+        line(c, x0, 134, x0 + 4 * cw, 134, INK, 0.85)
+        for i, vals in enumerate(arr):
+            y = 107 - 24 * i
+            best = max(range(4), key=vals.__getitem__)
+            if f == 0:
+                text(c, 0, y + 7, ("Mean", "Sum", "Unit", "Adapt.")[i], 10, INK, True)
+            for j, m in enumerate(vals):
+                left = x0 + j * cw
+                hot = j == best
+                box(c, left + 1, y + 0.8, cw - 2, 22, BLUE if hot else SOFT)
+                text(
+                    c,
+                    left + cw / 2,
+                    y + 8,
+                    rounded(m * 100, 2),
+                    9.0,
+                    WHITE if hot else INK,
+                    False,
+                    "center",
+                )
+                if match[i] == j:
+                    c.setStrokeColor(HexColor(INK))
+                    c.setLineWidth(1.55)
+                    c.rect(left + 1.3, y + 1, cw - 2.6, 21.4, stroke=1, fill=0)
+                    if hot:
+                        c.setStrokeColor(HexColor(WHITE))
+                        c.setLineWidth(0.8)
+                        c.rect(left + 2.6, y + 2.4, cw - 5.2, 18.6, stroke=1, fill=0)
+    box(c, 52, 4, 12, 10, BLUE)
+    text(c, 70, 5, "Largest score in each row", 10, INK)
+    c.setStrokeColor(HexColor(INK))
+    c.setLineWidth(1.6)
+    c.rect(245, 4.5, 11, 9, stroke=1, fill=0)
+    text(c, 263, 5, "Best match using each label once", 10, INK)
     finish(c)
 
 
-def directions(path, grid):
+def whisker(c, fun, y, estimate, color, shape="dot", r=3):
+    z, a, b = estimate
+    line(c, fun(a), y, fun(b), y, color, 1.12)
+    for q in (a, b):
+        line(c, fun(q), y - 2.9, fun(q), y + 2.9, color, 1)
+    point(c, fun(z), y, color, shape, r)
+
+
+def timing(path, rows):
+    c = chart(path, 250, "Which part of the path changes more?")
+    axis = lambda v: 105 + 6.4 * (v + 25)
+    text(c, 0, 235, "Path", 10.4, INK, True)
+    text(c, 69, 235, "Size", 10.0, INK, True)
+    text(c, 113, 235, "F = early distance − late distance", 9.85, INK)
+
+    text(c, 401, 235, "Initial 96", 10.2, BLUE, True, "right")
+    text(c, 479, 235, "Prior 48", 10.2, RED, True, "right")
+    line(c, 0, 228, 480, 228, INK, 0.8)
+    for tick in (-25, -20, -15, -10, -5, 0, 5, 10):
+        line(
+            c,
+            axis(tick),
+            24,
+            axis(tick),
+            228,
+            GRID if tick else INK,
+            0.6 if tick else 0.9,
+        )
+        text(
+            c,
+            axis(tick),
+            10,
+            rounded(tick, 0),
+            9.4,
+            INK if not tick else MUTED,
+            not tick,
+            "center",
+        )
+    for i, (kind, size, a, b) in enumerate(rows):
+        y = 214 - i * 20 - (i // 3) * 9
+        if i % 3 == 0:
+            if i:
+                line(c, 0, y + 14, 480, y + 14, RULE, 0.55)
+            text(c, 0, y - 3.6, kind, 10.25, INK, True)
+        text(c, 69, y - 3.6, size, 10.05, INK, i == 3)
+        whisker(c, axis, y + 2.7, a, BLUE, "dot", 3.1)
+        point(c, axis(b), y - 3.7, RED, "target", 2.8)
+        text(c, 401, y - 3.7, rounded(a[0], 2, True), 10, BLUE, i == 3, "right")
+        text(c, 479, y - 3.7, rounded(b, 2, True), 10, RED, i == 3, "right")
+    point(c, 360, 13, BLUE, "dot", 3)
+    text(c, 368, 9.5, "Initial", 9.6, INK)
+    point(c, 427, 13, RED, "target", 2.75)
+    text(c, 435, 9.5, "Prior", 9.6, INK)
+    finish(c)
+
+
+def changes(path, rows):
+    c = chart(path, 153, "How far did adjacent Opus releases move?")
+    axis = lambda v: 92 + 2.27 * v
+    for pos, s in [
+        (0, "Opus update"),
+        (92, "D = 100 × squared feature distance"),
+        (397, "Initial"),
+        (479, "Matched"),
+    ]:
+        text(c, pos, 140, s, 10.2, INK, True, "right" if pos > 325 else "left")
+    line(c, 0, 133, 480, 133, INK, 0.78)
+    for val in (0, 20, 40, 60, 80, 100):
+        line(c, axis(val), 20, axis(val), 132, GRID, 0.7)
+        text(c, axis(val), 6, rounded(val, 0), 9.6, MUTED, False, "center")
+    for i, (edge, x, y) in enumerate(rows):
+        row = 120 - i * 22
+        text(c, 0, row - 3.3, edge, 10.15, INK, i == 2)
+        line(c, axis(0), row, axis(x), row, GRID, 2)
+        point(c, axis(x), row + 3.2, BLUE, "dot", 3.45)
+        if y is not None:
+            point(c, axis(y), row - 3.4, RED, "target", 3.15)
+        text(c, 397, row - 3.2, rounded(x, 1), 10.15, BLUE, i == 2, "right")
+        text(
+            c,
+            479,
+            row - 3.2,
+            "—" if y is None else rounded(y, 1),
+            10.15,
+            RED,
+            i == 2,
+            "right",
+        )
+    point(c, 344, 9, BLUE)
+    text(c, 352, 5.8, "Initial", 9.7, INK)
+    point(c, 414, 9, RED, "target", 3.0)
+    text(c, 422, 5.8, "Matched", 9.7, INK)
+    finish(c)
+
+
+def limits(path, rows):
     c = chart(
-        path, 189, "Cross-family alignment of changes in the first 128 characters"
+        path, 213, "Lower bounds on exceptions to a fixed set of reply distributions"
     )
-    c.translate(0, 17)
-    columns = ("Distillation", "Teacher weights", "Merge strength")
-    legend = ("Parent to student", "Uniform to adaptive", "Mean to sum")
-    text(c, 0, 147, "Opus pair", 10, INK, True)
-    ys = [122, 100, 78, 56, 34]
-    for (title, _), y in zip(grid, ys, strict=True):
-        text(c, 0, y - 3.1, title, 10)
-    for j, (top, desc) in enumerate(zip(columns, legend, strict=True)):
-        a = 62 + j * 140
+    text(
+        c,
+        0,
+        201,
+        "Lower bound on requests outside the shared-source rule (%)",
+        10.45,
+        INK,
+        True,
+    )
+    for o, s in [(0, "Two sources allowed"), (249, "Three sources allowed")]:
+        text(c, o, 178, s, 11, INK, True)
+        line(c, o, 171, o + 230, 171, INK, 0.8)
+        axis = lambda p, base=o: base + 87 + p * 5
+        for j in range(0, 26, 5):
+            line(c, axis(j), 47, axis(j), 165, GRID if j else MUTED, 0.55)
+            text(c, axis(j), 33, str(j) + "%", 8.9, MUTED, False, "center")
+        for i, (title, a, b) in enumerate(rows[:3] if not o else rows[3:]):
+            y = 150 - 41 * i
+            text(c, o, y - 3, title, 9.9, INK)
+            for p, col, off, shape in [(a, BLUE, 7, "dot"), (b, RED, -7, "target")]:
+                line(c, axis(0), y + off, axis(p), y + off, col, 1.6)
+                point(c, axis(p), y + off, col, shape, 2.55)
+                text(
+                    c,
+                    axis(p) + 5,
+                    y + off - 3,
+                    rounded(p, 1),
+                    9.4,
+                    col,
+                    True,
+                    clear_grid=True,
+                )
+    point(c, 5, 11, BLUE, "dot", 3)
+    text(c, 14, 7.4, "Initial panel", 10)
+    point(c, 105, 11, RED, "target", 2.9)
+    text(c, 114, 7.4, "Matched panel", 10)
+    text(
+        c,
+        480,
+        7.4,
+        "Batch-level analysis gives 0% in all cases",
+        9.8,
+        MUTED,
+        True,
+        "right",
+    )
+    finish(c)
 
-        def x(v, start=a):
-            return start + 4 + (v + 0.46) * 174
 
-        text(c, a + 60, 161, top, 10.2, INK, True, "center")
-        text(c, a + 60, 147, desc, 9.5, MUTED, False, "center")
-        for v in (-0.4, -0.2, 0, 0.2):
+def queries(path, data):
+    c = chart(path, 164, "Question count and correct Qwen labels")
+    kinds = (
+        ("Separate", GRAY, "dot", 5),
+        ("Centered", RED, "hollow", 110),
+        ("Balanced", BLUE, "target", 215),
+    )
+    for label, color, mark, x in kinds:
+        point(c, x, 155, color, mark, 3)
+        text(c, x + 9, 151.5, label, 9.65, INK)
+    text(
+        c, 480, 151.5, "Mean correct out of 12 (chance = 3)", 9.4, MUTED, False, "right"
+    )
+    for left, title, block in ((0, "Seen size", data[0]), (249, "New size", data[1])):
+        text(c, left, 132, title, 10.3, INK, True)
+        x = lambda j, a=left: a + 27 + 48 * j
+        y = lambda v: 27 + 7.7 * v
+        for tick in (0, 3, 6, 9, 12):
             line(
                 c,
-                x(v),
-                21,
-                x(v),
-                135,
-                RULE if v == 0 else GRID,
-                1.15 if v == 0 else 0.63,
+                left + 18,
+                y(tick),
+                left + 229,
+                y(tick),
+                MUTED if tick == 3 else GRID,
+                0.8 if tick == 3 else 0.55,
             )
             text(
                 c,
-                x(v),
-                6,
-                rounded(v, 1, True) if v else "0",
-                9.3,
-                MUTED,
+                left + 14,
+                y(tick) - 3,
+                str(tick),
+                9.2,
+                INK if tick == 3 else MUTED,
                 False,
-                "center",
+                "right",
             )
-        for (_, triples), y in zip(grid, ys, strict=True):
-            vals = triples[j]
-            pos, neg = vals[1] > 0, vals[2] < 0
-            color = BLUE if pos else RED if neg else GRAY
-            mark = "target" if pos else "dot" if neg else "hollow"
-            whisker(c, x, y, vals, color, mark, 3.2)
-    line(c, 0, 139, 480, 139)
-    text(
-        c,
-        268,
-        -14,
-        "Signed similarity of changes in reply openings",
-        9.7,
-        INK,
-        True,
-        "center",
-    )
+        for j, values in enumerate(block):
+            text(c, x(j), 12.8, str(values[0]), 9.6, INK, False, "center")
+        for j, (_, color, mark, _) in enumerate(kinds):
+            pts = [(x(i) + (j - 1) * 5.9, y(q[j + 1])) for i, q in enumerate(block)]
+            c.saveState()
+            if j == 1:
+                c.setDash(3, 2)
+            for u, v in pairwise(pts):
+                line(c, *u, *v, color, 1.1)
+            c.restoreState()
+        for j, (_, color, mark, _) in enumerate(kinds):
+            for i, q in enumerate(block):
+                point(c, x(i) + (j - 1) * 5.9, y(q[j + 1]), color, mark, 2.55)
+        text(c, left + 123, 1.8, "Problems per checkpoint", 9.2, MUTED, False, "center")
+    finish(c)
+
+
+def prompt(path, panels):
+    c = chart(path, 196, "Apparent method score under two coding requests")
+    base = lambda v: 33 + (v + 0.4) * 232
+    text(c, 0, 184, "Student minus merge score", 10.5, INK, True)
+    point(c, 295, 187, BLUE, "dot", 3.2)
+    text(c, 303, 183.5, "Standard", 9.9, BLUE, True)
+    point(c, 400, 187, RED, "target", 3.0)
+    text(c, 409, 183.5, "Code first", 9.9, RED, True)
+    for j, (cap, series) in enumerate(panels):
+        left = 39 + 230 * j
+        x = lambda k, z=left: z + 20 + k * 51
+        text(c, left + 99, 164, f"{cap:,}-token limit", 10.15, INK, True, "center")
+        for tick in (-0.4, -0.3, -0.2, -0.1, 0, 0.1):
+            y = base(tick)
+            line(
+                c,
+                left,
+                y,
+                left + 195,
+                y,
+                INK if tick == 0 else GRID,
+                0.9 if tick == 0 else 0.55,
+            )
+            if j == 0:
+                text(
+                    c,
+                    left - 8,
+                    y - 3.2,
+                    rounded(tick, 1, tick != 0),
+                    9.35,
+                    INK if tick == 0 else MUTED,
+                    tick == 0,
+                    "right",
+                )
+        for k, version in enumerate(("4.7", "4.8", "5", "5.5")):
+            text(c, x(k), 17, version, 9.9, INK, False, "center")
+        text(c, left + 99, 2.75, "Opus release", 9.7, MUTED, False, "center")
+        for request, offset, color, shape in (
+            ("standard", -2.8, BLUE, "dot"),
+            ("first", 2.8, RED, "target"),
+        ):
+            pts = series[request]
+            c.saveState()
+            if request == "first":
+                c.setDash(3.5, 2)
+            for k, (a, b) in enumerate(pairwise(pts)):
+                line(
+                    c,
+                    x(k) + offset,
+                    base(a[0]),
+                    x(k + 1) + offset,
+                    base(b[0]),
+                    color,
+                    1.35,
+                )
+            c.restoreState()
+            for k, (z, a, b) in enumerate(pts):
+                mid = x(k) + offset
+                line(c, mid, base(a), mid, base(b), color, 1)
+                for tick in (a, b):
+                    line(c, mid - 2.35, base(tick), mid + 2.35, base(tick), color, 1)
+                point(c, mid, base(z), color, shape, 2.75 if shape == "target" else 3.3)
     finish(c)

@@ -1,0 +1,17 @@
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrll@{}}
+\toprule
+Size & True shift & Distill & Reweight & Merge & Highest & Screened \\
+\midrule
+2B & Distill & +0.067 & +0.046 & +0.259 & Merge & Merge \\
+2B & Reweight & +0.009 & +0.016 & $-$0.061 & Reweight & Abstain \\
+2B & Merge & +0.071 & +0.015 & +0.031 & Distill & Abstain \\
+\midrule
+4B & Distill & +0.125 & $-$0.007 & +0.073 & Distill & Abstain \\
+4B & Reweight & +0.105 & $-$0.022 & +0.051 & Distill & Abstain \\
+4B & Merge & +0.213 & $-$0.030 & +0.131 & Distill & Abstain \\
+\midrule
+9B & Distill & +0.094 & +0.033 & +0.083 & Distill & Abstain \\
+9B & Reweight & $-$0.042 & +0.039 & +0.025 & Reweight & Abstain \\
+9B & Merge & +0.131 & +0.031 & +0.235 & Merge & Abstain \\
+\bottomrule
+\end{tabular*}

@@ -89,7 +89,12 @@ def build():
         return "(" + v + ")" if x[1] == "p" else v
 
     def clean(s):
-        s = s.replace("~", " ").replace(r"\%", "%").replace("--", "–")
+        s = (
+            s.replace(r"\ ", " ")
+            .replace("~", " ")
+            .replace(r"\%", "%")
+            .replace("--", "–")
+        )
         s = s.replace(r"\#", "#").replace(r"\_", "_")
         for k, v in aliases.items():
             s = s.replace("\\" + k, v)
@@ -105,6 +110,12 @@ def build():
                 m[1].replace(r"\min_{h\leq i}", "min(h ≤ i) ").replace(r"\min(", "min(")
             )
             for a, b in [
+                ("10^{-10}", "10⁻¹⁰"),
+                ("2^k", "2ᵏ"),
+                ("t^3", "t³"),
+                ("t^2", "t²"),
+                ("t^6", "t⁶"),
+                (r"\log", " log"),
                 ("1.9^4", "1.9⁴"),
                 (r"\lambda", "λ"),
                 (r"\to", "→"),
@@ -130,12 +141,14 @@ def build():
                 expr,
             )
             return (
-                expr.replace("-", "−")
+                expr.strip()
+                .replace("-", "−")
                 .replace("_i", "ᵢ")
                 .replace("_j", "ⱼ")
                 .replace("_b", "(b)")
                 .replace("_1", "₁")
                 .replace("_2", "₂")
+                .replace("_3", "₃")
             )
 
         s = re.sub(r"\$([^$]+)\$", formula, s)
@@ -152,9 +165,6 @@ def build():
         result = [row(table["header"]), row(["---"] * len(table["header"]))]
         for values in table["rows"]:
             cells = values.copy()
-            if ident == "recovery":
-                best = max(range(2, 5), key=lambda j: float(cells[j].replace("−", "-")))
-                cells[best] = "**" + cells[best] + "**"
             result.append(row(cells))
 
         def link(file):
@@ -179,7 +189,7 @@ def build():
         "# " + title,
         "OpenBench · Working paper · December 2026 · [PDF](../paper.pdf) · [Data and code]("
         + aliases["study"]
-        + "/alignment)",
+        + "/paths)",
         "## Abstract",
     ]
     for i, lines in enumerate(pages):

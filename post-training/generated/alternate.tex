@@ -1,0 +1,11 @@
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Per-reply accuracy} & \multicolumn{2}{c}{Full text, checkpoints} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Prediction & Ridge & Lexical 128 & Lexical full & Separate & Balanced \\
+\midrule
+Opus release & 70.9\% & 65.2\% & 68.6\% & 4/4 & 4/4 \\
+Qwen recipe, seen size & 29.3\% & 29.0\% & 29.3\% & 7/12 & 12/12 \\
+Qwen recipe, new size & 26.0\% & 26.2\% & 26.3\% & 3/12 & 9/12 \\
+\bottomrule
+\end{tabular*}

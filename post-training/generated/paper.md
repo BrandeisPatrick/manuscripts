@@ -1,620 +1,639 @@
-# Can a Change in Model Behavior Identify a Post-Training Method?
+# Do Behavioral Fingerprints Identify Post-Training Methods?
 
-OpenBench · Working paper · December 2026 · [PDF](../paper.pdf) · [Data and code](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment)
+OpenBench · Working paper · December 2026 · [PDF](../paper.pdf) · [Data and code](https://github.com/BrandeisPatrick/openbench/tree/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths)
 
 ## Abstract
 
-Can a change in how a model answers reveal how it was trained? Using reply openings on 96 problems, we tested whether changes at two Qwen3.5 sizes could identify an intervention at a third. The highest similarity score picked the correct intervention in five of nine cases. Requiring a clear lead over both alternatives in each case left one decision. It mistook distillation for weight merging. The same exploratory rule identified no training method for any of five Claude Opus updates. Opus 5 to 5.5 resembled Qwen distillation, but the advantage over merging was inconclusive. Removing heading marks reduced the similarity from +0.069 to −0.003. We also derive sharp bounds on what two output filters can explain. Withholding answers from one synthetic pool of 40,608 attempts reproduces the reported correct, wrong and abstention rates of five math specialists. Counting format errors separately requires 13 exceptions. On 96 other problems, every pairing of pooled Opus 4.8 and 5 replies disagrees on the position bin of the first Python function marker in at least 84 of 384 cases, even allowing for truncation.
+Can we identify a post-training method from a model's replies? We compared two weight merges and two distillation recipes for combining Qwen3.5 specialists at 2B, 4B and 9B. We trained classifiers on two sizes using the first 128 characters of each reply. At each held-out size, they assigned the same recipe to all four checkpoints. From one problem to 96, the number of correct recipe labels stayed near the chance expectation of three out of twelve. With 96 problems, subtracting each recipe's mean score across the four anonymous checkpoints per size gave seven correct. Requiring each recipe exactly once gave eight. On 48 separate coding problems, we identified four Claude Opus releases from reply openings with 80.5% accuracy. Asking for code first cut accuracy to 28.1% and reversed a proposed training indicator for Opus 5. Selecting among existing models can also mimic a training signature. A retrospective test of routing the four releases among three unchanged reply distributions per prompt crossed its nominal threshold under independent sampling. Counting only independent batches left too few observations to decide. The Opus training recipes remain unknown.
 
-## 1. Introduction
+## 1. What would count as recovering a training method?
 
-Asked to write a Python function, Opus 5 began 373 of 384 replies with a heading-style prefix such as `## Solution`. Opus 5.5 did so 49 times. Distilled Qwen3.5 students also used fewer such prefixes than their parents. How much evidence does this give us about the Opus training recipe?
+A new release begins its answers with code. Did its developer reward brevity, change the starting model, or ask the same model to respond differently? To attribute a change to training, a useful fingerprint must follow the intervention across new checkpoints and survive changes in how we ask the question.
 
-**Figure 1.** **The same formatting change follows different interventions.** A. Each Qwen endpoint pools 2,304 coding replies across three sizes. The prefix also occurs in Python comments. B. We compared changes in how replies begin across solving, coding and rewriting. Removing initial heading marks after inspecting the results left the words intact. Whiskers show nominal 95% problem bootstrap intervals adjusted for 15 comparisons per analysis.
+**Figure 1.** **The same questions support different predictions.** Four-way accuracy on 96 problems. Each task contributes one third of 4,608 Opus replies or 13,824 Qwen replies. The two Qwen rows score the same replies with a classifier trained at that size or the average of two trained at other sizes.
 
-| Panel | Contrast | N per endpoint or problems | Before | After | Before (%) | After (%) | Score | Interval |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | Opus 5 to 5.5 | 384 | 373 | 49 | 97.1 | 12.8 | – | – |
-| A | Qwen distillation | 2304 | 324 | 121 | 14.1 | 5.3 | – | – |
-| A | Stronger merge | 2304 | 171 | 21 | 7.4 | 0.9 | – | – |
-| B | Original | 96 problems | – | – | – | – | +0.069 | [0.006, 0.126] |
-| B | Remove # | 96 problems | – | – | – | – | −0.003 | [−0.070, 0.060] |
-
-Source data · [rates.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment/results/rates.csv) · [intervals.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment/results/intervals.csv)
-
-Combining three specialists' weights without training on their answers produces a similar pattern. A useful fingerprint must distinguish these interventions when they favor the same behavior.
-
-We test the distinction on open models in Section 2 and compare those changes with Opus in Section 3. When several methods predict the same behavior, which explanations can the observations exclude? We ask whether one pool of answers could explain the changes if a service withheld entire replies (Sections 4–7) or cut off their endings (Sections 8–9).
-
-## 2. Can we identify a known intervention at another model size?
-
-Suppose we have replies from two models with two billion parameters (2B). We know that one of three interventions separates them. Can we tell which one by seeing how the same interventions changed 4B and 9B models?
-
-**Three candidate changes.** We use the Qwen3.5 checkpoints of [Li et al. (2026)](https://arxiv.org/abs/2609.35347v1) and our own reconstructions of two weight merges. *Distillation* compares a parent with a student trained for 80 updates using feedback from math, code and instruction teachers. *Teacher weights* compares that student with one that adapts the weight of the feedback by domain. *Merge strength* compares the mean of the teachers with a model that adds all three teacher changes to the parent. These are directed comparisons between specific endpoints. Both students use distillation.
-
-**A score from the replies alone.** For each of 96 problems we asked each model to solve it, write reusable Python code and rewrite it without solving it. We used two wordings per task. We describe the first 128 characters of each reply with exact prefixes and short text and structural patterns. We subtract the average across tasks, then measure the change from one model to the other. We compare that change with each reference by taking inner products across opposite wordings of the same task and averaging over tasks and problems. Positive scores indicate changes in a common direction. Their magnitude also depends on how much each model changed (Appendix F).
-
-**Table 1.** **The highest score identifies five of nine known changes.** Each column of scores uses a different intervention as its reference, averaged over the other two sizes. Bold marks the highest score in each row. The last column requires a positive score and separation from both alternatives.
-
-| Size | Known change | Distillation | Teacher weights | Merge strength | Decision |
-| --- | --- | --- | --- | --- | --- |
-| 2B | Distillation | +0.067 | +0.046 | **+0.259** | Merge strength |
-| 2B | Teacher weights | +0.009 | **+0.016** | −0.061 | Abstain |
-| 2B | Merge strength | **+0.071** | +0.015 | +0.031 | Abstain |
-| 4B | Distillation | **+0.125** | −0.007 | +0.073 | Abstain |
-| 4B | Teacher weights | **+0.105** | −0.022 | +0.051 | Abstain |
-| 4B | Merge strength | **+0.213** | −0.030 | +0.131 | Abstain |
-| 9B | Distillation | **+0.094** | +0.033 | +0.083 | Abstain |
-| 9B | Teacher weights | −0.042 | **+0.039** | +0.025 | Abstain |
-| 9B | Merge strength | +0.131 | +0.031 | **+0.235** | Abstain |
-
-Source data · [identification.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment/results/identification.csv) · [joint.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment/results/joint.csv) · [rule_sensitivity.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment/results/rule_sensitivity.csv)
-
-**When should we name a method?** We require the lower bounds for the leading score and both its paired advantages to exceed zero. We use nominal 95% problem bootstrap intervals adjusted for three scores and three differences per row. The rule abstains on eight changes. It also abstains when we compare two sets of draws from the same parent at each size. Its only decision is wrong. For the 2B distilled student, the merge reference leads the distillation reference by +0.193 [0.015,0.385].
-
-All three top choices at 9B are correct, compared with one at each smaller size. Normalizing by vector length preserves all nine top choices but leaves no decisions. Adjusting jointly over all nine changes also leaves none. Removing heading marks gives four correct top choices and retains the one mistaken decision (Appendix F).
-
-**Scope of the check.** We devised this test after seeing the Opus scores. Each size is excluded from its own references. The nine comparisons share checkpoints and questions, so they give little evidence about performance on a new model family or training run. The intervals measure variation across problems. They cannot tell us how often the rule would misidentify a method after retraining.
-
-## 3. What can we infer about five Opus updates?
-
-We compared consecutive Claude Opus releases with the changes in Section 2, now averaging each Qwen reference over all three sizes. The [archived measurements](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment) cover the same 576 user messages across families. We used four draws per message from each Qwen model capped at 64 tokens, and two from each Opus release capped at 512. We kept short, empty and capped replies. We have no verified Opus training labels.
-
-**Figure 2.** **Resemblance to distillation does not establish a lead over merging.** The diamond marks Opus 5 to 5.5 against distillation, +0.069 [0.006,0.126]. The paired lead over merging is +0.040 [−0.039,0.118]. Filled circles mark negative intervals and open circles those containing zero. Nominal 95% intervals use 20,000 topic-stratified problem resamples and adjust separately over 15 scores and 15 gaps. The thinking setting changed at 4.5 to 4.6.
-
-| Opus pair | Distillation | Teacher weights | Merge strength |
-| --- | --- | --- | --- |
-| 4.5 to 4.6 | −0.025 [−0.102, 0.045] | +0.016 [−0.052, 0.088] | −0.117 [−0.217, −0.020] |
-| 4.6 to 4.7 | −0.011 [−0.100, 0.085] | +0.067 [−0.002, 0.143] | −0.199 [−0.320, −0.084] |
-| 4.7 to 4.8 | −0.043 [−0.140, 0.048] | +0.040 [−0.035, 0.117] | −0.256 [−0.435, −0.084] |
-| 4.8 to 5 | −0.113 [−0.191, −0.032] | −0.012 [−0.083, 0.054] | −0.144 [−0.278, −0.025] |
-| 5 to 5.5 | +0.069 [0.006, 0.126] | −0.008 [−0.056, 0.043] | +0.028 [−0.047, 0.097] |
-
-Source data · [intervals.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment/results/intervals.csv) · [gaps.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment/results/gaps.csv) · [identification.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment/results/identification.csv)
-
-**The rule abstains on all five updates.** For a decision on one update, we adjust over its three scores and three gaps. Two scores have positive lower limits under this rule. Teacher weighting at 4.6 to 4.7 scores +0.067 [0.005,0.135] but leads distillation by only +0.078 [−0.041,0.205]. Distillation at 5 to 5.5 scores +0.069 [0.012,0.120] and leads merging by +0.040 [−0.031,0.111]. Both intervals for the leads include zero.
-
-Figure 2 instead compares all five updates at once. With this wider adjustment the interval for teacher weighting at 4.6 to 4.7 includes zero. Of 15 score intervals, one lies above zero, five below and nine include it. The count is sensitive to resampling choices (Appendix G).
-
-**Which feature drives the resemblance?** Coding contributes +0.047 of the +0.069. The 4B model accounts for 176 of the 203 fewer coding replies with heading marks after Qwen distillation. Omitting 4B gives +0.022 [−0.054,0.094]. After inspecting the results, we removed leading marks and following whitespace across tasks. For instance, `## Solution` becomes `Solution`. The score fell to −0.003, a paired change of −0.071 [−0.113,−0.034]. Before removal, pairing different problems within the same topic and instruction positions gave +0.075. Matching the exact problem gave no larger score.
-
-**What happened at the major version boundary?** The change from 4.8 to 5 scored −0.113 against distillation. Our [original Opus test](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/shift) predicted the largest local shift there. That prediction failed. The [within-Opus shift score](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/shift/results/opus_intervals.csv) was 3.36 there and 9.53 at 4.7 to 4.8. We cannot tell whether pretraining, post-training or deployment changed.
-
-## 4. Ranking error penalties and identifying a single cost
-
-More abstention could reflect a larger training penalty for mistakes or a stricter cutoff at deployment. Can the reported rates distinguish these explanations?
-
-[Mohamadi et al. (2026)](https://arxiv.org/abs/2511.11500v3) score a correct answer at one, a mistake at −λ and abstention at zero. Training adds a format penalty. Their five Qwen3.5-4B specialists on MATH have mistake costs 0, 1, 2, 5 and 10. The authors also apply five confidence cutoffs to one fixed model. Higher costs can raise abstention in either setting.
-
-**Figure 3.** **Abstention rises with both training penalties and deployment cutoffs.** Each setting uses 2,538 problems with 16 draws each ([Mohamadi et al., 2026](https://arxiv.org/abs/2511.11500v3), Tables 4 and 6). The printed rates order all ten pairs in each series. Recomputing abstention from rounded correct and wrong rates ties one pair on the fixed model.
-
-| Cost | Specialists (%) | One model (%) |
-| --- | --- | --- |
-| 0 | 0.08 | 0.0 |
-| 1 | 6.13 | 5.3 |
-| 2 | 8.16 | 13.2 |
-| 5 | 12.96 | 13.3 |
-| 10 | 34.39 | 54.7 |
-
-Source data · [observations.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/observations.csv)
-
-**Rank a pair.** The model that abstains more has the higher training cost in every specialist pair. The ten MATH pairs reuse five policies. MedMCQA and MedQA reuse four Qwen3-1.7B specialists trained at the first four costs. Prompts can name the cost. Our rules see only the rates of correct, wrong and withheld answers.
-
-**Table 2.** **Ranking does not guarantee a unique reward.** Ordered uses residual abstention. Own cost counts models optimal at their assigned cost. Only own requires that no other tested cost fits. Slack 1 permits one point of regret per 100 attempts. For the fixed model, recomputation from rounded rates ties costs 2 and 5.
-
-| Evaluation | Rows | Ordered | Own cost | Only own | Only own, slack 1 |
-| --- | --- | --- | --- | --- | --- |
-| MATH | 5 | 10/10 | 3/5 | 2/5 | 3/5 |
-| MedMCQA | 4 | 6/6 | 3/4 | 2/4 | 3/4 |
-| MedQA | 4 | 6/6 | 3/4 | 2/4 | 2/4 |
-| Fixed model | 5 | 9/10 | 3/5 | 1/5 | 1/5 |
-
-Source data · [ordering.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/ordering.csv) · [inverse_summary.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/inverse_summary.csv)
-
-**Identify a single cost.** Suppose a model maximizes terminal utility among the observed policies, including always abstaining. With Cᵢ,Wᵢ correct and wrong per 100 attempts, we seek all costs at which model i is optimal.
-
-The feasible set Iᵢ consists of all nonnegative λ for which Cᵢ − λWᵢ is at least zero and at least Cⱼ − λWⱼ for every alternative j.
-
-Only two MATH models single out their own cost among the five tested values. The model trained at 1 wins at 1, 2 and 5. The model trained at 2 never wins. An empty set calls exact optimality into question. Noisy evaluation and imperfect training can both violate it. Appendix A examines rounding, format costs and transfer.
-
-## 5. How much of a change can filtering explain?
-
-Could a filter reproduce the specialists’ own rates? We first require an exact match on one common population. Independent samples from the same source can differ by chance.
-
-Each potential answer has one outcome type and a score. Raising a threshold can hide the answer forever. It cannot change its type. We allow scores to correlate arbitrarily with quality. At decision time the filter sees only the score.
-
-Let pᵢⱼ be the fraction of all attempts that return type j at setting i, from the least restrictive to the most restrictive setting. Types must be disjoint. Abstention is the remaining mass. We do not observe which answers recur across settings.
-
-**Proposition 1.** Call one attempt across settings a slot. Allow some slots to behave arbitrarily and require the rest to follow a single filter. The minimum fraction of exceptions equals the largest total excess over earlier minima.
-
-Minimum exception fraction = the maximum over settings of the sum, over visible types, of the current fraction minus its lowest value up to that setting.
-
-A surviving answer of type j must have been visible at every earlier setting. The running minimum therefore bounds its possible mass. Add the deficits at the same setting and take the largest total. A backward construction attains the bound, even for integer counts (Appendix B). In particular, a perfect match exists exactly when no returned type increases.
-
-Correct and wrong rates both fall throughout all three specialist panels. A filter fits them. Could it even use a calibrated probability of correctness? A model maximizing the three-outcome score should answer above λ/(1+λ) ([Franc et al., 2023](https://www.jmlr.org/papers/v24/21-0048.html), [Mohamadi et al., 2026](https://arxiv.org/abs/2511.11500v3)). This gives a second test.
-
-**Figure 4.** **The answers lost at cost 2 are too accurate for a calibrated cutoff.** Bars show scores consistent with when a group is withheld or retained. Points show implied accuracy. Shares use differences in rounded correct and wrong rates in Table 8. The diamond falls outside its bar. The initially withheld 0.08% are omitted.
-
-| Answers | Share (%) | Allowed scores (%) | Accuracy (%) |
-| --- | --- | --- | --- |
-| Lost at 1 | 6.06 | 0.0–50.0 | 14.36 |
-| Lost at 2 | 2.03 | 50.0–66.7 | 90.15 |
-| Lost at 5 | 4.79 | 66.7–83.3 | 82.88 |
-| Lost at 10 | 21.44 | 83.3–90.9 | 88.43 |
-| Kept at 10 | 65.60 | 90.9–100.0 | 95.81 |
-
-Source data · [blocks.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/blocks.csv)
-
-Between costs 1 and 2, the correct rate falls 1.83 points and the wrong rate only 0.20. Thus 90.1% of answers lost under the filter must be correct. Their scores cannot exceed 66.7%. Even the best score in the allowed interval misses by 23.48 percentage points.
-
-Averaging changes the interpretation. The group accounts for just 2.03% of attempts. All other groups can take their implied accuracy as a score. A filter can therefore match the MATH rates with mean absolute calibration error arbitrarily close to 0.477 point. Appendix C gives the derivation. This is the least error an explanation would require. We have no observation of an actual confidence score for these specialists.
-
-## 6. Matching the questions that models frequently skip
-
-The same overall abstention rate could arise from skipping very different questions. [Mohamadi et al. (2026, Table 11)](https://arxiv.org/abs/2511.11500v3) identify the questions on which each specialist abstains at least eight times in sixteen draws. They then report how often the zero-cost model answers those questions correctly and incorrectly. At cost 1, the MATH specialist frequently skips 154 questions. The initial policy is correct on just 33.6% of attempts there, against 88.5% overall.
-
-If a filter simply withheld random replies, that difference would be surprising. A filter with a score correlated with difficulty might instead pick precisely the questions on which the initial policy struggles. Can it match the numbers at every cost simultaneously?
-
-**A finite construction.** Give each question sixteen slots. A slot has a potential grade and a fixed score. At a higher cost it can only turn into an abstention. We grouped questions by the first setting at which at least half their slots disappear. We solved for integer counts of slots in each group, then generated all sixteen positions on every question and replayed the thresholds. Appendix B gives the construction and the [complete example](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/synthetic.csv).
-
-**Table 3.** **A fixed pool fits three outcomes and four subsets.** All counts are synthetic. The format column splits a subset of wrong answers in a second construction. Its rise from 2 to 15 requires 13 exceptions. The last columns count questions with at least eight abstentions and report initial accuracy on that subset.
-
-| Cost | Correct | Wrong | Of which format | Abstain | Questions | Initial correct |
+| Target | Correct | Total | All | Solve | Code | Rewrite |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0 | 35,931 | 4,645 | 644 | 32 | n/a | n/a |
-| 1 | 35,578 | 2,539 | 84 | 2,491 | 154 | 33.6% |
-| 2 | 34,835 | 2,458 | 43 | 3,315 | 200 | 41.4% |
-| 5 | 33,223 | 2,122 | 2 | 5,263 | 321 | 54.8% |
-| 10 | 25,524 | 1,117 | 15 | 13,967 | 878 | 75.2% |
+| Opus release | 3265 | 4608 | 70.9% | 83.1% | 80.9% | 48.5% |
+| Qwen recipe, seen size | 4051 | 13824 | 29.3% | 27.4% | 32.9% | 27.6% |
+| Qwen recipe, new size | 3601 | 13824 | 26.0% | 26.8% | 25.6% | 25.7% |
 
-Source data · [synthetic_replay.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/synthetic_replay.csv) · [format_replay.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/format_replay.csv) · [format_bounds.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/format_bounds.csv)
+Source data · [classification.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/classification.csv)
 
-The confidence-model control in Figure 3 also admits a fixed pool, as expected. Appendix B checks how rounding affects this control.
+Moving to an unfamiliar Qwen size reduces per-reply accuracy from 29.3% to 26.0%. What if we ask for the size instead? Averaging classifier scores identifies the size of all twelve checkpoints when the classifier has never seen the target recipe. When the size is unseen, it identifies only three of the twelve recipe labels.
 
-We also find one solution for each of the two medical panels. In total, three populations with 127,904 slots match 13 rows of aggregate results and ten conditional subsets at the reported precision, including conditional accuracy among answered attempts. For the medical panels we match the reported coverage and wrong rates directly. The tables leave the identities of the questions and their joint responses unspecified. Our example establishes compatibility with the reported summaries. It supplies neither an implementable confidence estimator nor evidence that filtering actually occurred.
+Opus provides context. Its four releases differ more in our text features than the four recipes within Qwen, with a mean pairwise distance of 62.63 versus 5.97. Generation settings also differ. We therefore ask a narrower question. If changing which model answers can imitate a training effect, can we rule out a system that simply routes four releases among three unchanged sources of replies?
 
-**One additional observation breaks the match.** The MATH table reports format errors separately. At cost 5, a reported 0.00% permits at most two such errors among 40,608 attempts. At cost 10, 0.04% requires at least fifteen. A filter cannot create those thirteen extra errors. Changing thirteen continuously wrong slots from ordinary errors to format errors at the last setting suffices. All three original outcome totals and the question summaries stay unchanged. The conclusion is exact for a common finite population. Independent samples from an unchanged model can show reversals by chance.
+## 2. A controlled comparison on identical questions
 
-## 7. A second study separates ordering from filtering
+We use the checkpoints of [Li et al. (2026)](https://arxiv.org/abs/2609.35347v1) so that we can withhold a training label and then verify the prediction. At each of three Qwen3.5 sizes (2B, 4B and 9B parameters), a common parent produced three specialists in mathematics, code and instruction following. Four ways to combine them give us twelve labeled checkpoints.
 
-[Jha et al. (2026)](https://arxiv.org/abs/2601.20126v1) give a correct answer +1, an error −1 and an abstention reward r. Raising r favors abstention. Some runs use reinforcement learning (RL) alone. Others first train on supervised examples that replace either random answers or answers the base model missed with abstentions. We use every sweep in their Tables 3–6.
+**Two weight merges.** Let P denote the parent and Tⱼ a specialist, with parameters in the same coordinates. We construct *Mean* by averaging the three specialists. We construct *Sum* by adding all three specialist changes to the parent ([Ilharco et al., 2023](https://arxiv.org/abs/2212.04089v3)). Both lie on the line
 
-**Figure 5.** **At zero reward for abstaining, abstention ranges from 7% to 78%.** Diamonds mark that setting. The dashed segment shows accuracy rising from 31% to 39% as the reward moves from −0.40 to −0.25. Abstention rises from 13% to 21% (Table 11).
+M(a) = P + a times the sum over specialists j of (Tⱼ − P). The coefficient is one third for Mean and one for Sum.
 
-| Granite on MedMCQA | Reward | Stated abstention (%) | Correct (%) |
+The line is in parameter space. How text changes along it is an empirical question.
+
+**Two distilled students.** In both arms the student generates answers and receives token-level feedback from the specialist assigned to the training domain. *Unit* gives each domain unit weight. *Adaptive* rescales the feedback using its dispersion within each domain and batch. We use the checkpoints at 80 updates, holding the parent, teachers, training prompts and seed fixed within size. [Li et al. (2026)](https://arxiv.org/abs/2609.35347v1) report that suitable fixed weights can achieve similar benchmark gains. We return to that alternative in Appendix D.
+
+**The matched observations.** We asked each checkpoint and four Opus releases (4.7, 4.8, 5 and 5.5) to solve, write code for and rewrite each of 96 elementary quantitative problems. Each task had two instructions. We balanced whether they appeared before or after the problem. This gives 576 user messages per model. We retain the first two draws for each, including refusals, incomplete answers and format errors. Only visible text enters the prediction. The open models and API used different generation settings (Appendix A).
+
+**One predictor per task and wording.** We use kernel ridge regression with four indicator targets. The kernel averages prefix matches and two character trigram similarities on the first 128 characters. For training kernel matrix K and label matrix Y, the coefficient matrix solves
+
+(K + I) W = Y. Each test answer receives one score per label by taking its kernel similarities to the training examples times W.
+
+A test opening receives a vector of four scores by multiplying its similarities to training openings by W. These scores need not sum to one. We never supply the correct label, question identifier, teacher answer or token count at prediction time.
+
+**Two distinct holdouts.** Each fit uses 48 questions and predicts the other 48. We swap the halves and combine the predictions. Each question stays together across models and tasks. In the *seen-size* condition the classifier has seen the same checkpoints answering different questions. At a *new size* we average predictions from the two other sizes. Those fits have seen the procedures on different parents with different specialists. Using one other size at a time gives 25.5% across the six ordered comparisons. To predict size instead, we average three three-way classifiers trained on the three other recipes. They identify size in 58.4% of replies against a one-third chance reference. The sizes differ in their parent and specialist pool. We cannot isolate the effect of parameter count.
+
+This is a retrospective study. We had analyzed these replies for other purposes before fixing the classifiers. The questions are held out from each fit. They were already familiar to the investigators.
+
+## 3. How much do we gain by comparing checkpoints together?
+
+When we leave out a size, the classifier predicts a single recipe for every checkpoint of that size. Every 2B checkpoint is called Sum, every 4B checkpoint Mean, and every 9B checkpoint Unit. Yet the other scores contain useful information.
+
+**Figure 2.** **Four labels collapse to one at each unseen size.** Each entry is 100 times the mean ridge score over 1,152 replies. Filled cells show separate decisions. Outlines show the best assignment using each label once, calculated before rounding for display.
+
+| Size | True | Mean | Sum | Unit | Adaptive | Alone | One each |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2B | Mean | 23.62 | 27.72 | 22.32 | 22.00 | Sum | Sum |
+| 2B | Sum | 23.46 | 27.18 | 22.95 | 22.89 | Sum | Adaptive |
+| 2B | Unit | 23.71 | 26.83 | 22.61 | 22.24 | Sum | Mean |
+| 2B | Adaptive | 23.73 | 26.71 | 22.98 | 22.84 | Sum | Unit |
+| 4B | Mean | 27.26 | 19.52 | 25.79 | 23.39 | Mean | Mean |
+| 4B | Sum | 26.88 | 20.98 | 23.62 | 21.77 | Mean | Sum |
+| 4B | Unit | 27.02 | 19.95 | 25.76 | 23.33 | Mean | Unit |
+| 4B | Adaptive | 26.56 | 20.67 | 25.27 | 23.46 | Mean | Adaptive |
+| 9B | Mean | 26.51 | 17.37 | 27.60 | 24.99 | Unit | Mean |
+| 9B | Sum | 25.47 | 18.22 | 26.99 | 25.89 | Unit | Sum |
+| 9B | Unit | 25.97 | 17.45 | 27.32 | 25.69 | Unit | Unit |
+| 9B | Adaptive | 26.00 | 17.62 | 27.12 | 25.58 | Unit | Adaptive |
+
+Source data · [crossfit.csv.gz](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/crossfit.csv.gz) · [classification.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/classification.csv)
+
+**Three decisions from the same scores.** The separate rule picks the largest entry per row. The centered rule subtracts each column's mean over the four anonymous checkpoints, then picks the largest entry per row. The balanced rule requires each recipe exactly once and maximizes the sum over the four selected entries. Common column offsets cancel in the balanced rule. At 4B the correct match beats the next best by 0.22 on this scale before rounding the entries.
+
+**Figure 3.** **More questions help when we compare checkpoints together.** Mean number of correct labels out of twelve over 4,096 nested subsets of the initial problems, keeping fitted predictions fixed. Each problem adds twelve replies per checkpoint. Horizontal steps index the five tested budgets. Chance gives three correct in expectation.
+
+| Size | Problems | Separate | Centered | Balanced |
+| --- | --- | --- | --- | --- |
+| Seen | 1 | 4.60 | 5.70 | 5.50 |
+| Seen | 4 | 5.95 | 7.41 | 7.89 |
+| Seen | 16 | 7.44 | 8.87 | 10.02 |
+| Seen | 48 | 7.87 | 9.66 | 11.51 |
+| Seen | 96 | 8.00 | 10.00 | 12.00 |
+| New | 1 | 3.04 | 3.88 | 3.58 |
+| New | 4 | 3.15 | 4.41 | 4.29 |
+| New | 16 | 3.06 | 5.25 | 5.24 |
+| New | 48 | 3.00 | 5.94 | 6.34 |
+| New | 96 | 3.00 | 7.00 | 8.00 |
+
+Source data · [budget.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/budget.csv)
+
+At a new size the three rules gave 3/12, 7/12 and 8/12 with all 96 problems. We tried centering after seeing the balanced results. Balanced matching gave 3/12 and 8/12 on the two fixed halves. At 9B the correct match won only 43.2% of problem resamples (Appendix B).
+
+## 4. Does the signal travel to another training project?
+
+The strongest result for a new family came from matching three stages of training. Given one checkpoint from supervised fine-tuning (SFT), one after direct preference optimization (DPO) and one after final reinforcement learning (RL), a classifier trained on Tülu 3 matched all three Olmo 3 checkpoints. The reverse match also worked. Neither test required teacher responses.
+
+**A length-only comparison.** The shortest answers on average came from SFT, the longest from DPO, and the final RL stage lay between them. Sorting by character length gave every match correctly on both halves of the 48 earlier questions (Prior). This establishes that length suffices for the match. Which features the classifiers used remains open. Without the one-of-each constraint, the ridge classifier labeled all three Tülu checkpoints SFT. The lexical classifier, a logistic regression on word and character frequencies, did the same.
+
+**Table 1.** **Independent and balanced decisions on the Prior panel.** Each task has three labels. Familiar and Transfer are accuracies per reply, with a one-third chance reference. The last two columns count transferred labels after averaging 1,152 replies per checkpoint. The lexical classifier uses all visible text. The two specialist settings differ only in the choice of merge in the Qwen3.5 collection.
+
+| Labels | Rule | Familiar | Transfer | Separate | Balanced |
+| --- | --- | --- | --- | --- | --- |
+| Training stage | Ridge | 62.1% | 37.2% | 3/6 | 6/6 |
+| Training stage | Lexical | 60.9% | 38.5% | 2/6 | 6/6 |
+| Specialists, Mean | Ridge | 37.6% | 33.3% | 6/18 | 6/18 |
+| Specialists, Mean | Lexical | 36.8% | 33.2% | 6/18 | 7/18 |
+| Specialists, Sum | Ridge | 40.6% | 33.8% | 6/18 | 8/18 |
+| Specialists, Sum | Lexical | 39.3% | 34.0% | 6/18 | 8/18 |
+| Mixed RL / student | Ridge | 41.7% | 34.6% | 4/9 | 7/9 |
+| Mixed RL / student | Lexical | 38.9% | 33.9% | 3/9 | 7/9 |
+
+Source data · [alternatives.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/alternatives.csv)
+
+**A change of format.** We applied the two stage classifiers to new questions organized in 24 templates. One format requested a short choice and another allowed the model to show its work. All eight combinations of classifier, transfer direction and format still came with one of each stage. Only one recovered the full assignment (Appendix C). The formats also changed the answer length limit.
+
+**Specialist integration.** We classified the parent, a merge and a distilled student while holding out an entire project ([Wu et al., 2026](https://arxiv.org/abs/2608.27409v2), [Gao et al., 2026](https://arxiv.org/abs/2608.19098v1), [Li et al., 2026](https://arxiv.org/abs/2609.35347v1)). The ridge rule identified six of eighteen checkpoints independently with either choice of Qwen3.5 merge. In a separate comparison of a parent, a model trained jointly by RL on mixed domains and a distilled student, both classifiers achieved perfect balanced matches between the two sizes in [Wu et al. (2026)](https://arxiv.org/abs/2608.27409v2). Each got only one of three labels right in the multimodal project of [Trung et al. (2026)](https://arxiv.org/abs/2611.23034v2), evaluated here on text alone.
+
+These are small sets of training histories. Repeated replies let us estimate how each checkpoint behaves on these problems. They add no independent examples of a training method. In particular, a stable ordering within a project can be useful for comparing candidates while failing on a new project.
+
+## 5. Can a third checkpoint reveal the method?
+
+A second approach uses the order of the changes. Consider a parent A, intermediate checkpoint B and endpoint C. If training has its largest effect early, B should be closer to C. For a merge at one third of the final strength, we expect B closer to A if the effect is roughly linear. This prediction was recorded before computing the three-checkpoint scores, using previously studied outputs.
+
+For each prompt let D(A,B) be 100 times the squared distance between mean opening features. We average equally over prompts. Our timing score F=D(A,B)−D(B,C) is positive when the earlier change is larger. The merge path runs from the parent through Mean to Sum. The two student paths go through 80 and 160 updates of the same rule.
+
+**Figure 4.** **The timing test failed on the 2B Unit path.** Circles give F on the 96 initial problems. Bars show nominal 95% bootstrap intervals adjusted over nine paths. Diamonds use the Prior panel. The 2B Unit interval is [−0.61,2.42]. Both panels use four draws per prompt.
+
+| Path | Size | Initial | Lower | Upper | Prior |
+| --- | --- | --- | --- | --- | --- |
+| Merge | 2B | −3.86 | −6.42 | −1.46 | −16.40 |
+| Merge | 4B | −20.14 | −24.31 | −16.01 | −7.23 |
+| Merge | 9B | −5.64 | −7.70 | −3.67 | −4.93 |
+| Unit | 2B | +0.93 | −0.61 | +2.42 | −1.05 |
+| Unit | 4B | +4.87 | +2.77 | +6.91 | +6.66 |
+| Unit | 9B | +2.43 | +0.79 | +4.35 | +1.87 |
+| Adaptive | 2B | +3.98 | +1.96 | +5.96 | +4.76 |
+| Adaptive | 4B | +8.63 | +6.32 | +10.98 | +8.73 |
+| Adaptive | 9B | +2.83 | +1.14 | +4.73 | +2.53 |
+
+Source data · [timing.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/timing.csv)
+
+All nine initial signs agreed with our predictions. We also required all nine adjusted intervals to exclude zero and all nine signs to persist on Prior. Only eight met each condition. Averaging question-level estimates equally over six published benchmarks gave all nine predicted signs at both output limits (Appendix D). The two types of path still place the middle checkpoint at different fractions of the span.
+
+**An alternative with no intermediate training.** Suppose each request to B returns an answer from C with probability t and from A otherwise. Then
+
+F = (2t − 1) D(A,C) for a constant routing probability t.
+
+Choosing t equal to one third or two thirds reproduced the corresponding signs on all 18 simulated paths. Five intervals excluded zero when adjusting over nine paths at each mixing probability. This motivates testing the routing explanation directly.
+
+## 6. A change of instruction can outweigh a change of release
+
+To test the same services under a controlled change, we use a separate archive of 48 coding problems. Each has two wordings. We compare the standard request with the same request followed by an instruction to start with Python code and explain only after the function. Each of four Opus releases answered once per wording and condition at limits of 512 and 1,536 tokens. The 1,536 replies came from a single batch. We first fix the classifiers trained on the initial 96 problems.
+
+**A proposed recipe score changes sign.** Sum the Qwen classifier's two student scores and subtract its two merge scores. We average over classifiers fitted at the three sizes. This rule mislabeled seven of thirteen outside controls. It also mislabeled all three Qwen parents when we withheld their own size (Appendix C). Here we test how much it can move while the public release label stays fixed.
+
+**Figure 5.** **The apparent shift from Opus 4.8 to 5 nearly vanishes when we request code first.** Each point averages 96 replies to the 48 coding problems. Whiskers give nominal 95% paired problem bootstrap intervals adjusted over 44 comparisons. The vertical scale is a difference of classifier scores. Neither sign establishes a method.
+
+| Cap | Instruction | Release | Score | Lower | Upper |
+| --- | --- | --- | --- | --- | --- |
+| 512 | Standard | 4.7 | −0.278 | −0.313 | −0.239 |
+| 512 | Standard | 4.8 | −0.150 | −0.201 | −0.096 |
+| 512 | Standard | 5 | +0.057 | +0.017 | +0.094 |
+| 512 | Standard | 5.5 | +0.014 | −0.012 | +0.040 |
+| 512 | Code first | 4.7 | −0.305 | −0.327 | −0.284 |
+| 512 | Code first | 4.8 | −0.304 | −0.332 | −0.275 |
+| 512 | Code first | 5 | −0.298 | −0.324 | −0.272 |
+| 512 | Code first | 5.5 | −0.316 | −0.348 | −0.283 |
+| 1,536 | Standard | 4.7 | −0.266 | −0.299 | −0.230 |
+| 1,536 | Standard | 4.8 | −0.175 | −0.225 | −0.120 |
+| 1,536 | Standard | 5 | +0.047 | +0.011 | +0.080 |
+| 1,536 | Standard | 5.5 | +0.028 | +0.004 | +0.052 |
+| 1,536 | Code first | 4.7 | −0.304 | −0.328 | −0.282 |
+| 1,536 | Code first | 4.8 | −0.307 | −0.340 | −0.273 |
+| 1,536 | Code first | 5 | −0.306 | −0.332 | −0.279 |
+| 1,536 | Code first | 5.5 | −0.310 | −0.340 | −0.279 |
+
+Source data · [code_sensitivity.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/code_sensitivity.csv)
+
+At the 512-token limit, the score rose by 0.207 from 4.8 to 5 under the standard request. Asking Opus 5 to put code first reduced its score by 0.354, from +0.057 to −0.298. Tripling the limit gave a similar pattern, with a rise of 0.222 across releases and a drop of 0.353 within Opus 5. Under the code-first instruction, the 4.8 to 5 difference was just 0.006 and 0.001 at the respective limits.
+
+**The release is still recognizable.** Our initial ridge classifier identified the release in 309 of 384 standard replies and 108 of 384 code-first replies at each limit. At 512 tokens a fixed lexical classifier using full replies retained 68.5% accuracy under the same change, versus 28.1% for the opening classifier. Refitting on code-first examples from other problems raised these figures to 82.0% and 58.3%, respectively (Appendix I). A failure to transfer can reflect which part of the reply the classifier sees.
+
+This stress test was exploratory. The original 4.8 to 5 prediction failed on a different measure, and an earlier comparison with distillation proved sensitive to heading marks (Appendices E and H). We have no verified training label for these services.
+
+## 7. Testing an explanation without knowing the sources
+
+The simulated middle checkpoints in Section 5 reproduced both timing directions. Could the four Opus releases themselves simply vary how often they select among three unchanged sources? A source here is a probability distribution over complete replies to one exact user message. The distributions may be unknown and entirely different for another message. Within a message the releases share the same sources. Each release can mix them in its own proportions. The choice precedes generation and the selected reply is returned unchanged.
+
+**A limit on recognition.** With s sources, a classifier given one reply from a uniformly chosen release has accuracy at most s/4. For any one source the probabilities of predicting the four labels sum to one. Its weight for each label is at most one, so its contribution to the sum of the four success probabilities is at most one ([Doolittle and Chitambar, 2021](https://arxiv.org/abs/2102.12543v1)). On 96 new problems with the original instructions (the matched panel), the initial ridge classifier reached 72.6%. This exceeds the two-source ceiling of 50% and falls below the three-source ceiling of 75%.
+
+**A test using the order of replies.** Imagine the simpler case of two labels and one source. Give one answer from each label a numerical score for the first label. If the answers come independently from the same source, the first answer should win just as often as the second. Exchanging them reverses the sign of the score difference.
+
+For k labels write fⱼ(y) for the score of label j on reply y. Build a matrix with one row per release and a final column of ones. At three labels, for example, the statistic is
+
+S = sign of the determinant of the matrix with one row per reply y. Its entries are f₁(y) − f₃(y), f₂(y) − f₃(y) and 1.
+
+For any k we subtract the last selected label's score from each of the first k−1 scores. Perfect indicator predictions give a positive sign. Exchanging two replies reverses it.
+
+**Proposition 1.** For a fixed prompt, suppose k releases each return one independent reply by choosing from at most k−1 common sources. If the classifier was fixed independently of these replies, the expected determinant sign is zero.
+
+**Proof.** Condition on the selected sources. Two releases must have selected the same source. Choose one such pair by its indices alone. Its replies are exchangeable given the other rows. The two orders thus have equal probability and opposite signs. Ties contribute zero. Averaging over the source choices proves the claim.
+
+**A second construction.** With two independent answers from each label, we can dispense with the classifier. Use one answer per label for rows and the other for columns, in the same label order. Each entry is the opening similarity between the two answers. Conditional on the column replies, the same exchange argument applies. Appendix F specifies the averaging, numerical ties and sampling assumptions for both versions.
+
+A positive result excludes a particular rule for selecting whole replies. A shared model with different instructions or decoding policies can produce several distinct distributions. Token-level routing and selection after reading an answer also fall outside this test.
+
+## 8. How often would the routing rule need exceptions?
+
+Suppose that on some requests a service can depart from the shared sources and generate an arbitrary reply. How rarely can it do so, averaging equally over releases and prompts?
+
+For each group of k labels, the sign has mean zero when all row replies follow the shared rule. Otherwise it is at most one. Its expectation is thus at most the probability that some row is exceptional. Averaging the union bound over all groups of size k gives
+
+Average expected sign ≤ k times the mean exception probability.
+
+With two replies per label, only row replies need to share sources. A lower bound on the mean sign divided by k gives a lower bound on the probability of an exception.
+
+**Figure 6.** **The determinant tests constrain three-source routing.** The first sign uses one reply per label with a classifier fitted on the opposite panel. The second uses two for pairwise similarities. The bounds assume independent problems. The sign tests require same-source rows to be exchangeable given the other rows and, for the second test, the column replies. Replays can violate this condition. A threshold of 280 adjusts for fourteen tests including four lexical checks (Appendices F and G). With only batches independent, every bound is zero.
+
+| Sources allowed | Statistic | Initial (%) | Matched (%) |
 | --- | --- | --- | --- |
-| RL alone | −0.50 | 0.0 | – |
-| RL alone | −0.25 | 7.0 | – |
-| RL alone | 0.00 | 78.0 | – |
-| RL alone | 0.30 | 100.0 | – |
-| Random, then RL | −0.50 | 3.0 | – |
-| Random, then RL | −0.40 | 13.0 | 31.0 |
-| Random, then RL | −0.25 | 21.0 | 39.0 |
-| Random, then RL | −0.20 | 38.0 | – |
-| Random, then RL | −0.10 | 42.0 | – |
-| Random, then RL | 0.00 | 73.0 | – |
-| Targeted, then RL | −0.50 | 4.0 | – |
-| Targeted, then RL | −0.25 | 8.0 | – |
-| Targeted, then RL | 0.00 | 7.0 | – |
-| Targeted, then RL | 0.10 | 5.0 | – |
+| 2 | Accuracy | 16.98 | 16.94 |
+| 2 | Sign, 1 reply | 18.75 | 19.13 |
+| 2 | Sign, 2 replies | 20.91 | 21.24 |
+| 3 | Accuracy | 0.00 | 0.00 |
+| 3 | Sign, 1 reply | 10.97 | 11.07 |
+| 3 | Sign, 2 replies | 11.58 | 12.68 |
 
-Source data · [replication_rows.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/replication_rows.csv) · [matched.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/matched.csv)
+Source data · [thresholds.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/thresholds.csv)
 
-For random supervision, abstention orders all 15 pairs correctly. We use the authors' Table 4 where the correct rate rises by eight points, contrary to the monotone decline described in their text. Hiding replies cannot add correct answers. Proposition 1 gives an exact minimum of 8% exceptions over the six rows. A separate four-point rise in errors occurs later. Both violations can occupy the same exceptional slots.
+For three sources, the sign test with one reply per label gives lower bounds of 11.0% and 11.1% on the two panels. The test using two replies gives 11.6% and 12.7%. These exploratory tests reuse replies. The adjustment is valid for fixed analyses under the stated assumptions. It cannot account for all the choices made after inspecting these archives.
 
-**Table 4.** **Three sweeps require exceptions.** Ordered ranks pairs by printed abstention. Min. uses printed correct and wrong rates and their implied abstention. Flags count totals incompatible with 100 after rounding. Ranges allow for inconsistent totals and rounding (Appendix C).
+**Dependence is consequential.** We observe the submission batches and the returned text. We cannot inspect the provider's sampling state. If we count only entire batches as independent, there are two observations on the initial panel and four on the matched panel. This analysis is inconclusive by construction. Even perfect separation could not clear our threshold with so few independent units.
 
-| Procedure | Data | Rows | Ordered | Min. (%) | Range (%) | Flags |
-| --- | --- | --- | --- | --- | --- | --- |
-| Granite, RL | MedMCQA | 4 | 6/6 | 0.0 | 0.00 | 2 |
-| Qwen, RL | MedMCQA | 4 | 6/6 | 0.0 | 0.00 | 3 |
-| Granite, random | MedMCQA | 6 | 15/15 | 8.0 | 7.85–8.15 | 0 |
-| Granite, targeted | MedMCQA | 4 | 3/6 | 4.0 | 3.85–4.15 | 1 |
-| Granite, targeted | MATH | 12 | 66/66 | 7.8 | 7.65–7.95 | 2 |
+**Changing instructions alone can trigger rejection.** Treat four ways to present the coding instructions as if they were four service labels. For 4.7 alone the two-reply test excluded three sources at the separate threshold of 160 over eight checks. The other three versions did not clear it. This produces a distributional signal within a single release label.
 
-Source data · [replication.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/replication.csv)
+## 9. What an auditor can conclude
 
-Across Granite procedures on MedMCQA, higher reward predicts more abstention in 41 of 55 comparisons with different rewards and procedures. Thirteen pairs reverse and one ties. Within a procedure, 24 of 27 pairs agree. The same endpoints recur in many comparisons.
+**Different histories can have the same optimum.** Even knowing every response probability would generally leave the training history ambiguous. Consider a single binary question. Supervised fitting to examples with a three-to-one ratio of yes to no gives a yes probability of 3/4 at the unrestricted optimum. Start instead from equal probabilities and maximize expected reward minus the Kullback–Leibler divergence from that starting policy. A reward advantage of log 3 for yes gives the same optimum. For yes probability p, the respective objectives are
 
-The authors report about 100 held-out examples. For scale, if two independent samples of 100 trials each shared 35% accuracy, their difference would have a standard deviation of 6.7 points, close to the observed eight. This is an illustration. The cross-policy covariance is unavailable. The five sweeps cannot establish that supervised training causes the observed reversals.
+J₁(p) = 3 log p + log(1 − p). J₂(p) = p log 3 − p log(2p) − (1 − p) log(2(1 − p)).
 
-## 8. Could truncation explain a change between Opus releases?
+Both are strictly concave with derivative zero at p=3/4. No number of additional answers distinguishes these histories. Related invariances arise in inverse reward learning ([Skalse et al., 2023](https://proceedings.mlr.press/v202/skalse23a.html)).
 
-In Section 3, removing heading markers changed the evidence for a behavioral match. We now ask how much a service could hide by cutting off a reply. Once a Python function definition appears, removing text after it cannot change its position. Could the observed replies be reconciled with identical empirical distributions of function position before truncation? Each release may independently erase any suffix or hide an entire reply, even after inspecting its content.
+**Recognizing models and their teachers.** Prior work identifies model versions by active queries ([Pasquini et al., 2025](https://arxiv.org/abs/2407.15847v4)), attributes text among closely related models ([Modarres et al., 2026](https://arxiv.org/abs/2610.28434v1)) and tests for changes in a black-box system ([Dima et al., 2025](https://arxiv.org/abs/2504.12335v1)). Related studies trace a student's teacher ([Wadhwa et al., 2025](https://arxiv.org/abs/2502.06659v3)), score evidence of distillation with model references ([Rawat et al., 2026](https://arxiv.org/abs/2607.09692v1)), or compare responses with candidate teachers ([Jang et al., 2026](https://arxiv.org/abs/2609.32749v1)). Our target is the method used to combine known types of specialists. We withhold teacher responses and test the attribution rule on previously unseen checkpoints. A failure here leaves the performance of those detectors on their own tasks open.
 
-We reanalyze [existing OpenBench measurements](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/confirm) on a separate set of 96 problems, the matched panel. It uses two coding instructions and two draws per instruction per release. Each request had a 512-token limit. We record the position of the first definition marker through its opening parenthesis. Once that marker is visible, extending the reply cannot move it. We let every unseen marker, even in a refusal or a normally completed reply, fall in any bin or never appear.
+**Testing a serving hypothesis.** Model equality tests and relay audits compare observed behavior against a reference ([Gao et al., 2025](https://arxiv.org/abs/2410.20247v2), [Miao et al., 2026](https://arxiv.org/abs/2610.37086v1)). Tests of convex sets of distributions address compatibility with mixtures ([Chau et al., 2025](https://arxiv.org/abs/2410.12921v2)). Kernel methods for product mixtures can use tensor rank to learn about latent components ([Sgouritsa et al., 2013](https://arxiv.org/abs/1309.6860v1)). Our question has a different sampling structure. For each prompt, can a common set of unknown sources explain all service labels? We use just one or two replies per label at a time. The exchange argument provides a way to disprove the restriction without recovering the sources.
 
-**Table 5.** **The early decline persists among visible definitions.** Counts on the matched panel, 384 replies per release. Bins refer to character positions in trimmed text. A marker need not be a complete function. Unknown includes every reply without a visible marker.
+**Why the version boundary remains ambiguous.** A pretraining difference can change the response to subsequent tuning ([Lu et al., 2026](https://arxiv.org/abs/2607.25063v1)). We have no intermediate Opus checkpoints with a verified common parent, and version names provide no training chronology beyond the release order. The change from 4.7 to 4.8 could reflect the base model, later tuning, instructions, inference settings or several together. This study does not measure hidden reasoning.
 
-| Opus | 1–128 | 129–256 | 257–512 | After 512 | Unknown |
-| --- | --- | --- | --- | --- | --- |
-| 4.7 | 342 | 8 | 32 | 2 | 0 |
-| 4.8 | 105 | 96 | 166 | 17 | 0 |
-| 5 | 17 | 112 | 234 | 12 | 9 |
-| 5.5 | 27 | 98 | 179 | 79 | 1 |
+**Implications for model development.** A developer comparing the effects of two training rules should save a shared baseline, intermediate checkpoints and examples from each training seed. Relative scores can be useful even when individual predictions collapse onto a single label. In these tests more questions did little to correct a bias shared by every checkpoint of a size. For an outside audit, the decisive test would hold out entire training runs and families, independently vary the starting weights, training rule and serving configuration, and include cases where the specified intervention never occurred. We would require the rule to withhold a label on those cases. The classifiers tested here fail that requirement.
 
-Source data · [positions.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/censoring/results/positions.csv)
-
-**Proposition 2.** Let pⱼ,qⱼ be the fractions of all replies with a visible marker in bin j on each release. Include the absence of a marker as an additional possibility when allocating unknown mass. The following bounds give the smallest and largest compatible total variation distances.
-
-The smallest distance is the positive part of the sum of the larger observed rates per bin minus one. The largest is one minus the sum of the smaller observed rates.
-
-Total variation is the smallest fraction of outcomes that must differ under any pairing of two distributions. We compare distributions over the same mixture of prompts. A match after pooling could hide opposite changes on individual prompts.
-
-The lower endpoint measures how much the combined requirements exceed one unit of probability. The upper endpoint removes the overlap already unavoidable. Both are attainable given just the bin counts and unrestricted allocation of unknowns (Appendix D).
-
-**Example.** For Opus 4.8 and 5 the larger counts in the four bins are 105, 112, 234 and 17. Together they require 468 slots, but a common distribution has only 384. All nine unknowns on Opus 5 were refusals with no visible text. Even assigning them favorably leaves a discrepancy of 84/384, or 21.9 points. The upper endpoint is 24.2. This range concerns pooled empirical distributions. The pairing is hypothetical.
-
-Unlike the threshold model in Section 5, this test allows either release to hide more answers and to do so selectively. A release name supplies no natural ordering of cutoffs.
-
-Truncation alone cannot reconcile the two empirical distributions. Independent samples from the same generator can differ even without truncation. To learn about that generator we need sampling assumptions, which we examine next.
-
-## 9. The largest release shift differs across panels
-
-On both the initial 96 problems from Section 3 and the matched 96 from Section 8, the largest shift in marker position occurred between 4.7 and 4.8. On 48 other problems, the largest shift under standard wording was 4.8 to 5. With code first, it was 5 to 5.5, just 3 of 96. No allocation of missing markers changes these empirical rankings. The sets vary both problems and instructions, so neither change is isolated.
-
-**Table 6.** **The largest change moves from one release pair to another.** Feasible total variation in percentage points at 512 tokens. Opposite moves each instruction across the facts on the matched problems. The last two columns use the same 48 problems. Thinking mode changed between 4.5 and 4.6.
-
-| Opus change | Initial 96 | Matched 96 | Opposite 96 | Standard 48 | Code first 48 |
-| --- | --- | --- | --- | --- | --- |
-| 4.5 → 4.6 | 0.0 | n/a | n/a | n/a | n/a |
-| 4.6 → 4.7 | 15.1–15.4 | n/a | n/a | n/a | n/a |
-| 4.7 → 4.8 | 51.0–51.3 | 61.7 | 58.1–58.6 | 31.3 | 0.0 |
-| 4.8 → 5 | 26.0–27.9 | 21.9–24.2 | 25.0–25.5 | 38.5–39.6 | 0.0 |
-| 5 → 5.5 | 15.4–18.2 | 17.7–20.3 | 21.1–22.7 | 25.0–26.0 | 3.1 |
-
-Source data · [positions.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/censoring/results/positions.csv)
-
-**Change the request.** On the same 48 problems, the original design crossed two response limits with an added instruction. It read *“Start with the Python code itself. Put any explanation after the complete function.”* Tripling the cap alone left a large 4.8-to-5 difference. Asking for code first put both releases at the ceiling at both caps. All 96 replies per cell had an early marker. This measure can hide large differences in code quality.
-
-**Figure 6.** **Asking for code first removes the measured 4.8-to-5 gap.** Capped lines show the feasible distance in percentage points (pp). A symbol marks coincident endpoints. The lower four conditions share 48 problems. Ranges account for missing markers only.
-
-| Set and cap | Minimum (%) | Maximum (%) | Counts |
-| --- | --- | --- | --- |
-| Initial 96  /  512 | 26.04 | 27.86 | 100–107 of 384 |
-| Matched 96  /  512 | 21.88 | 24.22 | 84–93 of 384 |
-| Standard 48  /  512 | 38.54 | 39.58 | 37–38 of 96 |
-| Standard 48  /  1,536 | 45.83 | 45.83 | 44–44 of 96 |
-| Code first 48  /  512 | 0.00 | 0.00 | 0–0 of 96 |
-| Code first 48  /  1,536 | 0.00 | 0.00 | 0–0 of 96 |
-
-Source data · [positions.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/censoring/results/positions.csv)
-
-**Sampling matters.** Comparing the two draws of 4.8 on the matched problems gives a minimum distance of 10.4 points within a single release. Assuming independent problems, nominal 95% lower limits for 4.8 versus 5 are 7.3 points across three contrasts and 3.4 across 57. The four batches may induce dependence. The measure was also chosen after inspection (Appendix D). Matching only identical prompts raises the minimum for 4.8 versus 5 from 84 to 195 of 384. It also amplifies sampling noise. Appendix E uses repeated draws to examine that tradeoff.
-
-## 10. What should a model developer infer?
-
-We did not recover the training recipe of any Opus release. The difficulty begins on the open models. At 2B the behavior of a distilled student points most strongly to merging. Estimating this resemblance more precisely would still leave the method in doubt. The missing evidence is that the pattern distinguishes methods across training runs.
-
-**What would justify a training claim?** To infer a method, a test must also distinguish alternatives that favor the same behavior. The supplementary open-model studies illustrate the problem. With a matched reference, a detector correctly classified 36 comparisons of uniform and adaptive weighting. It also mistook 12 of 12 switches involving two fixed alternatives for adaptive weighting. The same preference update also has different effects after changes to pretraining (Appendices H and I).
-
-**Choose policies by the behavior that matters.** Suppose a wrong answer costs as much as a correct one earns. A natural choice is the model trained at cost 1. On MedMCQA validation, however, the cost-2 specialist scores higher. Does that choice transfer?
-
-**Table 7.** **Validation selects the best available policy at each of four test costs.** Match uses the specialist trained at the test cost. Select chooses on MedMCQA. Always 0 uses the zero-cost model. We rescore each published policy with its original prompt. Scores are MedQA utility per 100 attempts. Regret is the loss from matching relative to the best score.
-
-| Test cost | Selected cost | Match | Select | Always 0 | Match regret |
-| --- | --- | --- | --- | --- | --- |
-| 0 | 0 | 52.50 | 52.50 | 52.50 | 0.00 |
-| 1 | 2 | 10.04 | 11.86 | 5.00 | 1.82 |
-| 2 | 2 | 4.78 | 4.78 | −42.50 | 0.00 |
-| 5 | 5 | 0.81 | 0.81 | −185.00 | 0.00 |
-
-Source data · [tuning.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/tuning.csv)
-
-At cost 1, selection gains 1.82 utility points. The other three decisions coincide. This small example evaluates a choice among four available models on two related benchmarks. It offers no evidence about deploying a model in clinical practice.
-
-**Relation to earlier work.** Text features can reveal changes in a service ([Dima et al., 2025](https://arxiv.org/abs/2504.12335v1)). With a reference checkpoint and candidate teachers, [Rawat et al. (2026)](https://arxiv.org/abs/2607.09692v1) test which teacher a student resembles. We have no candidate Opus teacher. Our test asks whether two *changes* resemble each other. It does not evaluate their detector.
-
-Many rewards can rationalize a policy ([Skalse et al., 2023](https://proceedings.mlr.press/v202/skalse23a.html)). Work on language models estimates rewards from demonstrations ([Joselowitz et al., 2025](https://arxiv.org/abs/2410.12491v3)) and uncertainty over objectives ([Bou et al., 2026](https://arxiv.org/abs/2510.06096v3)). [Mohamadi et al. (2026, Appendix E.2)](https://arxiv.org/abs/2511.11500v3) derive a shared ideal decision boundary for calibrated filtering and direct training. We test the observed summaries of imperfect systems and quantify departures from a common filter.
-
-**Scope.** Our bounds cover withholding or truncating an existing answer. A system that samples again, routes prompts to different models or revises a draft can change the distribution of returned answers in other ways. The exact bounds apply only to the stated observations and alternatives.
-
-**Conclusion.** We measured differences between known releases. The bounds rule out specific filters on these samples. They leave the training procedure unresolved. To test a training fingerprint, we would first hold the base model and prompts fixed and vary the training procedure and deployment cutoff independently. We would then freeze the rule and give it unseen model families, including cases where only the cutoff or the starting model changed. A rule that confuses these cases cannot support a training claim about Opus.
+The same answers that reveal a release can give a misleading account of its history. In our strongest control, two sentences added to a coding prompt moved a proposed fingerprint more than the update from Opus 4.8 to 5. We cannot recover the training recipe of either release.
 
 ## References
 
-- Alexander Torgovitsky (2019). [Partial identification by extending subdistributions](https://doi.org/10.3982/QE634)
+- Biderman et al. (2023). [Pythia: A Suite for Analyzing Large Language Models Across Training and Scaling](https://proceedings.mlr.press/v202/biderman23a.html)
 
-- Bou et al. (2026). [The Alignment Auditor: A Bayesian Framework for Verifying and Refining LLM Objectives](https://arxiv.org/abs/2510.06096v3)
+- Chau et al. (2025). [Credal Two-Sample Tests of Epistemic Uncertainty](https://arxiv.org/abs/2410.12921v2)
 
 - Dima et al. (2025). [You've Changed: Detecting Modification of Black-Box Large Language Models](https://arxiv.org/abs/2504.12335v1)
 
-- Franc et al. (2023). [Optimal Strategies for Reject Option Classifiers](https://www.jmlr.org/papers/v24/21-0048.html)
+- Doolittle and Chitambar (2021). [Certifying the Classical Simulation Cost of a Quantum Channel](https://arxiv.org/abs/2102.12543v1)
+
+- Gao et al. (2025). [Model Equality Testing: Which Model Is This API Serving?](https://arxiv.org/abs/2410.20247v2)
+
+- Gao et al. (2026). [Open-MOPD: Diagnosing and Fixing Capability Imbalance in Multi-Teacher On-Policy Distillation](https://arxiv.org/abs/2608.19098v1)
 
 - Gretton et al. (2012). [A Kernel Two-Sample Test](https://jmlr.org/papers/v13/gretton12a.html)
 
-- Hua et al. (2026). [Multi-Teacher On-Policy Distillation via Gated Meta-Learning](https://arxiv.org/abs/2612.32062v1)
+- Ilharco et al. (2023). [Editing Models with Task Arithmetic](https://arxiv.org/abs/2212.04089v3)
 
-- Jha et al. (2026). [Rewarding Intellectual Humility Learning When Not To Answer In Large Language Models](https://arxiv.org/abs/2601.20126v1)
+- Jang et al. (2026). [Retrospective Distillation Attribution via Normalized Response Similarity](https://arxiv.org/abs/2609.32749v1)
 
-- Joselowitz et al. (2025). [Insights from the Inverse: Reconstructing LLM Training Goals Through Inverse Reinforcement Learning](https://arxiv.org/abs/2410.12491v3)
-
-- Li et al. (2025). [Can One Domain Help Others? A Data-Centric Study on Multi-Domain Reasoning via Reinforcement Learning](https://arxiv.org/abs/2507.17512v1)
+- Lambert et al. (2025). [Tulu 3: Pushing Frontiers in Open Language Model Post-Training](https://arxiv.org/abs/2411.15124v5)
 
 - Li et al. (2026). [Beyond Teacher Assignment: Domain-Normalized Multi-Teacher On-Policy Distillation](https://arxiv.org/abs/2609.35347v1)
 
 - Lu et al. (2026). [Similar Models Learn Differently: Final-Window Pretraining Shapes Post-Training Beyond SFT](https://arxiv.org/abs/2607.25063v1)
 
-- Mohamadi et al. (2026). [Honesty over Accuracy: Trustworthy Language Models through Reinforced Hesitation](https://arxiv.org/abs/2511.11500v3)
+- Miao et al. (2026). [Is Your LLM Relay Serving What It Claims? A low-cost and high-power test for LLM Relay Auditing](https://arxiv.org/abs/2610.37086v1)
+
+- Modarres et al. (2026). [Every Model Leaves a Trace: Multi-Resolution LLM Fingerprinting](https://arxiv.org/abs/2610.28434v1)
+
+- Pasquini et al. (2025). [LLMmap: Fingerprinting For Large Language Models](https://arxiv.org/abs/2407.15847v4)
 
 - Rawat et al. (2026). [Reference-Based Distillation Detection in LLMs](https://arxiv.org/abs/2607.09692v1)
 
+- Sgouritsa et al. (2013). [Identifying Finite Mixtures of Nonparametric Product Distributions and Causal Inference of Confounders](https://arxiv.org/abs/1309.6860v1)
+
 - Skalse et al. (2023). [Invariance in Policy Optimisation and Partial Identifiability in Reward Learning](https://proceedings.mlr.press/v202/skalse23a.html)
 
-- Sun et al. (2026). [Distill What You Trust: Reliability-Aware Multi-Teacher On-Policy Distillation](https://arxiv.org/abs/2609.23697v4)
+- Team Olmo (2026). [Olmo 3](https://arxiv.org/abs/2512.13961v2)
 
-- Wang et al. (2026). [To Mix or To Merge: Toward Multi-Domain Reinforcement Learning for Large Language Models](https://arxiv.org/abs/2602.12566v4)
+- Trung et al. (2026). [M3OPD-Reasoner: An Open Recipe for Post-Training Multimodal Reasoning with Multi-Teacher On-Policy Distillation](https://arxiv.org/abs/2611.23034v2)
+
+- Wadhwa et al. (2025). [Who Taught You That? Tracing Teachers in Model Distillation](https://arxiv.org/abs/2502.06659v3)
 
 - Waudby-Smith and Ramdas (2022). [Estimating means of bounded random variables by betting](https://arxiv.org/abs/2010.09686v7)
 
 - Wu et al. (2026). [Consolidating RLVR Capabilities Across Domains: A Deep Dive into Fusion Paradigms](https://arxiv.org/abs/2608.27409v2)
 
-- Zhang et al. (2026). [Composable Soft-Prompt Distillation of RL Experts: Toward Continual Post-Training](https://arxiv.org/abs/2611.27376v2)
+## A. Questions, fitted predictors and sampling
 
-## A. Reward data and inversion
+**Question panels.** The [initial panel](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/replication/situations.tsv) contains 24 problems in each of four groups covering discrete quantities, rates, geometry and short records. For example, a reading club has 173 books, puts seven in a box and leaves the remainder on a desk. One task asks how many boxes can be filled. Another requests reusable code. A third asks for an exercise for a student, without its solution. The two rewriting instructions differ in whether they ask for a heading. There is no answer key in the classifier input.
 
-**Source and selection.** On MATH levels 4 and 5, [Mohamadi et al. (2026, Table 4)](https://arxiv.org/abs/2511.11500v3) start all specialists at step 20 and select steps 110, 140, 140, 150 and 110 in cost order on validation. Their Table 6 thresholds a step-120 confidence model at λ/(1+λ). Their Table 10 reports four settings at step 150 on 4,183 MedMCQA validation questions and 1,273 MedQA test questions, with sixteen draws per question. These specialists share a step-30 warm-up. Their prompts explicitly state the cost. We exclude a fifth medical setting evaluated differently.
+The [matched panel](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/confirm/situations.tsv) contains 96 different problems with the same six instructions and a new assignment of their positions. For each panel, the two wording positions form four possible pairs, each occurring six times per topic. Within each of the sixteen strata the matched two-fold analysis takes the first three cases in file order and the final three. A fit uses 48× 4× 2=384 examples for each task and wording. A fit on a full panel uses 768. The [earlier panel](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/evidence/routing/scenarios.tsv) uses twelve evaluation questions per topic and different instructions with fixed placement by wording. It supplies 48× 6× 4=1,152 replies per checkpoint.
 
-**Table 8.** **Only the extreme training costs are unique and correct in the main panels.** Rates are per 100 attempts. Medical correct rates subtract rounded errors from rounded coverage. Intervals allow ties and universal abstention. Grid lists compatible costs. Regret is the utility shortfall per 100 attempts at the training cost.
+**Collection.** These are retrospective analyses of OpenBench runs. We used separate conversations with fixed user messages and no tools. For the solve, code and rewrite tasks, open models used vLLM, temperature 0.6, top-p 0.95 and a 64-token limit. We used non-thinking configurations in the main Qwen comparison. The Anthropic Batch requests used low effort and a 512-token limit. We set thinking to adaptive from Opus 4.6 onward and disabled it for 4.5. The [initial design](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/shift/design.py) and [matched design](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/confirm/design.py) give the API identifiers. They denote observed services. We cannot fix an unobserved backend. The four-way comparisons use only 4.7 onward.
 
-| Panel | Cost | Correct | Wrong | Optimal interval | Grid | Regret |
-| --- | --- | --- | --- | --- | --- | --- |
-| MATH | 0 | 88.48 | 11.44 | 0.000–0.168 | 0 | 0.00 |
-|  | 1 | 87.61 | 6.25 | 0.168–5.686 | 1, 2, 5 | 0.00 |
-|  | 2 | 85.78 | 6.05 | empty | none | 1.43 |
-|  | 5 | 81.81 | 5.23 | 5.686–7.645 | none | 0.70 |
-|  | 10 | 62.85 | 2.75 | 7.645–22.855 | 10 | 0.00 |
-| MedMCQA | 0 | 50.07 | 49.91 | 0.000–0.648 | 0 | 0.00 |
-|  | 1 | 31.89 | 21.87 | 0.648–0.958 | none | 0.70 |
-|  | 2 | 15.89 | 5.17 | 0.958–2.265 | 1, 2 | 0.00 |
-|  | 5 | 6.31 | 0.94 | 2.265–6.713 | 5 | 0.00 |
-| MedQA | 0 | 52.50 | 47.50 | 0.000–0.658 | 0 | 0.00 |
-|  | 1 | 42.82 | 32.78 | 0.658–0.929 | none | 1.82 |
-|  | 2 | 18.94 | 7.08 | 0.929–2.250 | 1, 2 | 0.00 |
-|  | 5 | 4.81 | 0.80 | 2.250–6.013 | 5 | 0.00 |
+**Features.** Apply NFKC normalization, trim both ends and keep up to 128 characters. For the first two views fold case, replace digit runs with a number sign and collapse whitespace. View one averages exact prefix matches at 1, 4, 12 and 32 characters. View two gives the cosine similarity of padded character trigram counts. View three uses trigram cosine after replacing words by capitalization classes, digits by a common symbol and whitespace by a space or newline. Average the three kernels. No preprocessing uses held-out labels.
 
-Source data · [observations.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/observations.csv) · [intervals.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/intervals.csv) · [format_cost.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/format_cost.csv)
+**Table 2.** **Changing the text representation leaves the transfer problem.** Per-reply accuracy uses four labels and the shared question folds. The last columns give correct checkpoint labels for the full-text lexical rule, independently or with one of each. Full replies have different generation limits across collections.
 
-Intersect the inequalities (Wᵢ−Wⱼ)λ≤ Cᵢ−Cⱼ+δ, with regret tolerance δ equal to zero or one. Omitting universal abstention leaves all exact grid decisions unchanged. Charging another half error per reported format failure as in training reduces regret at MATH costs 2 and 5 to 1.33 and 0.175 points. The [grid decisions](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/format_cost.csv) are unchanged.
-
-**Table 9.** **Matching one isolated operating point.** Assign the closest reference by squared distance over three rates or abstention alone. Ties fail. Ties and Stable refer to the all-rate classifier. Stable counts decisions unchanged throughout our rounding bounds. Logic uses estimates from the authors' utility grid.
-
-| Reference | Test | All rates | Abstention | Ties | Stable |
+| Prediction | Ridge | Lexical 128 | Lexical full | Separate | Balanced |
 | --- | --- | --- | --- | --- | --- |
-| MATH | MedMCQA | 2/4 | 2/4 | 0 | 4/4 |
-| MedMCQA | MATH | 1/4 | 1/4 | 0 | 4/4 |
-| MATH | MedQA | 2/4 | 2/4 | 0 | 4/4 |
-| MedMCQA | MedQA | 4/4 | 4/4 | 0 | 4/4 |
-| MATH | Fixed model | 4/5 | 4/5 | 0 | 5/5 |
-| Fixed model | MATH | 2/5 | 3/5 | 2 | 3/5 |
-| MATH | Logic | 2/5 | 2/5 | 0 | 5/5 |
-| Logic | MATH | 1/5 | 1/5 | 0 | 5/5 |
+| Opus release | 70.9% | 65.2% | 68.6% | 4/4 | 4/4 |
+| Qwen recipe, seen size | 29.3% | 29.0% | 29.3% | 7/12 | 12/12 |
+| Qwen recipe, new size | 26.0% | 26.2% | 26.3% | 3/12 | 9/12 |
 
-Source data · [transfer_summary.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/transfer_summary.csv)
+Source data · [classification.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/classification.csv) · [alternatives.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/alternatives.csv)
 
-The five MATH references identify four of five cutoffs. For logic we fit each row of [Mohamadi et al. (2026, Figure 1)](https://arxiv.org/abs/2511.11500v3) by least squares in the evaluation cost, using the intercept and negative slope. Each fitted utility rounds to the reported precision. The same check on greedy MATH (their Table 5) misses two rows, so we omit that transfer.
+Our lexical comparison adapts the feature families of [Modarres et al. (2026)](https://arxiv.org/abs/2610.28434v1). We combine word unigrams and bigrams with character 3–5 grams. Term frequency times inverse document frequency is fitted separately on the training documents of each fold, retaining case and requiring document frequency at least two. The two blocks are separately normalized to unit length where nonempty. Multinomial logistic regression uses an intercept and the default unit inverse regularization strength in scikit-learn 1.7.2. We average probabilities across reference groups for transfer. We made no validation search.
 
-## B. Sharpness and verification of the filter construction
+**Aggregation.** Scores are rounded to eight decimals before summarizing. Exact ties share credit. For the binary comparison we sum the two scores for each broad class. With two of each class, we choose the largest sum over the six balanced assignments. All accuracies refer to a fixed roster. Repeated predictions on the same replies under different rules never count as additional calls.
 
-**Construction for Proposition 1.** Set uᵢⱼ=min(h ≤ i) pₕⱼ and R=1−εₘᵢₙ. We construct nested visible masses xᵢⱼ with xᵢⱼ≤ uᵢⱼ and row totals sᵢ=min(R,Σⱼ  uᵢⱼ). Work backwards. At the last row fill any cells up to their capacities until their sum reaches sᵢ. In earlier rows first retain every later mass, then fill up to sᵢ. Both the capacities and the target total can only grow as we work backwards, so this always succeeds.
+**Reproducibility.** The [analysis repository](https://github.com/BrandeisPatrick/openbench/tree/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths) gives the protocols in order, model revisions, sampling settings and numerical inputs. Run `python -m experiments.paths` and `python -m experiments.alignment` from the repository root. Public replay begins with similarities, held-out scores and numerical grades. Refitting on the original text requires private responses. The analyses use existing model runs and published evaluations.
 
-The common population hides R−sᵢ at setting i. By definition of εₘᵢₙ this is at most the observed hidden mass 1−Σⱼ  pᵢⱼ. Subtracting the constructed population therefore leaves nonnegative cells totaling εₘᵢₙ at every setting. Couple those residual rows arbitrarily. For each visible type, assign its successive drops scores strictly between successive cutoffs. Initially hidden and finally retained slots take the two extremes. With integer counts every fill can be integral. This is a finite instance of extending partial observations to a joint distribution ([Alexander Torgovitsky, 2019](https://doi.org/10.3982/QE634)). The code compares the formula to exhaustive histories for two or three returned types in small populations.
+## B. Separating the effects of the cohort and the number of questions
 
-**Measurement precision.** For the medical panels Table 8 subtracts rounded wrong rates from rounded coverage to obtain C. This can differ by 0.01 point from rounding the synthetic correct rate directly, as at MedMCQA costs 0 and 2. Otherwise use C,W as printed. Define abstention as the residual. Some rows sum to 99.99% at their printed precision. The two middle cutoffs on the confidence model each give 13.3% by residual, while the directly printed values in Figure 3 differ by 0.1 point. Using the latter gives ten correct orders. We intersect the probability simplex with each display interval, extending half a last digit on either side. For each cost, the smallest and largest possible utility occur at vertices. Comparing the best possible target with the worst alternatives and conversely bounds regret. This retains all six unique correct labels across the three specialist panels. These calculations address rounding only.
+Consider a set of four checkpoints of a single size. Comparing each with the group average removes a tendency to apply one label to all four. It also uses information unavailable to an auditor who has access to just one target. Even without knowing the label counts, the auditor encounters a balanced sample in this experiment.
 
-**Known filter control.** The confidence model in Figure 3 also needs zero exceptions. A [finite example](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/finite.csv) fits the rounding cells. Across all continuous values in those cells, only costs 2 and 5 permit an increase. At 2 the true correct and wrong rates must reach at least 80.90 and 5.80 points, since printed abstention is 13.2%. At 5 the respective upper limits are 80.95 and 5.85. Total coverage cannot increase, so at most one type can rise, by at most 0.05 point. The authors give sixteen draws per question without specifying whether the same draws were reused across cutoffs.
+**Table 3.** **The composition of the group matters.** Counts give correct predictions from twelve checkpoints. Stability is the percentage of problem resamples for which the correct assignment uniquely maximizes total score at that size. Resampling holds fitted scores fixed.
 
-**Question constraints.** For each panel let a cohort contain n questions that first reach eight hidden slots at setting k. At most 7n slots can have disappeared before k and at most 8n remain visible at k. Distribute these early and late slots separately in round-robin order. Each question receives at most seven early and eight late slots. Fill the remaining positions with slots that disappear at k. In the last cohort, which never qualifies, hide at most seven per question over the entire sequence.
+| Panel | Size | Separate | Centered | Balanced | 2B | 4B | 9B |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Initial | Seen | 8 | 10 | 12 | 99.4% | 91.7% | 86.7% |
+| Initial | New | 3 | 7 | 8 | 0.4% | 76.5% | 43.2% |
+| Prior | Seen | 4 | 6 | 10 | 99.5% | 39.0% | 37.9% |
+| Prior | New | 3 | 6 | 7 | 0.0% | 32.8% | 83.1% |
 
-We used a small integer feasibility program to assign counts by cohort, grade and number of settings survived. At each setting we require a feasible integer pair of correct and wrong counts, including the displayed accuracy among answered attempts. On each cumulative qualifying set, the initial correct and wrong totals must lie strictly inside their respective rounding cells. A separate verifier reconstructs the individual questions and recomputes all summaries without an optimizer.
+Source data · [cohort.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/cohort.csv)
 
-**Adding the format flag.** In the MATH example, mark two continuously wrong slots as format errors at every setting. Mark another 41, 41 and 560 as format errors until they disappear at costs 5, 2 and 1 respectively. This gives 644, 84, 43, 2 and 2 errors. Mark thirteen other continuously wrong slots as malformed only at 10. The final count rises to 15 while all coarse measurements remain unchanged. No assumption about independence enters this finite construction.
+On the two fixed 48-problem halves of the initial panel, balanced matching at an unseen size gave 3/12 and 8/12. Omitting one target from the centering mean and scoring all four gave seven or eight correct on the full panel. For Prior this range was four to six. Using only the parent and the two longer-trained students to estimate the mean on Prior gave four correct.
 
-We treat the sixteen slots as common across thresholds only to exhibit a possible joint arrangement. The authors evaluated different policies. Their published rates supply no covariance across policies. In particular the reversal in format errors is not a paired significance test.
+**Question variation.** We drew 20,000 paired resamples with replacement within topic and evaluation fold for the initial panel and within topic for Prior. The central 95% of initial per-reply accuracies were 69.2–72.5% for Opus release, 28.8–29.8% for known-size recipes and 25.5–26.6% at a new size. Thus the transferred scores contain a small systematic advantage on this panel. These ranges omit variation in fitted rules, model families and training seeds. The question-count curves use separate uniform permutations without replacement, taking the first 1, 4, 16, 48 and 96 questions each time.
 
-## C. Calibration error and a worked example of the filter test
+**Broader labels.** Pooling both merges versus both students gave 52.3% per reply at a seen size and 51.3% at a new one. Prior, using the entire initial panel for fitting, gave 51.4% and 50.1%, respectively. Each panel supplies 13,824 replies, with a 50% chance reference.
 
-For confidence S and correctness indicator Y, measure calibration error by the mean of |Pr(Y=1 | S)−S|. Decide ties independently of the grade given the score.
+**Scale of the intervention.** The average opening distance across six pairs per size is much smaller for Qwen than for Opus. As an illustration, let a synthetic service use the requested Opus release with probability a and otherwise sample uniformly from all four releases. Each mean feature difference shrinks by a. For fixed classifiers, average accuracy above 25% shrinks by the same factor. This follows because the random release is independent of the requested label.
 
-**Block calculation.** Group slots by when they first disappear. If group b has mass m(b), correct fraction a(b) and allowable score interval J(b), its contribution to absolute calibration error is at least m(b) times the distance from a(b) to J(b), by convexity. Use adjacent cutoffs as endpoints and one as the final upper limit. Give initially hidden answers grade and score zero. For each other block approach the nearest point from inside its interval. The sum is therefore sharp as an infimum.
+**Table 4.** **A scale check, calculated without new replies.** Retain Opus is the value of a making the average squared distance match the target. The last column is the resulting expectation for the original Opus classifier. No new classifier is fitted.
 
-**Table 10.** **Small mean calibration errors can hide a large local discrepancy.** All entries are in percentage points. Mean and Worst group are infima at the specified cutoffs. Rounding gives a display envelope for the mean, rounded to three decimals. Free cuts fits an ordered score with unknown cutoff locations. Finite mean uses the constructed populations.
+| Target separation | Mean distance | Retain Opus | Expected accuracy |
+| --- | --- | --- | --- |
+| Qwen 2B | 3.34 | 23.1% | 35.6% |
+| Qwen 4B | 12.51 | 44.7% | 45.5% |
+| Qwen 9B | 2.05 | 18.1% | 33.3% |
+| Qwen mean | 5.97 | 30.9% | 39.2% |
+| Opus | 62.63 | 100.0% | 70.9% |
 
-| Panel | Mean | Rounding | Worst group | Free cuts | Finite mean |
+Source data · [scale.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/scale.csv)
+
+Matching a single average leaves the directions, noise and shape of the changes free to differ. The resulting accuracy is a counterfactual calculation, with no claim that the real service mixes replies.
+
+## C. Controls for label balance and the question format
+
+**Changes to the four-way comparison.** With the same fits at a new size, scoring the two unused draws gave 25.3% per reply. Reversing the position of both instructions gave 26.2%. Both yielded three correct independent labels and six balanced labels out of twelve. Subtracting the matching parent's score vector from each checkpoint on the original questions gave four correct independent labels. A common subtraction leaves the eight balanced labels unchanged.
+
+**A binary rule with a rejection option.** We used earlier questions to ask whether a merge or student label was warranted. For each checkpoint, average the pooled student score minus the pooled merge score. Resample whole problems 20,000 times within topic. Require a two-sided percentile interval excluding zero, Bonferroni-adjusted over 45 targets. These are 21 Qwen targets including the parents and longer runs, 20 other open checkpoints and four Opus releases on the matched panel. We required every known binary target to be classified correctly and no clear decisions outside the menu.
+
+**Table 5.** **The binary rule issued ten false labels on sixteen controls.** The first two rows have known labels. The last two contain models outside both classes, so abstaining is the desired outcome. The four Opus labels have unknown histories and are excluded from the counts.
+
+| Target | Checkpoints | Correct | Wrong label | Abstain |
+| --- | --- | --- | --- | --- |
+| Qwen, other sizes | 18 | 8 | 10 | 0 |
+| Other projects | 7 | 2 | 2 | 3 |
+| Qwen parents | 3 | — | 3 | 0 |
+| Other controls | 13 | — | 7 | 6 |
+
+Source data · [choices.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/choices.csv)
+
+The original adjustment leaves about eleven resamples per tail. Extending each random stream to one million draws changes one abstention to a correct label for the multimodal student. Its lower endpoint moves from −0.00021 to +0.00040. The ten false calls remain.
+
+**Three-label transfers.** We use the multi-teacher students of [Wu et al. (2026)](https://arxiv.org/abs/2608.27409v2) at 4B and 8B, [Gao et al. (2026)](https://arxiv.org/abs/2608.19098v1)'s final SmolLM3 student at 3B and Unit at 80 updates for [Li et al. (2026)](https://arxiv.org/abs/2609.35347v1). We average scores within project, then equally across other projects. SmolLM3 uses a local merge at coefficient 0.6. For mixed RL we transfer between Wu sizes and from both to [Trung et al. (2026)](https://arxiv.org/abs/2611.23034v2)'s 9B project, using its distilled student before further RL. Familiar tests cover only the Wu models.
+
+**Table 6.** **How often the full stage order survived.** Each direction gives the number of correct labels out of three. Stability is the share of 20,000 resamples in which the correct complete assignment uniquely wins, keeping predictions fixed.
+
+| Task | Rule | To Tülu | To Olmo | Tülu stability | Olmo stability |
 | --- | --- | --- | --- | --- | --- |
-| MATH | 0.477 | 0.472–0.482 | 23.48 | 0.148 | 0.477 |
-| MedMCQA | 0.350 | 0.335–0.365 | 1.07 | 0.000 | 0.362 |
-| MedQA | 0.910 | 0.895–0.925 | 1.84 | 0.000 | 0.913 |
+| Prior | Ridge | 3/3 | 3/3 | 100.0% | 100.0% |
+| Prior | Lexical | 3/3 | 3/3 | 88.3% | 53.0% |
+| Short | Ridge | 1/3 | 1/3 | 10.1% | 0.9% |
+| Short | Lexical | 1/3 | 0/3 | 24.5% | 0.0% |
+| With work | Ridge | 0/3 | 1/3 | 18.4% | 0.0% |
+| With work | Lexical | 3/3 | 1/3 | 100.0% | 0.0% |
 
-Source data · [calibration.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/calibration.csv)
+Source data · [assignment.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/assignment.csv)
 
-For adjacent costs l<h, let c,w be the losses of correct and wrong mass. Keeping the block at l requires c≥ lw, and rejecting at h requires c≤ hw. These are exactly the comparisons between adjacent policies. Compare the final block with universal abstention. A nested panel therefore admits perfect calibration exactly when every row maximizes utility at its own cost. Adjacent blocks tied at a boundary have equal correct fractions and permit randomized retention.
+Tülu 3 8B and Olmo 3 Instruct 7B differ in RL objectives. Olmo includes general chat ([Lambert et al., 2025](https://arxiv.org/abs/2411.15124v5), [Team Olmo, 2026](https://arxiv.org/abs/2512.13961v2)). Prior splits each topic into two groups of six, keeping all four draws. For transfer to new formats, we fit on all 48 Prior problems of one family and average its six classifiers on the other. For each of six checkpoints and 24 templates, Short gives 1,152 replies at a 24-token cap and With work gives 72 at 512 tokens. Both use two draws per request. We retain all 176,256 replies. We resample within topic and fold on Prior and by template within topic elsewhere. Mean lengths on Prior in SFT, DPO and RL order were 200, 253 and 245 characters for Tülu and 224, 244 and 235 for Olmo. Length matched all stages in one of four transfers to the new formats.
 
-For the rounding envelope we bound the larger of zero, (lw−c)/(1+l) and (c−hw)/(1+h) for each block over adjacent display cells. Omit the last expression for the retained group. For unknown cutoffs, minimize weighted absolute deviation from a nondecreasing sequence of block accuracies. We solve the finite problem over observed accuracies, since a weighted median minimizes absolute deviation on a constant segment. Small strictly ordered perturbations give the infimum.
+## D. Timing, checkpoint spacing and equal-duration controls
 
-**Table 11.** **The largest combined excess is eight points.** Granite on MedMCQA with random supervised examples before RL ([Jha et al., 2026](https://arxiv.org/abs/2601.20126v1), Table 4). Each excess subtracts the smallest rate so far for that outcome. The six increasing abstention rates give 15 correctly ordered pairs.
+**Estimator.** For m independent replies per checkpoint and prompt, the estimator of squared maximum mean discrepancy ([Gretton et al., 2012](https://jmlr.org/papers/v13/gretton12a.html)) is
 
-| Abstention reward | −0.50 | −0.40 | −0.25 | −0.20 | −0.10 | 0.00 |
+D(A,B) = 100 times (mean within A over distinct draws + mean within B over distinct draws − twice the cross mean).
+
+Keep negative estimates. Each Qwen path uses four draws per prompt. Simulations use two endpoint draws for measurement and route to the other two draws by index. We resample whole problems within topic 20,000 times, sharing indices across conditions. For nominal percentile intervals conditional on the checkpoints, divide each 2.5% tail by nine for Qwen timing and by six for Opus.
+
+**Published grades.** We reanalyzed [Li et al. (2026)](https://arxiv.org/abs/2609.35347v1)'s [released records](https://github.com/LiXin97/DN-MOPD/tree/7a973203a765f6d54ec6e5457debd5015f90b667/reproduce). The kernel is the product of two pass indicators. AIME 2025 and 2026 each contribute 30 questions with 64 draws, LiveCodeBench v5 and v6 contribute 167 and 175 with six draws, IFEval and IFBench contribute 541 and 300 with sixteen. Give the six suites equal weight. We also omit cross-model products at equal draw positions because seeds were shared. Both calculations give the predicted timing direction for all nine paths under both limits. Dropping equal positions leaves seven of nine adjusted intervals clear of zero at each limit.
+
+**Table 7.** **A paired comparison can succeed on accuracy alone.** For three sizes and three seeds, classify both students separately or match one of each, excluding products at the same draw position. Accuracy uses only the overall mean pass rate. The final two columns count how often the first named model wins the Adaptive label against the second.
+
+| Cap | References | Alone | Paired | Accuracy | Fixed vs Unit | Adaptive vs fixed |
 | --- | --- | --- | --- | --- | --- | --- |
-| Correct | 39.0 | 31.0 | 39.0 | 28.0 | 20.0 | 13.0 |
-| Wrong | 58.0 | 56.0 | 40.0 | 34.0 | 38.0 | 14.0 |
-| Abstain | 3.0 | 13.0 | 21.0 | 38.0 | 42.0 | 73.0 |
-| Correct above minimum | 0 | 0 | 8 | 0 | 0 | 0 |
-| Wrong above minimum | 0 | 0 | 0 | 0 | 4 | 0 |
-| Sum of excesses | 0 | 0 | 8 | 0 | 4 | 0 |
+| 16,384 | Same size | 14/18 | 9/9 | 9/9 | 6/6 | 4/6 |
+| 16,384 | Other sizes | 9/18 | 9/9 | 9/9 | 6/6 | 3/6 |
+| 8,192 | Same size | 16/18 | 9/9 | 9/9 | 6/6 | 3/6 |
+| 8,192 | Other sizes | 9/18 | 9/9 | 9/9 | 6/6 | 4/6 |
 
-Source data · [replication_rows.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/replication_rows.csv) · [replication.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty/results/replication.csv)
+Source data · [matches.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/matches.csv) · [baselines.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/baselines.csv)
 
-**Second study.** For [Jha et al. (2026)](https://arxiv.org/abs/2601.20126v1), subtracting r and dividing by 1−r gives λ=(1+r)/(1−r) for the accuracy component. Only cost 1 overlaps the first grid. Eight of 30 rows miss 100% by more than rounding permits. At r=−0.70 their Table 6 prints 28.0% correct, 58.0% wrong and 18.0% abstention, totaling 104.0%. Use printed abstention for ranks and the 14.0% residual for filtering. For shortfalls, subtract 0.05 point per rate, floor at zero and allocate remaining mass arbitrarily. For the excess, add 0.05 per rate and remove excess mass arbitrarily. Comparing lower rates with earlier upper rates and conversely bounds the deficits. No sampling variation enters this calculation.
+Assign each 80-update student to the nearest 160-update reference on these questions, averaging distances when two sizes supply references. The references use seed 42 and the targets use seeds 42–44. For seed 42 at a given size each reference continues its corresponding run. Two additional fixed alternatives at seed 42 use constant multipliers or the adaptive rule's initial multipliers. Both can mimic the direction of adaptive weighting.
 
-## D. Marker observations, sharpness and sampling
+**Table 8.** **Pretraining can also give a larger early change.** Counts out of sixteen Pythia runs where F is positive at each position. The last column counts sign changes between the outer two positions, keeping endpoints fixed. The windows reuse runs.
 
-**Data.** We reuse 7,104 numerical coding records from three earlier OpenBench experiments. The [initial 96](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/shift) include 384 replies per release across six releases, plus 96 per release with thinking disabled on 24 problems for 4.8 and 5. On the [matched 96](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/confirm), four releases each contribute 384 replies at the assigned placement and 384 at the opposite placement. The [other 48](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/delivery) contribute 96 per release at each of four settings. The main settings use low effort, adaptive thinking except on 4.5, and a single user request. No additional inference was performed.
-
-The existing [marker rule](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/delivery/parse.py) searches the trimmed string for a Python definition keyword, a name and the opening parenthesis, allowing an asynchronous declaration. It need not be executable. No interior character of the pattern can be an opening parenthesis, so extending a reply cannot create an earlier match ending after the one already visible. We use all missing markers and refusals as unknowns. We discard the lengths of unfinished prefixes, which could further constrain completions.
-
-**Proof of Proposition 2.** For any completed probability vectors, total variation is the sum of coordinatewise maxima minus one, or one minus the sum of minima. These identities give the two bounds. If the observed maxima sum to at most one, fill both vectors to those maxima and put the remainder on no marker. Otherwise, increase each vector toward those maxima until its total is one, leaving all maxima unchanged. To maximize distance, put missing masses on different coordinates where each vector is already at least as large as the other. The additional no-marker coordinate, initially zero on both sides, resolves one-sided dominance. No minimum increases.
-
-**Table 12.** **Missing observations and sampling variation answer different questions.** Count is out of 384 per release. Position and Plus fence give possible empirical distances in points, the latter also distinguishing openings with a Markdown fence. The last two columns give nominal simultaneous 95% lower limits for position across each family of contrasts.
-
-| Opus change | Count | Position | Plus fence | 3 contrasts | 57 contrasts |
+| Updates | Shots | One third | Half | Two thirds | Changed sign |
 | --- | --- | --- | --- | --- | --- |
-| 4.7 → 4.8 | 237 | 61.7 | 69.3 | 44.0 | 38.9 |
-| 4.8 → 5 | 84–93 | 21.9–24.2 | 21.9–24.2 | 7.3 | 3.4 |
-| 5 → 5.5 | 68–78 | 17.7–20.3 | 17.7–20.3 | 3.0 | 0.0 |
+| 23k to 143k | 0 | 11 | 12 | 14 | 3 |
+| 23k to 143k | 5 | 11 | 14 | 14 | 3 |
+| 13k to 133k | 0 | 11 | 12 | 13 | 4 |
+| 13k to 133k | 5 | 13 | 14 | 15 | 2 |
+| 3k to 123k | 0 | 16 | 16 | 16 | 0 |
+| 3k to 123k | 5 | 16 | 16 | 16 | 0 |
 
-Source data · [positions.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/censoring/results/positions.csv) · [events.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/censoring/results/events.csv) · [fence.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/censoring/results/fence.csv)
+Source data · [pretraining.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/pretraining.csv)
 
-**Conditional sensitivity.** For each of the 14 nonempty, proper subsets of the four bins, let Xᵢ be the visible fraction inside the subset on release A plus the visible fraction outside it on B minus one, averaged over the replies for problem i. Averaged across problems, its expectation cannot exceed the pooled latent distance. For candidate bound b≥0, average the product below over t=0.1,0.2,…,0.9.
+**Pretraining only.** We use the published [Pythia evaluations](https://github.com/EleutherAI/pythia/tree/a19eecb807ec2c79a39ebf18108816e6ffffc1d5/evals/pythia-v1) ([Biderman et al., 2023](https://proceedings.mlr.press/v202/biderman23a.html)) at eight sizes, each with two training corpora. Here distance is the mean squared difference between eight task accuracies, scaled by 100. All six runs of 2.8B or more have positive signs in the first window at every position and both shot counts. The same coarse measure on the six Qwen suites gives eight and seven of nine predicted signs at the longer and shorter limits. This check uses task means and cannot establish a pretraining origin for any Opus change.
 
-For each t, multiply the factors 1 + t(Xᵢ − b)/(1 + b) across problems.
+## E. Comparing an Opus update directly with an open intervention
 
-With independent problems and average expected contrast at most b, each product has expectation at most one by independence and the arithmetic–geometric mean inequality. Invert the decreasing mixture at 14K/0.05 for K contrasts by Markov's inequality and a union bound ([Waudby-Smith and Ramdas, 2022](https://arxiv.org/abs/2010.09686v7)). Problems can have different means. The simultaneous 95% guarantee assumes a fixed analysis and independent problems. Shared prompts or batches may induce dependence, and the marker was chosen after inspection. We report nominal limits only. The 57 comparisons cover 23 release contrasts, 14 comparisons of draws, four on the 24-problem subset, and 16 changes in prompt or budget.
+We can also compare changes in behavior directly. In an earlier exploratory analysis we defined three changes at each Qwen size. Distill compares the parent to Unit at 80 updates. Reweight compares Unit to Adaptive at the same training step. Merge compares Mean to Sum. Each change has a direction, and reversing it negates the comparison.
 
-**Batch dependence.** The [matched study](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/confirm/protocol.md) used four interleaved batches of 48, 24, 16 and 8 problems. Sharing a batch could correlate their outcomes. Even granting a valid test with one such bounded factor per batch, at b=0 its product could reach at most 1.9⁴, about 13. The threshold for three comparisons is 840. Thus this construction has no power at that level of clustering. This observation neither establishes dependence nor changes the empirical bounds.
+Within a problem and wording, subtract the average feature vector over the three tasks from each task's vector. Let Oₜₛ and Qₜₛ be the changes in these centered means for task t and wording s, using an Opus pair and a Qwen pair. Average the Qwen changes over the reference sizes. We cross the two wordings to obtain the per-problem score
 
-## E. What changes when the prompt must match?
+The score is 50 times the average inner product of an Opus change with the Qwen change on the same task in the other wording.
 
-The calculation in Section 8 could pair an early marker on a math problem with an early marker on an unrelated problem. To prevent this, we repeat Proposition 2 within each of the 192 prompts and sum the counts. Each prompt specifies the problem, instruction and placement. This is a post hoc check on the same data.
+This score is large when the two changes point in the same direction and both are large. It has no probability interpretation. We average over the 96 initial problems.
 
-**Table 13.** **Matching by prompt raises the minimum disagreement, even within a release.** Pooled and Within show the range of minimum mismatch counts over completions, out of 384 replies per arm. Repeat compares the two draws of the earlier release on 192 prompts. Score is the agreement contrast below, multiplied by 100. The last two columns give nominal simultaneous 95% lower limits in points for average within-prompt total variation.
+**Table 9.** **The highest score picked five of nine known changes.** Each row substitutes a known Qwen intervention for the Opus update. Columns use references from the two other sizes. The screen requires the leading score and both of its advantages to have lower bounds above zero.
 
-| Opus change | Pooled /384 | Within /384 | Repeat /192 | Score ×100 | 3 tests | 15 tests |
+| Size | True shift | Distill | Reweight | Merge | Highest | Screened |
 | --- | --- | --- | --- | --- | --- | --- |
-| 4.7 → 4.8 | 237 | 253 | 16 | 44.0 | 33.3 | 31.4 |
-| 4.8 → 5 | 84–93 | 195–204 | 72 | 22.3–24.9 | 13.3 | 11.8 |
-| 5 → 5.5 | 68–78 | 194–204 | 46–54 | 22.7–25.4 | 12.9 | 11.3 |
+| 2B | Distill | +0.067 | +0.046 | +0.259 | Merge | Merge |
+| 2B | Reweight | +0.009 | +0.016 | −0.061 | Reweight | Abstain |
+| 2B | Merge | +0.071 | +0.015 | +0.031 | Distill | Abstain |
+| 4B | Distill | +0.125 | −0.007 | +0.073 | Distill | Abstain |
+| 4B | Reweight | +0.105 | −0.022 | +0.051 | Distill | Abstain |
+| 4B | Merge | +0.213 | −0.030 | +0.131 | Distill | Abstain |
+| 9B | Distill | +0.094 | +0.033 | +0.083 | Distill | Abstain |
+| 9B | Reweight | −0.042 | +0.039 | +0.025 | Reweight | Abstain |
+| 9B | Merge | +0.131 | +0.031 | +0.235 | Merge | Abstain |
 
-Source data · [within.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/censoring/results/within.csv) · [agreement.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/censoring/results/agreement.csv)
+Source data · [identification.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/alignment/results/identification.csv)
 
-For 4.8 and 5 the minimum rises from 84 to 195. For two draws of 4.8 alone, the minimum rises from 20 of 192 when pooled to 72 of 192 when matched by prompt. With so few draws, empirical histograms can differ substantially by chance. The two counts use different denominators, so their difference cannot measure the effect of the release.
+For the screen we adjust the paired problem bootstrap over three scores and three contrasts per row. We devised this open-model check after seeing the Opus comparisons. The only retained decision assigns Merge to a known 2B distillation change. Applying the same screen to the five adjacent Opus updates leaves no decisions.
 
-**Use repeats to measure agreement.** For one prompt, let A₁,A₂ and B₁,B₂ be independent draws of the full position bin from the respective release distributions p and q. Include the no-marker category. With I the indicator function, average agreement within releases and subtract agreement between releases.
+**Table 10.** **The Opus 5 to 5.5 comparison with Distill depends on formatting.** Intervals adjust over fifteen combinations of three open changes and five Opus updates within each feature choice. Sensitivity checks reuse the same answers.
 
-S is half the sum of the two within-release match indicators minus one quarter of the sum of the four between-release match indicators.
+| Features or pairing | Score | Adjusted interval |
+| --- | --- | --- |
+| All views | +0.069 | [0.006, 0.126] |
+| Headings removed | −0.003 | [−0.070, 0.060] |
+| 64 characters | +0.086 | [−0.016, 0.187] |
+| Trigrams only | +0.014 | [−0.062, 0.079] |
+| Same wording | +0.065 | [−0.003, 0.132] |
 
-This is half an unbiased squared maximum mean discrepancy statistic with the equality kernel ([Gretton et al., 2012](https://jmlr.org/papers/v13/gretton12a.html)). Under independent draws, expected within-release agreement equals the average sum of squared probabilities. Expected cross-release agreement is their inner product. Subtracting gives the following bound.
+Source data · [intervals.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/alignment/results/intervals.csv)
 
-The expected score is half the sum of squared differences in bin probabilities. It cannot exceed the total variation on that prompt.
+At 5 to 5.5 the original comparison with Distill was positive. The advantage over Merge was only +0.040 with adjusted interval [−0.039,0.118]. Deleting an initial sequence of one to six heading marks and following whitespace reduced the score from +0.069 to −0.003. We made this change after observing the original effect. It limits what can be inferred from the similarity.
 
-The expectation vanishes for equal distributions. The realized score can be negative. For missing markers, exhaust every joint assignment of the four outcomes on that prompt and keep the smallest and largest scores. The minimum cannot exceed the score for the unobserved completion. Averaging these minima across prompts therefore gives a statistic whose expectation is at most the average within-prompt total variation.
+## F. Why the sign test works and when it fails
 
-**Sensitivity.** Average the two prompt minima per problem. Their range is [−0.5,1], so we use the product in Appendix D with denominator 0.5+b. With one score per contrast the inversion threshold is K/0.05. We use the three matched transitions and separately all fifteen eligible two-draw comparisons. The latter include eleven release changes across three placements or panels and four comparisons in the thinking subset. These calculations require independent draws within prompts as well as independent problems. The data do not establish either assumption. The target here is the average distance across prompts. A positive limit conditional on these assumptions still leaves the training method unresolved.
+**A two-label example.** Write the two classifier scores as f₁(y) and f₂(y) and their difference as h(y). With one reply yᵢ for each label, the determinant of the matrix with rows (h(yᵢ),1) is h(y₁)−h(y₂). It has zero expected sign under exchangeability, even when ties have positive probability. For more labels the same proof uses a collision among the selected sources.
 
-## F. Comparing the directions of two changes
+**Sampling and averaging.** The four labels are Opus 4.7, 4.8, 5 and 5.5. We take every subset of k labels, using k=3 to test two sources and k=4 to test three. For one reply per label, select one of two draws in each row. For the similarity test the unused draw supplies its column. Average over all 2ᵏ selections and subsets, then over six messages per problem. Denote the result by Xᵢ in [−1,1]. The one-reply rule needs exchangeability across same-source rows conditional on the other rows, the sources and the fitted rule. It can tolerate exact replays within a label. The two-reply test needs the same exchangeability given the column draws, which a replay may violate.
 
-**Data.** The [open-model collection](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/replication) and the [initial Opus collection](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/shift) share 96 problems, with 24 each on discrete problems, rates, geometry and short records. Each task has two specifications. For instance, one rewrite requests a title and question, the other two sentences without a heading. Within each topic, the four possible pairs of instruction placements before or after the problem each occur six times. We matched user messages and placements exactly.
+**Numerical convention.** Use sign zero for absolute determinants at most 10⁻¹⁰. Before computing a determinant, sort the rows lexicographically by their entries. Return zero on repeated rows. Otherwise restore the parity of the ordering permutation. Thus swapping a pair reverses the computed sign even near a numerical tie.
 
-At each size the Label student receives 80 updates of on-policy distillation. Label assigns the math, code or instruction teacher by prompt domain. The adaptive student changes the weight of that feedback at the same update count ([Li et al., 2026](https://arxiv.org/abs/2609.35347v1)). The mean merge averages the three teachers' parameters. The sum merge adds the three teacher-minus-parent differences to the parent. The parent comparison includes all effects of that run, including exposure to its prompts.
+**Finite-sample test.** For a proposed upper bound b on the mean of the problem expectations, compute
 
-The 576 user messages give 34,560 Qwen replies across 15 endpoints with four draws each, and 6,912 Opus replies across six releases with two draws each. Qwen used a 64-token cap, thinking off, temperature 0.6 and top-p 0.95. Opus used a 512-token cap, low effort and adaptive thinking except on 4.5, where it was disabled. Templates and decoding differ between families.
+E(b) is the average over λ = 0.1, 0.2, …, 1 of the product over problems i of [1 + λ (Xᵢ − b)/(1 + b)]. For accuracy use b as the denominator.
 
-**Opening features.** Normalize Unicode with NFKC, trim and retain up to 128 characters. The [original kernel](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/evidence/routing/features.py) averages three inner products. For the first two, fold case, replace digit runs with a number sign and collapse whitespace. The first view averages exact matches at 1, 4, 12 and 32 characters. The second uses cosine similarity of character trigram counts. The third uses trigram cosine after replacing words by capitalization classes, digits by a common symbol and whitespace by a space or newline. The trigrams include boundary padding.
+Every factor is nonnegative. With independent problems, conditional on any external fit, the expected product equals the product of expected factors. Their arithmetic mean is at most one under the proposed bound. By the arithmetic–geometric mean inequality so is their product. Hence the mean of the ten products has expectation at most one. This builds on bounded-mean tests by betting ([Waudby-Smith and Ramdas, 2022](https://arxiv.org/abs/2010.09686v7)). For accuracy, use a denominator of b>0 since the observations lie in [0,1].
 
-**Signed comparison.** Let x denote the feature vector for that kernel, averaged over draws. Within a problem and wording, subtract the mean of the three tasks. For each task t and wording s, take the change from earlier to later Opus and the specified change in Qwen, denoted Oₜₛ and Qₜₛ respectively. Average the Qwen changes over the three sizes. For each problem, compare changes across the two wordings.
+By Markov's inequality the chance of reaching m/0.05 under the bound is at most 0.05/m. The statistic decreases with b. Invert it by bisection for a lower confidence bound L, using zero as a fallback for the positive part of the mean. For signs, L/k bounds the mean exception probability from below. For recognition use the positive part of L−s/4. Under independent draws a second interpretation follows by changing only the row laws to their closest shared-source approximation. The change in mean sign is at most twice the sum of total variation distances. Thus L/(2k) also lower-bounds average total variation to any such approximation.
 
-Score per problem = 50 times the average over tasks and wordings of the inner product between the Opus change and the Qwen change on the other wording.
+**Table 11.** **Mean determinant signs and exception bounds.** Three labels test two sources and four labels test three. We give the original thresholds, 120 for the classifier with one reply per label and 80 for similarities with two. Batch E recomputes the two-reply statistic at zero with submission batches as units.
 
-We average over problems. Crossing wordings rewards changes that recur across specifications. Reversing one change reverses the sign. Replacing Q with O gives our earlier Opus shift measure. The factor 50 preserves its arbitrary scale. A score is not a probability.
+| Panel | Labels | Mean sign (1) | Mean sign (2) | Bound (1) | Bound (2) | Batch E |
+| --- | --- | --- | --- | --- | --- | --- |
+| Initial | 3 | 0.694 | 0.764 | 19.3% | 21.7% | 2.13 |
+| Matched | 3 | 0.703 | 0.772 | 19.6% | 22.0% | 4.86 |
+| Initial | 4 | 0.572 | 0.605 | 11.3% | 12.1% | 1.87 |
+| Matched | 4 | 0.571 | 0.646 | 11.4% | 13.2% | 3.90 |
 
-**Identification.** In Table 1, replace O with the target Qwen change and average Q over the other two sizes. For an unchanged target, subtract draws 1–2 from draws 3–4 of the parent, using the mean of each pair. We use the resampling scheme in Appendix G with percentiles 0.025/6 and 1−0.025/6 for the three scores and three paired differences per target. The [main rule](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment/results/identification.csv) treats targets separately. In a follow-up [adjustment over 54 comparisons](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment/results/joint.csv), the 2B merge lead has interval [−0.022,0.438]. Recomputing [cosines](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment/results/rule_sensitivity.csv) within each resample gives +0.038 [−0.003,0.080] for that lead under the six-comparison rule. All five Opus decisions remain abstentions under cosine and marker removal.
+Source data · [sources.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/sources.csv) · [single.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/single.csv)
 
-**Table 14.** **The open interventions vary in repeatability.** Across sizes averages the three pairs of sizes under the same intervention. Split draws compares the first two draws with the last two within size, then averages sizes. Both use the same score and pointwise 95% problem bootstrap intervals.
+**Fraction of affected prompts.** For any prompt that admits three shared sources the expected four-label sign is zero. Elsewhere it is at most one. Its overall mean therefore lower-bounds the fraction of incompatible prompts. With the two-reply test and threshold 280, the lower bounds are 46.3% and 50.7% on the two panels of 576 messages. This concerns prompt distributions, separately from the fraction of exceptional requests. With independent draws the same argument applies to linear dependence of the four reply laws. Conditional on column replies, the expected sign is multilinear in the row laws. Expressing a dependent law as a linear combination of the others gives terms with duplicate laws, each zero by exchangeability.
 
-| Qwen change | Across sizes | Interval | Split draws | Interval |
+## G. Sensitivity of the routing tests
+
+**Multiplicity.** The first protocol has four tests with two replies per label. The second has six tests using a fitted classifier, counting each accuracy inversion once. These ten tests supply Figure 6. The joint threshold of 280 also covers four lexical accuracy bounds in Table 12. The later single-draw coding check in Appendix I uses 360 to include its four additional sign tests. All test families were selected retrospectively on previously studied data.
+
+**Dependence.** Suppose each label replays its first reply as its second. Even with one common source, the similarity matrix is then a Gram matrix with positive determinant for linearly independent feature vectors. The classifier test needs just one reply per label at a time and avoids this particular problem. Both tests require assumptions across problems. The initial batches contained 4 and 92 problems. The matched batches contained 48, 24, 16 and 8. Weighting batches equally changes the estimand and leaves too few units for a positive bound.
+
+**Table 12.** **Release accuracy on the opposite 96 problems.** Each row has 4,608 test replies. Percentiles use whole-problem resampling within topic, with fitted predictors fixed. The final column gives the separate analytic lower bound using threshold 280.
+
+| Classifier | Test panel | Correct | Rate | 2.5% | 97.5% | Lower bound |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ridge, 128 | Initial | 3349 | 72.7% | 71.1% | 74.2% | 67.0% |
+| Ridge, 128 | Matched | 3345 | 72.6% | 71.1% | 74.0% | 66.9% |
+| Lexical, 128 | Initial | 3122 | 67.8% | 66.2% | 69.3% | 62.4% |
+| Lexical, 128 | Matched | 3200 | 69.4% | 68.0% | 70.9% | 64.0% |
+| Lexical, full | Initial | 3359 | 72.9% | 71.3% | 74.4% | 67.2% |
+| Lexical, full | Matched | 3489 | 75.7% | 74.3% | 77.1% | 69.9% |
+
+Source data · [releases.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/releases.csv) · [lexical.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/lexical.csv) · [thresholds.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/thresholds.csv)
+
+Full-text accuracy exceeded 75% only on the matched panel. Its lower bound stayed below 75%. Accuracy permits dependence among replies within a problem provided each shared source has the same marginal law across labels and the classifier was fixed independently of the test data.
+
+**Table 13.** **How often the two-reply statistic reached 80 in 1,000 simulations.** Column headings give the probability of drawing from each release's own empirical distribution. Otherwise draw uniformly from a common pool of the first k−1 releases.
+
+| Panel | k | 0% | 25% | 50% | 75% | 100% |
+| --- | --- | --- | --- | --- | --- | --- |
+| Initial | 3 | 0 | 0 | 318 | 1000 | 1000 |
+| Initial | 4 | 0 | 0 | 0 | 999 | 1000 |
+| Matched | 3 | 0 | 0 | 323 | 1000 | 1000 |
+| Matched | 4 | 0 | 0 | 0 | 999 | 1000 |
+
+Source data · [simulation.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/simulation.csv)
+
+**Why the simulation design matters.** We resample with replacement from the two replies per release and message. At zero all marginals coincide. At half retention the four-label test never reaches 80. Hold three releases fixed instead and mix only the fourth with the first three. At half retention the test then clears 80 in all 1,000 trials on both panels. At zero it clears 80 in none. These are sensitivity checks on two-point empirical distributions.
+
+For the four-label test this contrast follows from multilinearity. Applying the same mixture matrix to row and column laws multiplies expected sign by the square of its determinant. With retention t in all four rows and a shared pool, the determinant is t³. Varying only the fourth gives t. The two expected signs therefore scale as t⁶ and t².
+
+**Instruction control.** On the matched coding problems treat the two instructions crossed with two positions as four service labels, keeping the underlying problem fixed. Test two and three shared sources at each release. We deliberately vary the user message here. We have no evidence about hidden instructions at the provider.
+
+## H. Adjacent releases and sensitivity to instruction placement
+
+Our [original prediction](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/shift/protocol.md) that the 4.8 to 5 update would exceed both neighbors on a task-dependent measure failed. With the opening distance D, the largest observed change came one step earlier. These comparisons measure the beginning of a reply. They do not rank reasoning ability.
+
+**Figure 7.** **The largest observed distance was from 4.7 to 4.8.** Each version contributes 1,152 replies on each 96-problem panel where present. The first two updates have no matched panel. Thinking was disabled for 4.5 and adaptive thereafter.
+
+| Update | Initial | Matched |
+| --- | --- | --- |
+| 4.5 to 4.6 | 56.48 | — |
+| 4.6 to 4.7 | 70.09 | — |
+| 4.7 to 4.8 | 74.30 | 78.71 |
+| 4.8 to 5 | 42.89 | 42.69 |
+| 5 to 5.5 | 45.03 | 46.45 |
+
+Source data · [timing.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/timing.csv)
+
+The 4.7 to 4.8 distance exceeded the 4.8 to 5 distance by 31.4 units on Initial and 36.0 on Matched. Adjusted intervals were [24.7, 37.8] and [30.4, 41.8]. The lead over 4.6 to 4.7 on Initial was less clear at 4.2 units [−2.6,10.7].
+
+**Table 14.** **The most frequent error was calling 4.8 a 5.** Predictions on Matched from the initial ridge fit. Each row contains 1,152 replies. Release columns give predicted counts.
+
+| True label | 4.7 | 4.8 | 5 | 5.5 | Correct |
+| --- | --- | --- | --- | --- | --- |
+| 4.7 | 821 | 144 | 55 | 132 | 71.3% |
+| 4.8 | 66 | 711 | 266 | 109 | 61.7% |
+| 5 | 63 | 55 | 960 | 74 | 83.3% |
+| 5.5 | 56 | 141 | 102 | 853 | 74.0% |
+
+Source data · [releases.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/releases.csv)
+
+The classifier got 3,345 of 4,608 correct (72.6%). Reversing the panels gave 72.7%. These two directions share data.
+
+**A second perturbation.** On the matched panel we also presented each coding instruction on the opposite side of the problem. The remaining tasks did not change. The classifier retained 72.3% accuracy. Restricting the original comparison to a single draw per release gave 72.3% for the first draw and 73.0% for the second.
+
+**Table 15.** **Changing the position of the code instruction leaves the direction of the Qwen score unchanged.** These three-task means use 1,152 replies per release. Intervals use the 45-comparison adjustment of Appendix C, repeated for the alternate placement. Non-code answers are shared.
+
+| Opus | Assigned | Assigned interval | Reversed | Reversed interval |
 | --- | --- | --- | --- | --- |
-| Distillation | +0.095 | [0.016, 0.175] | +0.274 | [0.125, 0.442] |
-| Teacher weights | +0.011 | [−0.037, 0.058] | +0.027 | [−0.061, 0.120] |
-| Merge strength | +0.132 | [0.047, 0.218] | +1.004 | [0.713, 1.306] |
+| 4.7 | −0.043 | [−0.057, −0.029] | −0.042 | [−0.056, −0.028] |
+| 4.8 | +0.032 | [0.018, 0.045] | +0.031 | [0.019, 0.044] |
+| 5 | +0.051 | [0.041, 0.063] | +0.049 | [0.039, 0.059] |
+| 5.5 | +0.026 | [0.014, 0.037] | +0.025 | [0.013, 0.037] |
 
-Source data · [controls.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment/results/controls.csv)
+Source data · [choices.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/choices.csv)
 
-All five intervals include zero when we compare unchanged Qwen parent draw halves against each Opus update. Teacher reweighting is hard to detect even within Qwen.
+The student-minus-merge score changed sign at 4.8 when averaged over all three tasks. On the separate coding problems with standard wording it changed sign at 5. The sign cannot locate a change of training method when the inferred transition itself depends on the problem set and requested format.
 
-## G. How sensitive is the cross-family comparison?
+## I. Code order, token limits and refitting
 
-**Timing and uncertainty.** We knew the results within each family when we specified the 15 contrasts and score. We inspected problem pairing and formatting after computing the products. All analyses are exploratory. For 20,000 resamples within four topics, keep each problem's releases, tasks, sizes and draws together. Percentile endpoints 0.025/15 and 1−0.025/15 target 95% coverage by Bonferroni within each view. They omit selection of views, dependence between problems, training variation and service changes.
+**A separate archive.** The [coding archive](https://github.com/BrandeisPatrick/openbench/tree/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/delivery) supplies one Opus reply per label and exact request on the Prior problems. Each problem has two wordings at two limits, with and without the [added instruction](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/delivery/design.py) “Start with the Python code itself. Put any explanation after the complete function.” We retain all replies including one empty refusal.
 
-**Table 15.** **The last two Opus updates give different signs against Qwen distillation.** Intervals use all 15 comparisons in each analysis for the adjustment. Paired difference subtracts the original score from the masked score on each problem before resampling. Rows reuse replies.
+**Table 16.** **Asking for code first lowered release accuracy by 52.3 percentage points.** The original ridge classifier stays fixed. Each comparison pairs the same 48 problems and 384 replies per condition. Intervals are nominal 95% paired bootstrap intervals adjusted over the four contrasts.
 
-| Scoring rule | 4.8 → 5 | Interval | 5 → 5.5 | Interval |
+| Contrast | Held fixed | Change | Lower | Upper |
 | --- | --- | --- | --- | --- |
-| Original | −0.113 | [−0.191, −0.032] | +0.069 | [0.006, 0.126] |
-| Heading marks removed | −0.059 | [−0.140, 0.020] | −0.003 | [−0.070, 0.060] |
-| Paired difference | +0.054 | [0.022, 0.086] | −0.071 | [−0.113, −0.034] |
-| Omit exact prefixes | −0.087 | [−0.171, 0.001] | +0.014 | [−0.062, 0.079] |
-| First 64 characters | −0.165 | [−0.272, −0.059] | +0.086 | [−0.016, 0.187] |
-| Identical wording | −0.083 | [−0.175, 0.008] | +0.065 | [−0.003, 0.132] |
-| First two Qwen draws | −0.133 | [−0.226, −0.037] | +0.088 | [0.008, 0.161] |
-| Last two Qwen draws | −0.094 | [−0.194, 0.004] | +0.049 | [−0.034, 0.128] |
-| Omit 2B | −0.144 | [−0.240, −0.054] | +0.115 | [0.048, 0.184] |
-| Omit 4B | −0.033 | [−0.101, 0.043] | +0.022 | [−0.054, 0.094] |
-| Omit 9B | −0.163 | [−0.271, −0.053] | +0.069 | [−0.009, 0.140] |
+| Code first minus standard | 512 tokens | −52.3 | −56.3 | −47.9 |
+| Code first minus standard | 1,536 tokens | −52.3 | −56.5 | −47.9 |
+| 1,536 minus 512 tokens | Standard | 0.0 | −3.6 | +3.6 |
+| 1,536 minus 512 tokens | Code first | 0.0 | −1.6 | +1.6 |
 
-Source data · [intervals.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment/results/intervals.csv)
+Source data · [accuracy_changes.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/accuracy_changes.csv)
 
-**Stratification.** For teacher weights at 4.6 to 4.7 the lower limit is −0.0025. [Resampling within each topic and placement pair](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment/results/placement.csv) raises it to +0.0055. Each of these 16 groups has just six problems. Multiplying centered bootstrap deviations by 1.095 to offset the small groups' variance bias gives −0.0004. Counting how many intervals exclude zero is sensitive to these choices.
+Despite identical accuracy totals for the two limits, the predicted release changed on 41 standard and 20 code-first replies between limits. We used 200,000 whole-problem resamples within topic. For Figure 5 the family of 44 comprises 16 score levels, 12 adjacent-release differences, eight prompt changes and eight cap changes. At 512 tokens, the interval for the score change within Opus 5 was [−0.397,−0.310], compared with [0.151,0.258] for the change from 4.8 to 5 under standard wording.
 
-**Formatting.** After taking the 128 characters, we removed one to six initial number signs followed by whitespace, including that whitespace. We retained the words without refilling the window. This affects all tasks and three feature views. Under topic resampling, the number of intervals wholly above zero fell from one to zero. Those below zero fell from five to three. This check concerns how we score fixed text.
+**Table 17.** **A classifier can recover a release signal using code-first examples.** Std. and First indicate test instruction. The initial classifiers train on the 96 initial problems. Standard and code-first fits each train on one half of the 48 coding problems and predict the other. Every cell scores all 384 test replies across the two halves.
 
-**Comparing two candidate changes.** For each Opus update we compared all three pairs of Qwen scores within each resample, adjusting over the 15 differences. This was a post hoc check. For 5 to 5.5, distillation scored +0.069 and a stronger merge +0.028. The [paired gap](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment/results/gaps.csv) of +0.040 fell below 0.001 in absolute value after removing markers. Normalizing each original score by the geometric mean of the two mean squared norms gave a cosine gap of +0.004 [−0.003,0.011].
+| Classifier | Cap | Fit initial, test standard | Fit initial, test first | Fit standard, test standard | Fit standard, test first | Fit first, test standard | Fit first, test first |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Ridge, 128 | 512 | 80.5% | 28.1% | 81.8% | 28.4% | 44.3% | 58.3% |
+| Ridge, 128 | 1,536 | 80.5% | 28.1% | 83.6% | 30.7% | 45.3% | 56.0% |
+| Lexical, 128 | 512 | 73.4% | 28.4% | 75.0% | 32.3% | 41.9% | 56.3% |
+| Lexical, 128 | 1,536 | 73.4% | 28.4% | 79.9% | 34.9% | 43.8% | 56.8% |
+| Lexical, full | 512 | 80.5% | 68.5% | 80.2% | 66.4% | 71.1% | 82.0% |
+| Lexical, full | 1,536 | 78.6% | 68.2% | 79.9% | 65.1% | 74.0% | 80.2% |
 
-**Size and wording.** At 4B, heading prefixes fell from 252 to 76 of 768 coding replies. Omitting 4B also changes the comparison of Opus 4.7 to 4.8 with the stronger merge from −0.256 to +0.135. Identical wording pairs each specification with itself. The first and last Qwen halves reuse the same Opus draws. On the separate 24-problem subset with both thinking settings for 4.8 and 5, the distillation comparison was −0.097 with adaptive thinking and −0.058 with thinking off.
+Source data · [refit.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/refit.csv)
 
-**Problem identity.** For each Qwen problem we also averaged over the five other Opus problems with the same topic and placement pair. The 4.8 to 5 comparison with the stronger merge was more negative on identical problems (−0.144 versus −0.053). This was the only contrast with an adjusted shuffle tail area below 0.05 (0.003). The [shuffle check](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment/results/pairing.csv) uses 20,000 permutations of Opus problems within each of 16 groups. We compare absolute deviations from the permutation mean and multiply the two-sided tail area by 15. Authored problems need not be exchangeable.
+We mapped wordings in order and refitted separately by wording, limit and instruction. The folds use the first and last six problems per topic. Vocabulary is fitted on the training replies at each text width. Extra content and vocabulary can both affect full-text accuracy.
 
-## H. Supplementary tests of training domains
+**Table 18.** **The four-label determinant sign depends on wording.** Each row uses 384 replies, one per label and message. Bounds for three shared sources assume independent problems and use threshold 360. These data came from one batch.
 
-Can accuracy gains identify what was emphasized when the learning method changes? We tested this question in a separate set of open models with documented post-training.
+| Cap | Instruction | Correct | Rate | Sign | Exception bound |
+| --- | --- | --- | --- | --- | --- |
+| 512 | Standard | 309 | 80.5% | 0.771 | 11.6% |
+| 512 | Code first | 108 | 28.1% | 0.063 | 0.0% |
+| 1,536 | Standard | 309 | 80.5% | 0.750 | 11.1% |
+| 1,536 | Code first | 108 | 28.1% | 0.000 | 0.0% |
 
-**Data.** We used the public [evaluation records](https://github.com/LiXin97/DN-MOPD/tree/7a973203a765f6d54ec6e5457debd5015f90b667/reproduce) of [Li et al. (2026)](https://arxiv.org/abs/2609.35347v1). At each of 2B, 4B and 9B, three Qwen3.5 specialists learned by reinforcement on math, coding or instruction following. Each then supplied feedback to an 80-update student trained by on-policy distillation on a common mixture of prompts at that size. The nine students are the targets. For each held-out size we use experts from the other two. We do not impose known class counts on the predictions.
+Source data · [code_transfer.csv](https://github.com/BrandeisPatrick/openbench/blob/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths/results/code_transfer.csv)
 
-Average per-question correctness over draws, then average within a suite and equally over the two suites for each domain. Math uses AIME 2025 and 2026 (30 questions each, 64 draws). Code uses LiveCodeBench v5 and v6 (167 and 175 questions, six draws). Instructions use IFEval and IFBench (541 and 300 questions, sixteen draws). We repeat at output limits of 16,384 and 8,192 tokens.
-
-**Table 16.** **The clearest signal comes from the specialties themselves.** The first three rows predict the teacher of one student. The next two order student pairs. The last row counts false acceptance of mixed models as single-source. Ranges are the central 95% of 2,000 paired question resamples, conditional on these checkpoints.
-
-| Decision | 16K | Range | 8K | Range |
-| --- | --- | --- | --- | --- |
-| Raw accuracies | 3/9 | 3–4 | 4/9 | 3–5 |
-| Largest gain | 7/9 | 6–9 | 8/9 | 7–9 |
-| Closest gain profile | 8/9 | 6–8 | 9/9 | 8–9 |
-| Order from other tasks | 3/9 | 2–7 | 6/9 | 3–7 |
-| Order from the two named tasks | 9/9 | 7–9 | 8/9 | 6–9 |
-| Mixed cases accepted as single | 14/18 | 6–18 | 17/18 | 5–18 |
-
-Source data · [isolated_summary.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/objectives/results/isolated_summary.csv) · [paired_summary.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/objectives/results/paired_summary.csv) · [abstention_summary.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/objectives/results/abstention_summary.csv)
-
-**Prediction.** Average the experts' three-dimensional profiles by specialty over the two calibration sizes. Assign the closest profile by Euclidean distance. Subtracting the matched initial model from each profile improves the score. The largest gain alone is competitive. On six single-teacher students in two prompt mixtures of [Sun et al. (2026)](https://arxiv.org/abs/2609.23697v4), both rules recover every label using the Qwen experts for calibration.
-
-**Do unrelated tasks carry the signal?** For each domain pair contrast expert accuracies question by question. Multiply by the corresponding student contrast after subtracting each contrast's suite mean. Average the products as above. Positive means the true order wins over its reversal. At 16K, when both candidate domains are removed, 1,809 of 2,000 permutations of question identity on the student side equal or exceed the three correct orders. This is a diagnostic for question alignment. Questions need not be exchangeable.
-
-Finally, require a gap between the two largest gains at least as large as the smallest gap among calibration experts. At 16K this accepts eight single-teacher students, seven correctly labeled. It also accepts fourteen of eighteen mixed controls, including students and weight merges. The single-teacher task does not justify assuming that an unknown model has one teacher.
-
-**What if the number of domains is unknown?** On all seven nonempty combinations of math, code and puzzles reported by [Li et al. (2025, Table 12)](https://arxiv.org/abs/2507.17512v1), score each candidate set by the sum of its domain gains divided by the square root of its size. Maximizing this score identifies two sets. Comparing just the nine pairs that add one subject to a nonempty set, the largest gain names the addition in every case. Even the strictest gain cutoff preserving all nine calls falsely flags 14 of 24 ordered changes of dataset within a domain. The [complete analysis](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/objectives) reports four of four mixtures after fitting scales to the same grid, but only five of ten additional single-domain cases.
-
-Related controls change specialists and model families ([Wu et al., 2026](https://arxiv.org/abs/2608.27409v2), [Wang et al., 2026](https://arxiv.org/abs/2602.12566v4), [Hua et al., 2026](https://arxiv.org/abs/2612.32062v1)). Restoring a learned prompt on a fixed backbone ([Zhang et al., 2026](https://arxiv.org/abs/2611.27376v2)) produces the largest gain in the restored domain in three of four comparisons in the original order and two of four in the reverse order. A domain gain alone does not locate the intervention in the weights.
-
-## I. Supplementary tests of weighting and pretraining
-
-**Known intervention.** In [Li et al. (2026, Appendix C.6)](https://arxiv.org/abs/2609.35347v1) the math multiplier can be 1 or 2 and the instruction multiplier 0.25 or 1, with the code multiplier fixed. At both 2B and 4B we compare the four edges of that square, oriented toward an increase. On the other size, estimate the mean change in accuracy across the three domains for each increase. At 16K the nearest vector identifies all eight changes. So does predicting math when math improves and instruction otherwise. The largest positive gain gives five of eight.
-
-Allow either sign by adding the negatives of the two mean vectors. Adding a zero vector for no change yields six of eight correct, with eight false changes on 24 directed seed pairs. These use the two sizes and three seeds under each of two rules, with each unordered pair counted both ways. Adding sums and differences for simultaneous changes identifies two of four diagonal moves. These comparisons are exploratory and share training runs.
-
-**Rule versus emphasis.** A separate comparison uses unit and adaptive weighting. Both choose teachers by prompt domain. At each update the adaptive rule divides the pooled standard deviation of token feedback by the per-domain standard deviation and clips the resulting multiplier to [0.25,4]. The authors already show that fixed multipliers can yield similar gains. We ask how often a switch between the two main rules can be recognized when size also changes.
-
-**Table 17.** **A matched reference changes the diagnosis.** Counts at 16K on 36 comparisons of 18 checkpoints. Same gives correct no-switch calls. Direction requires the right switch direction. The last row switches the reference from unit to adaptive weighting at the next seed cyclically (42→43→44→42). Ranges cover the central 95% of 2,000 question resamples.
-
-| Correction | Same / 18 | Direction / 18 | Total / 36 | Range |
-| --- | --- | --- | --- | --- |
-| No reference | 0 | 9 | 9 | 9–12 |
-| Initial checkpoints | 12 | 14 | 26 | 18–31 |
-| Same early imitation | 18 | 18 | 36 | 29–36 |
-| Unit to adaptive reference | 1 | 9 | 10 | 9–14 |
-
-Source data · [centering.csv](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/identify/results/centering.csv)
-
-For each pair of sizes, cross the two rules at each of three matched training seeds. At the third size, average the adaptive-minus-unit differences over all three seeds for six accuracies and separately for six log mean response lengths. Subtract a reference change from the observed change. Project each corrected vector onto its calibration difference, dividing by that difference's squared norm. Average the coefficients and round to the nearest of −1,0,1. A reference pair trained with the same early teacher imitation at both sizes gives 36/36. With that reference, length on AIME 2026 alone ties the full score. Replacing the adaptive run with either constant multipliers or frozen initial multipliers triggers all six switch calls per replacement. Both would be mistaken attributions of adaptation. Fitting directly to distinguish fixed from adaptive on seed 42 gives at most 7/12 and 6/12 with this score, even allowing the best shift in hindsight. Always calling no switch gives 6/12.
-
-**Why the starting model matters.** In the Pythia comparison of [Lu et al. (2026, Tables 11 and 13)](https://arxiv.org/abs/2607.25063v1), the same preference training lowers overall refusal by 25.3 points after a web continuation but 10.5 after a safety continuation. The branches differ in the last 500 million pretraining tokens. These are three-seed means. The starting refusal rates after supervised training also differ, which limits causal interpretation.
-
-**Reproduction.** The [analysis archive](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments) contains the design sequence, data and verification code. The [earlier edition](https://github.com/BrandeisPatrick/manuscripts/blob/e121a61e3bbb2a7dacbb4088f314c2272fe3c015/post-training/paper.pdf) details the weighting analysis. All analyses use published summaries or archived OpenBench measurements. The [numerical archive](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment) includes per-problem measurements, all comparisons and code to recompute each interval in Section 3. A second implementation using task-pair differences reproduced the masked estimates and paired changes. Raw replies are private.
+The initial ridge classifier clears the threshold only under standard wording. Failure on code-first requests leaves the routing question open.

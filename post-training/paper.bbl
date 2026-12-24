@@ -1,15 +1,24 @@
-\begin{thebibliography}{19}
+\begin{thebibliography}{23}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
 
-\bibitem[Bou et~al.(2026)Bou, Patel, Jagota, Krishna, and Parbhoo]{bou}
-Matthieu Bou, Nyal Patel, Arjun Jagota, Satyapriya Krishna, and Sonali Parbhoo.
-\newblock {The Alignment Auditor: A Bayesian Framework for Verifying and
-  Refining LLM Objectives}.
-\newblock \href{https://arxiv.org/abs/2510.06096v3}{arXiv:2510.06096v3}, 2026.
+\bibitem[Biderman et~al.(2023)Biderman, Schoelkopf, Anthony, et~al.]{pythia}
+Stella Biderman, Hailey Schoelkopf, Quentin~Gregory Anthony, et~al.
+\newblock {Pythia: A Suite for Analyzing Large Language Models Across Training
+  and Scaling}.
+\newblock In
+  \emph{\href{https://proceedings.mlr.press/v202/biderman23a.html}{Proceedings
+  of the 40th International Conference on Machine Learning}}, pages 2397--2430,
+  2023.
+
+\bibitem[Chau et~al.(2025)Chau, Schrab, Gretton, Sejdinovic, and Muandet]{chau}
+Siu~Lun Chau, Antonin Schrab, Arthur Gretton, Dino Sejdinovic, and Krikamol
+  Muandet.
+\newblock {Credal Two-Sample Tests of Epistemic Uncertainty}.
+\newblock \href{https://arxiv.org/abs/2410.12921v2}{arXiv:2410.12921v2}, 2025.
 
 \bibitem[Dima et~al.(2025)Dima, Foulds, Pan, and Feldman]{dima}
 Alden Dima, James Foulds, Shimei Pan, and Philip Feldman.
@@ -17,11 +26,21 @@ Alden Dima, James Foulds, Shimei Pan, and Philip Feldman.
   Models}.
 \newblock \href{https://arxiv.org/abs/2504.12335v1}{arXiv:2504.12335v1}, 2025.
 
-\bibitem[Franc et~al.(2023)Franc, Prusa, and Voracek]{reject}
-Vojtech Franc, Daniel Prusa, and Vaclav Voracek.
-\newblock {Optimal Strategies for Reject Option Classifiers}.
-\newblock \emph{\href{https://www.jmlr.org/papers/v24/21-0048.html}{Journal of
-  Machine Learning Research}}, 24\penalty0 (11):\penalty0 1--49, 2023.
+\bibitem[Doolittle and Chitambar(2021)]{signal}
+Brian Doolittle and Eric Chitambar.
+\newblock {Certifying the Classical Simulation Cost of a Quantum Channel}.
+\newblock \href{https://arxiv.org/abs/2102.12543v1}{arXiv:2102.12543v1}, 2021.
+
+\bibitem[Gao et~al.(2026)Gao, Chi, Yan, et~al.]{gao}
+Huan-ang Gao, Haohan Chi, Yong Yan, et~al.
+\newblock {Open-MOPD: Diagnosing and Fixing Capability Imbalance in
+  Multi-Teacher On-Policy Distillation}.
+\newblock \href{https://arxiv.org/abs/2608.19098v1}{arXiv:2608.19098v1}, 2026.
+
+\bibitem[Gao et~al.(2025)Gao, Liang, and Guestrin]{equality}
+Irena Gao, Percy Liang, and Carlos Guestrin.
+\newblock {Model Equality Testing: Which Model Is This API Serving?}
+\newblock \href{https://arxiv.org/abs/2410.20247v2}{arXiv:2410.20247v2}, 2025.
 
 \bibitem[Gretton et~al.(2012)Gretton, Borgwardt, Rasch, Sch{\"o}lkopf, and
   Smola]{mmd}
@@ -31,26 +50,21 @@ Arthur Gretton, Karsten~M. Borgwardt, Malte~J. Rasch, Bernhard Sch{\"o}lkopf,
 \newblock \emph{\href{https://jmlr.org/papers/v13/gretton12a.html}{Journal of
   Machine Learning Research}}, 13\penalty0 (25):\penalty0 723--773, 2012.
 
-\bibitem[Hua et~al.(2026)Hua, Yue, and Ren]{hua}
-Xingyuan Hua, Sheng Yue, and Ju~Ren.
-\newblock {Multi-Teacher On-Policy Distillation via Gated Meta-Learning}.
-\newblock \href{https://arxiv.org/abs/2612.32062v1}{arXiv:2612.32062v1}, 2026.
+\bibitem[Ilharco et~al.(2023)Ilharco, Ribeiro, Wortsman, et~al.]{arithmetic}
+Gabriel Ilharco, Marco~Tulio Ribeiro, Mitchell Wortsman, et~al.
+\newblock {Editing Models with Task Arithmetic}.
+\newblock \href{https://arxiv.org/abs/2212.04089v3}{arXiv:2212.04089v3}, 2023.
 
-\bibitem[Jha et~al.(2026)Jha, Mahajan, Aravindan, Saravanan, Policharla, and
-  Gehlot]{jha}
-Abha Jha, Akanksha Mahajan, Ashwath~Vaithinathan Aravindan, Praveen Saravanan,
-  Sai~Sailaja Policharla, and Sonal~Chaturbhuj Gehlot.
-\newblock {Rewarding Intellectual Humility Learning When Not To Answer In Large
-  Language Models}.
-\newblock \href{https://arxiv.org/abs/2601.20126v1}{arXiv:2601.20126v1}, 2026.
+\bibitem[Jang et~al.(2026)Jang, Kim, Oh, Hwang, and Ok]{scout}
+Minwoo Jang, Jaechang Kim, Minhyeon Oh, Jeongyeon Hwang, and Jungseul Ok.
+\newblock {Retrospective Distillation Attribution via Normalized Response
+  Similarity}.
+\newblock \href{https://arxiv.org/abs/2609.32749v1}{arXiv:2609.32749v1}, 2026.
 
-\bibitem[Joselowitz et~al.(2025)Joselowitz, Majumdar, Jagota, Bou, Patel,
-  Krishna, and Parbhoo]{jos}
-Jared Joselowitz, Ritam Majumdar, Arjun Jagota, Matthieu Bou, Nyal Patel,
-  Satyapriya Krishna, and Sonali Parbhoo.
-\newblock {Insights from the Inverse: Reconstructing LLM Training Goals Through
-  Inverse Reinforcement Learning}.
-\newblock \href{https://arxiv.org/abs/2410.12491v3}{arXiv:2410.12491v3}, 2025.
+\bibitem[Lambert et~al.(2025)Lambert, Morrison, Pyatkin, et~al.]{tulu}
+Nathan Lambert, Jacob Morrison, Valentina Pyatkin, et~al.
+\newblock {Tulu 3: Pushing Frontiers in Open Language Model Post-Training}.
+\newblock \href{https://arxiv.org/abs/2411.15124v5}{arXiv:2411.15124v5}, 2025.
 
 \bibitem[Li et~al.(2026)Li, Jiang, Gao, et~al.]{dn}
 Xin Li, Hao Jiang, Xin Gao, et~al.
@@ -58,29 +72,42 @@ Xin Li, Hao Jiang, Xin Gao, et~al.
   Distillation}.
 \newblock \href{https://arxiv.org/abs/2609.35347v1}{arXiv:2609.35347v1}, 2026.
 
-\bibitem[Li et~al.(2025)Li, Pan, Lin, Sun, He, and Wu]{yu}
-Yu~Li, Zhuoshi Pan, Honglin Lin, Mengyuan Sun, Conghui He, and Lijun Wu.
-\newblock {Can One Domain Help Others? A Data-Centric Study on Multi-Domain
-  Reasoning via Reinforcement Learning}.
-\newblock \href{https://arxiv.org/abs/2507.17512v1}{arXiv:2507.17512v1}, 2025.
-
 \bibitem[Lu et~al.(2026)Lu, Tang, and Cavallaro]{final}
 Cen Lu, Yung-Chen Tang, and Andrea Cavallaro.
 \newblock {Similar Models Learn Differently: Final-Window Pretraining Shapes
   Post-Training Beyond SFT}.
 \newblock \href{https://arxiv.org/abs/2607.25063v1}{arXiv:2607.25063v1}, 2026.
 
-\bibitem[Mohamadi et~al.(2026)Mohamadi, Wang, and Li]{rh}
-Mohamad~Amin Mohamadi, Tianhao Wang, and Zhiyuan Li.
-\newblock {Honesty over Accuracy: Trustworthy Language Models through
-  Reinforced Hesitation}.
-\newblock \href{https://arxiv.org/abs/2511.11500v3}{arXiv:2511.11500v3}, 2026.
+\bibitem[Miao et~al.(2026)Miao, Niu, Huang, and Li]{relay}
+Fangran Miao, Shengjie Niu, Jian Huang, and Ting Li.
+\newblock {Is Your LLM Relay Serving What It Claims? A low-cost and high-power
+  test for LLM Relay Auditing}.
+\newblock \href{https://arxiv.org/abs/2610.37086v1}{arXiv:2610.37086v1}, 2026.
+
+\bibitem[Modarres et~al.(2026)Modarres, Tourajmehr, Tavasoli, Yaghoobzadeh, and
+  Pilehvar]{trace}
+Mohammad~Reza Modarres, Armin Tourajmehr, Artin Tavasoli, Yadollah
+  Yaghoobzadeh, and Mohammad~Taher Pilehvar.
+\newblock {Every Model Leaves a Trace: Multi-Resolution LLM Fingerprinting}.
+\newblock \href{https://arxiv.org/abs/2610.28434v1}{arXiv:2610.28434v1}, 2026.
+
+\bibitem[Pasquini et~al.(2025)Pasquini, Kornaropoulos, and Ateniese]{map}
+Dario Pasquini, Evgenios~M. Kornaropoulos, and Giuseppe Ateniese.
+\newblock {LLMmap: Fingerprinting For Large Language Models}.
+\newblock \href{https://arxiv.org/abs/2407.15847v4}{arXiv:2407.15847v4}, 2025.
 
 \bibitem[Rawat et~al.(2026)Rawat, Chen, Anand, Duan, Rotsted, and Min]{rawat}
 Rajat Rawat, Sizhe Chen, Akshay Anand, Michael Duan, Bob Rotsted, and Sewon
   Min.
 \newblock {Reference-Based Distillation Detection in LLMs}.
 \newblock \href{https://arxiv.org/abs/2607.09692v1}{arXiv:2607.09692v1}, 2026.
+
+\bibitem[Sgouritsa et~al.(2013)Sgouritsa, Janzing, Peters, and
+  Schoelkopf]{tensor}
+Eleni Sgouritsa, Dominik Janzing, Jonas Peters, and Bernhard Schoelkopf.
+\newblock {Identifying Finite Mixtures of Nonparametric Product Distributions
+  and Causal Inference of Confounders}.
+\newblock \href{https://arxiv.org/abs/1309.6860v1}{arXiv:1309.6860v1}, 2013.
 
 \bibitem[Skalse et~al.(2023)Skalse, Farrugia-Roberts, Russell, Abate, and
   Gleave]{irl}
@@ -93,23 +120,21 @@ Joar Max~Viktor Skalse, Matthew Farrugia-Roberts, Stuart Russell, Alessandro
   the 40th International Conference on Machine Learning}}, pages 32033--32058,
   2023.
 
-\bibitem[Sun et~al.(2026)Sun, Zheng, Song, et~al.]{sun}
-Jie Sun, Mao Zheng, Mingyang Song, et~al.
-\newblock {Distill What You Trust: Reliability-Aware Multi-Teacher On-Policy
-  Distillation}.
-\newblock \href{https://arxiv.org/abs/2609.23697v4}{arXiv:2609.23697v4}, 2026.
+\bibitem[{Team Olmo}(2026)]{olmo}
+{Team Olmo}.
+\newblock {Olmo 3}.
+\newblock \href{https://arxiv.org/abs/2512.13961v2}{arXiv:2512.13961v2}, 2026.
 
-\bibitem[Torgovitsky(2019)]{partial}
-Alexander Torgovitsky.
-\newblock {Partial identification by extending subdistributions}.
-\newblock \emph{\href{https://doi.org/10.3982/QE634}{Quantitative Economics}},
-  10:\penalty0 105--144, 2019.
+\bibitem[Trung et~al.(2026)Trung, Phan, Sun, Zhang, and Aw]{trung}
+Nguyen~Quang Trung, Hoang Phan, Shuo Sun, Longyin Zhang, and AiTi Aw.
+\newblock {M3OPD-Reasoner: An Open Recipe for Post-Training Multimodal
+  Reasoning with Multi-Teacher On-Policy Distillation}.
+\newblock \href{https://arxiv.org/abs/2611.23034v2}{arXiv:2611.23034v2}, 2026.
 
-\bibitem[Wang et~al.(2026)Wang, Long, Li, Xu, Li, and Tang]{wang}
-Haoqing Wang, Xiang Long, Ziheng Li, Yilong Xu, Tingguang Li, and Yehui Tang.
-\newblock {To Mix or To Merge: Toward Multi-Domain Reinforcement Learning for
-  Large Language Models}.
-\newblock \href{https://arxiv.org/abs/2602.12566v4}{arXiv:2602.12566v4}, 2026.
+\bibitem[Wadhwa et~al.(2025)Wadhwa, Shaib, Amir, and Wallace]{authors}
+Somin Wadhwa, Chantal Shaib, Silvio Amir, and Byron~C. Wallace.
+\newblock {Who Taught You That? Tracing Teachers in Model Distillation}.
+\newblock \href{https://arxiv.org/abs/2502.06659v3}{arXiv:2502.06659v3}, 2025.
 
 \bibitem[Waudby-Smith and Ramdas(2022)]{bet}
 Ian Waudby-Smith and Aaditya Ramdas.
@@ -121,11 +146,5 @@ Siye Wu, Kai Yang, Yuchen Cai, et~al.
 \newblock {Consolidating RLVR Capabilities Across Domains: A Deep Dive into
   Fusion Paradigms}.
 \newblock \href{https://arxiv.org/abs/2608.27409v2}{arXiv:2608.27409v2}, 2026.
-
-\bibitem[Zhang et~al.(2026)Zhang, Yang, He, et~al.]{zhang}
-Zhen Zhang, Changyi Yang, Xuehai He, et~al.
-\newblock {Composable Soft-Prompt Distillation of RL Experts: Toward Continual
-  Post-Training}.
-\newblock \href{https://arxiv.org/abs/2611.27376v2}{arXiv:2611.27376v2}, 2026.
 
 \end{thebibliography}

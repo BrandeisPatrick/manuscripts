@@ -1,0 +1,14 @@
+\section{Does the signal travel to another training project?}
+\label{sec:transfer}
+
+The strongest result for a new family came from matching three stages of training. Given one checkpoint from supervised fine-tuning (SFT), one after direct preference optimization (DPO) and one after final reinforcement learning (RL), a classifier trained on Tülu 3 matched all three Olmo 3 checkpoints. The reverse match also worked. Neither test required teacher responses.
+
+\lead{A length-only comparison.} The shortest answers on average came from SFT, the longest from DPO, and the final RL stage lay between them. Sorting by character length gave every match correctly on both halves of the 48 earlier questions (Prior). This establishes that length suffices for the match. Which features the classifiers used remains open. Without the one-of-each constraint, the ridge classifier labeled all three Tülu checkpoints SFT. The lexical classifier, a logistic regression on word and character frequencies, did the same.
+
+\tableart{projects}{\textbf{Independent and balanced decisions on the Prior panel.} Each task has three labels. Familiar and Transfer are accuracies per reply, with a one-third chance reference. The last two columns count transferred labels after averaging 1,152 replies per checkpoint. The lexical classifier uses all visible text. The two specialist settings differ only in the choice of merge in the Qwen3.5 collection.}
+
+\lead{A change of format.} We applied the two stage classifiers to new questions organized in 24 templates. One format requested a short choice and another allowed the model to show its work. All eight combinations of classifier, transfer direction and format still came with one of each stage. Only one recovered the full assignment (Appendix~\ref{app:stage}). The formats also changed the answer length limit.
+
+\lead{Specialist integration.} We classified the parent, a merge and a distilled student while holding out an entire project \citep{wu,gao,dn}. The ridge rule identified six of eighteen checkpoints independently with either choice of Qwen3.5 merge. In a separate comparison of a parent, a model trained jointly by RL on mixed domains and a distilled student, both classifiers achieved perfect balanced matches between the two sizes in \citet{wu}. Each got only one of three labels right in the multimodal project of \citet{trung}, evaluated here on text alone.
+
+These are small sets of training histories. Repeated replies let us estimate how each checkpoint behaves on these problems. They add no independent examples of a training method. In particular, a stable ordering within a project can be useful for comparing candidates while failing on a new project.

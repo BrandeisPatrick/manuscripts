@@ -1,20 +1,28 @@
-\section{Ranking error penalties and identifying a single cost}
-\label{sec:cost}
+\section{Testing an explanation without knowing the sources}
+\label{sec:symmetry}
 
-More abstention could reflect a larger training penalty for mistakes or a stricter cutoff at deployment. Can the reported rates distinguish these explanations?
+The simulated middle checkpoints in Section~\ref{sec:path} reproduced both timing directions. Could the four Opus releases themselves simply vary how often they select among three unchanged sources? A source here is a probability distribution over complete replies to one exact user message. The distributions may be unknown and entirely different for another message. Within a message the releases share the same sources. Each release can mix them in its own proportions. The choice precedes generation and the selected reply is returned unchanged.
 
-\citet{rh} score a correct answer at one, a mistake at $-\lambda$ and abstention at zero. Training adds a format penalty. Their five Qwen3.5-4B specialists on MATH have mistake costs 0, 1, 2, 5 and 10. The authors also apply five confidence cutoffs to one fixed model. Higher costs can raise abstention in either setting.
+\lead{A limit on recognition.} With $s$ sources, a classifier given one reply from a uniformly chosen release has accuracy at most $s/4$. For any one source the probabilities of predicting the four labels sum to one. Its weight for each label is at most one, so its contribution to the sum of the four success probabilities is at most one \citep{signal}. On 96 new problems with the original instructions (the matched panel), the initial ridge classifier reached 72.6\%. This exceeds the two-source ceiling of 50\% and falls below the three-source ceiling of 75\%.
 
-\plotart{ordering}{\textbf{Abstention rises with both training penalties and deployment cutoffs.} Each setting uses 2,538 problems with 16 draws each \citep[][Tables 4 and 6]{rh}. The printed rates order all ten pairs in each series. Recomputing abstention from rounded correct and wrong rates ties one pair on the fixed model.}
+\lead{A test using the order of replies.} Imagine the simpler case of two labels and one source. Give one answer from each label a numerical score for the first label. If the answers come independently from the same source, the first answer should win just as often as the second. Exchanging them reverses the sign of the score difference.
 
-\lead{Rank a pair.} The model that abstains more has the higher training cost in every specialist pair. The ten MATH pairs reuse five policies. MedMCQA and MedQA reuse four Qwen3-1.7B specialists trained at the first four costs. Prompts can name the cost. Our rules see only the rates of correct, wrong and withheld answers.
-
-\tableart{inverse}{\textbf{Ranking does not guarantee a unique reward.} Ordered uses residual abstention. Own cost counts models optimal at their assigned cost. Only own requires that no other tested cost fits. Slack 1 permits one point of regret per 100 attempts. For the fixed model, recomputation from rounded rates ties costs 2 and 5.}
-
-\lead{Identify a single cost.} Suppose a model maximizes terminal utility among the observed policies, including always abstaining. With $C_i,W_i$ correct and wrong per 100 attempts, we seek all costs at which model $i$ is optimal.
-%alt The feasible set Iᵢ consists of all nonnegative λ for which Cᵢ − λWᵢ is at least zero and at least Cⱼ − λWⱼ for every alternative j.
+For $k$ labels write $f_j(y)$ for the score of label $j$ on reply $y$. Build a matrix with one row per release and a final column of ones. At three labels, for example, the statistic is
+%alt S = sign of the determinant of the matrix with one row per reply y. Its entries are f₁(y) − f₃(y), f₂(y) − f₃(y) and 1.
 \[
-  I_i = \{\,\lambda\geq 0 : C_i-\lambda W_i \geq
-          \max(0,\max_j\{C_j-\lambda W_j\})\,\}.
+ S=\operatorname{sign}\det
+ \begin{pmatrix}
+ f_1(y_1)-f_3(y_1) & f_2(y_1)-f_3(y_1) & 1\\
+ f_1(y_2)-f_3(y_2) & f_2(y_2)-f_3(y_2) & 1\\
+ f_1(y_3)-f_3(y_3) & f_2(y_3)-f_3(y_3) & 1
+ \end{pmatrix}.
 \]
-Only two MATH models single out their own cost among the five tested values. The model trained at 1 wins at 1, 2 and 5. The model trained at 2 never wins. An empty set calls exact optimality into question. Noisy evaluation and imperfect training can both violate it. Appendix~\ref{app:data} examines rounding, format costs and transfer.
+For any $k$ we subtract the last selected label's score from each of the first $k-1$ scores. Perfect indicator predictions give a positive sign. Exchanging two replies reverses it.
+
+\lead{Proposition 1.} For a fixed prompt, suppose $k$ releases each return one independent reply by choosing from at most $k-1$ common sources. If the classifier was fixed independently of these replies, the expected determinant sign is zero.
+
+\lead{Proof.} Condition on the selected sources. Two releases must have selected the same source. Choose one such pair by its indices alone. Its replies are exchangeable given the other rows. The two orders thus have equal probability and opposite signs. Ties contribute zero. Averaging over the source choices proves the claim.
+
+\lead{A second construction.} With two independent answers from each label, we can dispense with the classifier. Use one answer per label for rows and the other for columns, in the same label order. Each entry is the opening similarity between the two answers. Conditional on the column replies, the same exchange argument applies. Appendix~\ref{app:test} specifies the averaging, numerical ties and sampling assumptions for both versions.
+
+A positive result excludes a particular rule for selecting whole replies. A shared model with different instructions or decoding policies can produce several distinct distributions. Token-level routing and selection after reading an answer also fall outside this test.

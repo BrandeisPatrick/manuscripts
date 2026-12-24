@@ -1,24 +1,14 @@
-\section{Could truncation explain a change between Opus releases?}
+\section{A change of instruction can outweigh a change of release}
 \label{sec:opus}
 
-In Section~\ref{sec:alignment}, removing heading markers changed the evidence for a behavioral match. We now ask how much a service could hide by cutting off a reply. Once a Python function definition appears, removing text after it cannot change its position. Could the observed replies be reconciled with identical empirical distributions of function position before truncation? Each release may independently erase any suffix or hide an entire reply, even after inspecting its content.
+To test the same services under a controlled change, we use a separate archive of 48 coding problems. Each has two wordings. We compare the standard request with the same request followed by an instruction to start with Python code and explain only after the function. Each of four Opus releases answered once per wording and condition at limits of 512 and 1,536 tokens. The 1,536 replies came from a single batch. We first fix the classifiers trained on the initial 96 problems.
 
-We reanalyze \href{\study/confirm}{existing OpenBench measurements} on a separate set of 96 problems, the matched panel. It uses two coding instructions and two draws per instruction per release. Each request had a 512-token limit. We record the position of the first definition marker through its opening parenthesis. Once that marker is visible, extending the reply cannot move it. We let every unseen marker, even in a refusal or a normally completed reply, fall in any bin or never appear.
+\lead{A proposed recipe score changes sign.} Sum the Qwen classifier's two student scores and subtract its two merge scores. We average over classifiers fitted at the three sizes. This rule mislabeled seven of thirteen outside controls. It also mislabeled all three Qwen parents when we withheld their own size (Appendix~\ref{app:stage}). Here we test how much it can move while the public release label stays fixed.
 
-\tableart{markers}{\textbf{The early decline persists among visible definitions.} Counts on the matched panel, 384 replies per release. Bins refer to character positions in trimmed text. A marker need not be a complete function. Unknown includes every reply without a visible marker.}
+\plotart{prompt}{\textbf{The apparent shift from Opus 4.8 to 5 nearly vanishes when we request code first.} Each point averages 96 replies to the 48 coding problems. Whiskers give nominal 95\% paired problem bootstrap intervals adjusted over 44 comparisons. The vertical scale is a difference of classifier scores. Neither sign establishes a method.}
 
-\lead{Proposition 2.} Let $p_j,q_j$ be the fractions of all replies with a visible marker in bin $j$ on each release. Include the absence of a marker as an additional possibility when allocating unknown mass. The following bounds give the smallest and largest compatible total variation distances.
-%alt The smallest distance is the positive part of the sum of the larger observed rates per bin minus one. The largest is one minus the sum of the smaller observed rates.
-\[
- L=\max\{0,\sum_j\max(p_j,q_j)-1\},\qquad
- U=1-\sum_j\min(p_j,q_j).
-\]
-Total variation is the smallest fraction of outcomes that must differ under any pairing of two distributions. We compare distributions over the same mixture of prompts. A match after pooling could hide opposite changes on individual prompts.
+At the 512-token limit, the score rose by 0.207 from 4.8 to 5 under the standard request. Asking Opus 5 to put code first reduced its score by 0.354, from $+0.057$ to $-0.298$. Tripling the limit gave a similar pattern, with a rise of 0.222 across releases and a drop of 0.353 within Opus 5. Under the code-first instruction, the 4.8 to 5 difference was just 0.006 and 0.001 at the respective limits.
 
-The lower endpoint measures how much the combined requirements exceed one unit of probability. The upper endpoint removes the overlap already unavoidable. Both are attainable given just the bin counts and unrestricted allocation of unknowns (Appendix~\ref{app:inference}).
+\lead{The release is still recognizable.} Our initial ridge classifier identified the release in 309 of 384 standard replies and 108 of 384 code-first replies at each limit. At 512 tokens a fixed lexical classifier using full replies retained 68.5\% accuracy under the same change, versus 28.1\% for the opening classifier. Refitting on code-first examples from other problems raised these figures to 82.0\% and 58.3\%, respectively (Appendix~\ref{app:order}). A failure to transfer can reflect which part of the reply the classifier sees.
 
-\lead{Example.} For Opus 4.8 and 5 the larger counts in the four bins are 105, 112, 234 and 17. Together they require 468 slots, but a common distribution has only 384. All nine unknowns on Opus 5 were refusals with no visible text. Even assigning them favorably leaves a discrepancy of 84/384, or 21.9 points. The upper endpoint is 24.2. This range concerns pooled empirical distributions. The pairing is hypothetical.
-
-Unlike the threshold model in Section~\ref{sec:bound}, this test allows either release to hide more answers and to do so selectively. A release name supplies no natural ordering of cutoffs.
-
-Truncation alone cannot reconcile the two empirical distributions. Independent samples from the same generator can differ even without truncation. To learn about that generator we need sampling assumptions, which we examine next.
+This stress test was exploratory. The original 4.8 to 5 prediction failed on a different measure, and an earlier comparison with distillation proved sensitive to heading marks (Appendices~\ref{app:comparison} and~\ref{app:conditions}). We have no verified training label for these services.

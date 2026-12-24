@@ -2,13 +2,13 @@
 
 Working papers with typeset and reflowable editions, source files and links to the experiments.
 
-### [Can a Change in Model Behavior Identify a Post-Training Method?](post-training/paper.pdf)
+### [Do Behavioral Fingerprints Identify Post-Training Methods?](post-training/paper.pdf)
 
 **OpenBench · Working paper · December 2026**
 
-Can we identify a post-training method from model replies? Across three Qwen3.5 sizes, the closest behavioral match identified five of nine known changes. Requiring a clear lead over alternatives produced one wrong attribution and eight abstentions. The rule abstained on all five Claude Opus updates. The paper also tests how far filtering alone can explain changes in behavior.
+With four known ways to combine specialist models, a classifier identified the correct recipe on 3 of 12 Qwen checkpoints at unseen sizes. Comparing the checkpoints as a group raised that to 7. Requiring each recipe exactly once gave 8. Asking for code first reduced an Opus release classifier’s accuracy from 80.5% to 28.1% and reversed a proposed training indicator on Opus 5. Its training recipe remains unknown.
 
-[PDF](post-training/paper.pdf) · [Reflowable text](post-training/generated/paper.md) · [Reading guide and reproduction](post-training/) · [Data and code](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment)
+[PDF](post-training/paper.pdf) · [Reflowable text](post-training/generated/paper.md) · [Reading guide and reproduction](post-training/) · [Data and code](https://github.com/BrandeisPatrick/openbench/tree/5f271e3c6f469610c1e625e2daf122ef415756b1/experiments/paths)
 
 ### [Which Code Block Counts? Comparing Claude Opus 4.8 and 5](openbench/paper.pdf)
 

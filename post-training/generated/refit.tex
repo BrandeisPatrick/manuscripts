@@ -1,0 +1,16 @@
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Initial fit} & \multicolumn{2}{c}{Standard fit} & \multicolumn{2}{c}{Code-first fit} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Classifier & Cap & Std. & First & Std. & First & Std. & First \\
+\midrule
+Ridge, 128 & 512 & 80.5\% & 28.1\% & 81.8\% & 28.4\% & 44.3\% & 58.3\% \\
+Ridge, 128 & 1,536 & 80.5\% & 28.1\% & 83.6\% & 30.7\% & 45.3\% & 56.0\% \\
+\midrule
+Lexical, 128 & 512 & 73.4\% & 28.4\% & 75.0\% & 32.3\% & 41.9\% & 56.3\% \\
+Lexical, 128 & 1,536 & 73.4\% & 28.4\% & 79.9\% & 34.9\% & 43.8\% & 56.8\% \\
+\midrule
+Lexical, full & 512 & 80.5\% & 68.5\% & 80.2\% & 66.4\% & 71.1\% & 82.0\% \\
+Lexical, full & 1,536 & 78.6\% & 68.2\% & 79.9\% & 65.1\% & 74.0\% & 80.2\% \\
+\bottomrule
+\end{tabular*}

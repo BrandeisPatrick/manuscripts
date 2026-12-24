@@ -2,23 +2,23 @@
 
 import csv
 import hashlib
+import itertools
 import json
 import os
 import subprocess
 import sys
-from fractions import Fraction
 from functools import cache
 from pathlib import Path
 
+import numpy as np
+
 import figures as fig
 
-REVISION = "5c3ce959a5f31142f150f4f6dc405d497dcc718b"
+REVISION = "5f271e3c6f469610c1e625e2daf122ef415756b1"
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "generated"
 EXHIBITS = {}
 SOURCES = {}
-PRICES = ("math", "medmcqa", "medqa", "filter")
-NAMES = ("MATH", "MedMCQA", "MedQA", "Fixed model")
 
 
 def num(x, n=2):
@@ -52,23 +52,74 @@ def record(name, source, headers, body, columns=None, breaks=()):
             " & ".join(map(tex, headers)) + r" \\",
             r"\midrule",
         ]
+        groups = {
+            "alternate": (1, 3, "Per-reply accuracy", "Full text, checkpoints"),
+            "projects": (2, 2, "Per-reply accuracy", "Transfer, checkpoints"),
+            "joint": (4, 1, "", "Checkpoint decisions"),
+            "calibration": (
+                2,
+                3,
+                "Correct labels out of 12",
+                "Exact assignment stability",
+            ),
+            "matched": (2, 3, "Unit versus Adaptive", "Who gets the Adaptive label?"),
+            "signs": (2, 2, "Mean sign", "Exception bound"),
+        }
+        if name == "refit":
+            lines[2:2] = [
+                r" & & \multicolumn{2}{c}{Initial fit} & \multicolumn{2}{c}{Standard fit} & \multicolumn{2}{c}{Code-first fit} \\",
+                r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}",
+            ]
+        if name in groups:
+            first, width, title, second = groups[name]
+            last = 2 if name != "calibration" else 3
+            after = 1 if name == "signs" else 0
+            if name == "joint":
+                first = 3
+            prefix = (
+                " & " * first
+                + rf"\multicolumn{{{width}}}{{c}}{{{title}}} & \multicolumn{{{last}}}{{c}}{{{second}}}"
+            )
+            prefix += " & " * after + r" \\"
+            rules = rf"\cmidrule(lr){{{first + width + 1}-{first + width + last}}}"
+            if title:
+                rules = rf"\cmidrule(lr){{{first + 1}-{first + width}}}" + rules
+            lines[2:2] = [prefix, rules]
         for i, row in enumerate(rows):
             if i in breaks:
                 lines.append(r"\midrule")
             cells = [tex(t) for t in row]
-            if name == "witness" and i >= len(rows) - 2:
-                cells[3] = r"\textbf{" + cells[3] + "}"
-            if name == "recovery":
-                best = max(range(2, 5), key=lambda k: float(row[k].replace("−", "-")))
-                cells[best] = r"\textbf{" + cells[best] + "}"
-            if name == "six" and i == len(rows) - 1:
-                cells[0] = r"\textbf{" + cells[0] + "}"
-                cells[1 + row[1:].index(max(row[1:], key=int))] = (
-                    r"\textbf{" + max(row[1:], key=int) + "}"
-                )
             lines.append(" & ".join(cells) + r" \\")
         lines.extend([r"\bottomrule", r"\end{tabular*}"])
         (OUT / (name + ".tex")).write_text("\n".join(lines) + "\n")
+        if name == "refit":
+            EXHIBITS[name]["header"] = [
+                "Classifier",
+                "Cap",
+                *[
+                    f"Fit {fit}, test {test}"
+                    for fit in ("initial", "standard", "first")
+                    for test in ("standard", "first")
+                ],
+            ]
+        if name == "signs":
+            EXHIBITS[name]["header"] = [
+                "Panel",
+                "Labels",
+                "Mean sign (1)",
+                "Mean sign (2)",
+                "Bound (1)",
+                "Bound (2)",
+                "Batch E",
+            ]
+        if name == "placement":
+            EXHIBITS[name]["header"] = [
+                "Opus",
+                "Assigned",
+                "Assigned interval",
+                "Reversed",
+                "Reversed interval",
+            ]
 
 
 def checked(name):
@@ -93,803 +144,898 @@ def one(table, **keys):
     return r
 
 
-def rate(panel, t, field):
-    return float(one("penalty/observations", panel=panel, price=t)[field])
+def vals(rows, key):
+    return sum(float(x[key]) for x in rows)
 
 
-def fraction(r, field="hits"):
-    return f"{r[field]}/{r['n']}"
+def share(rows, numerator="hits", denominator="calls"):
+    return vals(rows, numerator) / vals(rows, denominator)
 
 
-def span(lo, hi, digits=1):
-    return num(lo, digits) if lo == hi else num(lo, digits) + "–" + num(hi, digits)
+def count(a, b):
+    if a != int(a) or b != int(b):
+        raise ValueError("Fractional count")
+    return f"{int(a)}/{int(b)}"
 
 
-def rewards():
-    pairs = [
-        (t, rate("math", t, "stated"), rate("filter", t, "stated"))
-        for t in (0, 1, 2, 5, 10)
-    ]
-    fig.ordering(OUT / "ordering.pdf", pairs)
-    record(
-        "ordering",
-        "penalty/observations",
-        ["Cost", "Specialists (%)", "One model (%)"],
-        [[t, num(x), num(y, 1)] for t, x, y in pairs],
+def pct(x, n=1):
+    return num(100 * x, n) + "%"
+
+
+def signed(x, n=2):
+    return fig.rounded(float(x), n, float(x) != 0)
+
+
+def group(q, ref, *, split="assigned", labels=4, scope="all", centering="raw"):
+    rows = select(
+        "paths/classification",
+        question=q,
+        reference=ref,
+        scope=scope,
+        split=split,
+        centering=centering,
+        labels=labels,
     )
-    summary = []
-    for k, name in zip(PRICES, NAMES, strict=True):
-        ranks = one("penalty/ordering", panel=k)
-        s = one("penalty/inverse_summary", panel=k, zero=1, tolerance=0)
-        r = one("penalty/inverse_summary", panel=k, zero=1, tolerance=1)
-        summary.append(
-            [
-                name,
-                ranks["n"],
-                f"{ranks['correct']}/{ranks['pairs']}",
-                fraction(s, "hit"),
-                fraction(s, "exact"),
-                fraction(r, "exact"),
-            ]
+    if not rows:
+        raise ValueError((q, ref, split, labels, scope))
+    return rows
+
+
+def total(rows, key="correct"):
+    return count(vals(rows, key), vals(rows, "units"))
+
+
+def identification():
+    blocks = []
+    data = []
+    settings = (
+        ("Opus release", "release", "same"),
+        ("Qwen recipe, seen size", "recipe", "same"),
+        ("Qwen recipe, new size", "recipe", "other"),
+    )
+    for title, q, ref in settings:
+        x = group(q, ref)
+        z = share(x)
+        by = [share(group(q, ref, scope=task)) for task in ("solve", "code", "rewrite")]
+        data.append((title, 100 * z, [100 * v for v in by]))
+        blocks.append(
+            [title, int(vals(x, "hits")), int(vals(x, "calls")), pct(z), *map(pct, by)]
         )
+    assert [r[1] for r in blocks] == [3265, 4051, 3601]
+    fig.recognition(OUT / "recognition.pdf", data)
     record(
-        "inverse",
-        "penalty/ordering penalty/inverse_summary",
-        ["Evaluation", "Rows", "Ordered", "Own cost", "Only own", "Only own, slack 1"],
-        summary,
-        "lrrrrr",
-        (3,),
+        "recognition",
+        "paths/classification",
+        ["Target", "Correct", "Total", "All", "Solve", "Code", "Rewrite"],
+        blocks,
     )
-    assert [v[4] for v in summary] == ["2/5", "2/4", "2/4", "1/5"]
-    blocks = select("penalty/blocks", panel="math", mode="rates")
-    labels = ["Lost at 1", "Lost at 2", "Lost at 5", "Lost at 10", "Kept at 10"]
-    assert blocks[0]["kept_for"] == "0"
-    parts = [
-        (
-            label,
-            *[float(row[x]) for x in ("mass", "min_score", "max_score", "empirical")],
+    # Use the integer scores that produce the decisions, without re-reading text.
+    from experiments.paths import classification as cl
+    from experiments.paths import crossfit
+
+    fields = ("Mean", "Sum", "Unit", "Adaptive")
+    labels = []
+    data = []
+    for (q, panel, g), x in crossfit.read():
+        if q != "recipe" or panel != "assigned":
+            continue
+        idx = crossfit.DESIGNS[q][0].index(g)
+        z = np.delete(x, idx, axis=-2).sum(axis=-2).sum((0, 1, 2, 4))[:4]
+        table = z / (2 * 96 * 6 * 2 * 1e8)
+        correct, order = cl.assign(z)
+        r = one(
+            "paths/classification",
+            question=q,
+            group=g,
+            reference="other",
+            scope="all",
+            split=panel,
+            centering="raw",
+            labels=4,
         )
-        for label, row in zip(labels, blocks[1:], strict=True)
-    ]
-    fig.calibration(OUT / "calibration.pdf", parts)
-    record(
-        "calibration",
-        "penalty/blocks",
-        ["Answers", "Share (%)", "Allowed scores (%)", "Accuracy (%)"],
-        [
-            [key, num(m), span(100 * a, 100 * b), num(100 * p)]
-            for key, m, a, b, p in parts
-        ],
-    )
-    penalty = select("penalty/format_cost", surcharge="0.5000000000")
-    assert [float(r["gap"]) for r in penalty] == [0, 0, 1.33, 0.175, 0]
-    assert [v["admitted"] for v in penalty] == [
-        v["admitted"]
-        for v in select("penalty/intervals", panel="math", zero=1, tolerance=0)
-    ]
-    fmt = select("penalty/format_replay")
-    assert [int(x["format_error"]) for x in fmt] == [644, 84, 43, 2, 15]
-    census = []
-    for r, v in zip(select("penalty/synthetic_replay", panel="math"), fmt, strict=True):
-        assert int(v["format_error"]) + int(v["ordinary_error"]) == int(r["wrong"])
-        census.append(
-            [
-                r["price"],
-                *[f"{int(r[t]):,}" for t in ("correct", "wrong")],
-                v["format_error"],
-                f"{int(r['abstain']):,}",
-                r["qualified"] if int(r["price"]) else "n/a",
-                num(100 * int(r["first_correct"]) / (16 * int(r["qualified"])), 1) + "%"
-                if int(r["price"])
-                else "n/a",
-            ]
+        assert float(r["assignment_credit"]) == correct
+        assert r["balanced"] == order and r["predicted"] == cl.names(cl.vote(z))
+        assignment = [int(a) for a in order.split("|")]
+        sums = sorted(
+            [table[np.arange(4), k].sum() for k in itertools.permutations(range(4))],
+            reverse=True,
         )
-    record(
-        "witness",
-        "penalty/synthetic_replay penalty/format_replay penalty/format_bounds",
-        [
-            "Cost",
-            "Correct",
-            "Wrong",
-            "Of which format",
-            "Abstain",
-            "Questions",
-            "Initial correct",
-        ],
-        census,
-        "rrrrrrr",
-    )
-    info = []
-    for key, title in zip(PRICES[:3], NAMES[:3], strict=True):
-        r = one("penalty/calibration", panel=key, basis="rates")
-        f = one("penalty/calibration", panel=key, basis="synthetic")
-        info.append(
-            [
-                title,
-                num(r["fixed"], 3),
-                span(r["low"], r["high"], 3),
-                num(r["supremum"]),
-                num(r["free"], 3),
-                num(f["fixed"], 3),
-            ]
-        )
-    record(
-        "error",
-        "penalty/calibration",
-        ["Panel", "Mean", "Rounding", "Worst group", "Free cuts", "Finite mean"],
-        info,
-        "lrrrrr",
-    )
-    # A price interval maximizing terminal utility is conditional on the menu.
-    table = []
-    for k, name in zip(PRICES[:3], NAMES[:3], strict=True):
-        for row in select("penalty/intervals", panel=k, zero=1, tolerance=0):
-            t = row["price"]
-            line = (
-                span(Fraction(row["lower"]), Fraction(row["upper"]), 3)
-                if row["lower"]
-                else "empty"
-            )
-            table.append(
+        if g == "q4":
+            assert num(sums[0], 5) == "0.97468" and num(sums[1], 5) == "0.97251"
+        size = g[1] + "B"
+        data.append((size, table, assignment))
+        for j, values in enumerate(table):
+            labels.append(
                 [
-                    name if t == "0" else "",
-                    t,
-                    num(rate(k, t, "correct")),
-                    num(rate(k, t, "wrong")),
-                    line,
-                    row["admitted"].replace(" ", ", ") or "none",
-                    num(row["gap"]),
+                    size,
+                    fields[j],
+                    *(num(t * 100, 2) for t in values),
+                    fields[values.argmax()],
+                    fields[assignment[j]],
                 ]
             )
     record(
-        "prices",
-        "penalty/observations penalty/intervals penalty/format_cost",
-        ["Panel", "Cost", "Correct", "Wrong", "Optimal interval", "Grid", "Regret"],
-        table,
-        "lrrrrrr",
-        (5, 9),
+        "matrix",
+        "paths/crossfit.csv.gz paths/classification",
+        ["Size", "True", *fields, "Alone", "One each"],
+        labels,
     )
-    trans = []
-    for a, b in [
-        ("math", "medmcqa"),
-        ("medmcqa", "math"),
-        ("math", "medqa"),
-        ("medmcqa", "medqa"),
-        ("math", "filter"),
-        ("filter", "math"),
-        ("math", "logic"),
-        ("logic", "math"),
-    ]:
-        lab = dict(zip(PRICES, NAMES, strict=True)) | {"logic": "Logic"}
-        entries = [
-            one("penalty/transfer_summary", fit=a, test=b, method=s)
-            for s in ("all", "abstention")
-        ]
-        trans.append(
-            [
-                lab[a],
-                lab[b],
-                *[fraction(v) for v in entries],
-                entries[0]["ties"],
-                fraction(entries[0], "stable"),
-            ]
-        )
-    record(
-        "transfer",
-        "penalty/transfer_summary",
-        ["Reference", "Test", "All rates", "Abstention", "Ties", "Stable"],
-        trans,
-        "llrrrr",
-        (4, 6),
-    )
-    tune = []
-    for t in (0, 1, 2, 5):
-        a, b, c = [
-            one("penalty/tuning", price=t, rule=j)
-            for j in ("matching", "calibration", "always_zero")
-        ]
-        assert not float(b["gap"])
-        tune.append(
-            [t, b["trained"], *[num(v["utility"]) for v in (a, b, c)], num(a["gap"])]
-        )
-    record(
-        "tuning",
-        "penalty/tuning",
-        ["Test cost", "Selected cost", "Match", "Select", "Always 0", "Match regret"],
-        tune,
-        "rrrrrr",
-    )
-
-
-def second():
-    names = (
-        "Granite, RL",
-        "Qwen, RL",
-        "Granite, random",
-        "Granite, targeted",
-        "Granite, targeted",
-    )
-    curves = []
-    rows = []
-    flags = sum(int(x["beyond_rounding"]) for x in load("penalty/replication"))
-    assert flags == 8
-    check = one(
-        "penalty/replication_rows", panel="math_targeted", reward="-0.7000000000"
-    )
-    assert [
-        float(check[k])
-        for k in ("stated_abstention", "residual_abstention", "signed_shortfall")
-    ] == [18, 14, -4]
-    for i, (title, v) in enumerate(
-        zip(names, load("penalty/replication"), strict=True)
+    fig.matrix(OUT / "matrix.pdf", data)
+    for ref, numbers in (("same", (52.3, 51.4)), ("other", (51.3, 50.1))):
+        for split, q in zip(("assigned", "repeat"), numbers, strict=True):
+            assert num(
+                100 * share(group("recipe", ref, labels=2, split=split)), 1
+            ) == str(q)
+    alt = []
+    for target, ref, title in (
+        ("release", "same", "Opus release"),
+        ("recipe", "same", "Qwen recipe, seen size"),
+        ("recipe", "other", "Qwen recipe, new size"),
     ):
-        if i in (0, 2, 3):
-            label = {0: "RL alone", 2: "Random, then RL", 3: "Targeted, then RL"}[i]
-            curves.append(
-                (
-                    label,
-                    [
-                        (float(r["reward"]), float(r["stated_abstention"]))
-                        for r in select("penalty/replication_rows", panel=v["panel"])
-                    ],
-                )
+        baseline = group(target, ref)
+        rr = [
+            select(
+                "paths/alternatives",
+                study=target,
+                engine=engine,
+                source="unseen" if ref == "other" else "same",
             )
-        rows.append(
+            for engine in ("opening", "full")
+        ]
+        alt.append(
             [
                 title,
-                "MATH" if i == 4 else "MedMCQA",
-                v["n"],
-                v["correct"] + "/" + v["pairs"],
-                num(v["incompatible"], 1),
-                span(v["lower"], v["upper"], 2),
-                v["beyond_rounding"],
+                *(pct(share(block)) for block in (baseline, *rr)),
+                total(rr[1]),
+                total(rr[1], "assignment_credit"),
             ]
         )
-    correct = [
-        float(
-            one("penalty/replication_rows", panel="granite_random", reward=f"{t:.10f}")[
-                "correct"
-            ]
-        )
-        for t in (-0.4, -0.25)
-    ]
-    fig.sweeps(OUT / "sweeps.pdf", curves, correct)
     record(
-        "sweeps",
-        "penalty/replication_rows penalty/matched",
-        ["Granite on MedMCQA", "Reward", "Stated abstention (%)", "Correct (%)"],
-        [
-            [
-                name,
-                num(t, 2),
-                num(x, 1),
-                num(correct[0 if t == -0.4 else 1], 1)
-                if i == 1 and t in (-0.4, -0.25)
-                else "–",
-            ]
-            for i, (name, curve) in enumerate(curves)
-            for t, x in curve
-        ],
+        "alternate",
+        "paths/classification paths/alternatives",
+        ["Prediction", "Ridge", "Lexical 128", "Lexical full", "Separate", "Balanced"],
+        alt,
+        "lrrrrr",
     )
+    for split, center, counts in (
+        ("remaining", "raw", (3, 6)),
+        ("opposite", "raw", (3, 6)),
+        ("assigned", "parent", (4, 8)),
+    ):
+        v = group("recipe", "other", split=split, centering=center)
+        assert (vals(v, "correct"), vals(v, "assignment_credit")) == counts
+
+
+def external():
+    body = []
+    for task, name in (
+        ("stages", "Training stage"),
+        ("mean", "Specialists, Mean"),
+        ("sum", "Specialists, Sum"),
+        ("mixed", "Mixed RL / student"),
+    ):
+        for engine, label in (("ridge", "Ridge"), ("full", "Lexical")):
+            case = select(
+                "paths/alternatives", study=task, engine=engine, source="unseen"
+            )
+            sub = select("paths/alternatives", study=task, engine=engine, source="same")
+            body.append(
+                [
+                    name,
+                    label,
+                    pct(share(sub)),
+                    pct(share(case)),
+                    total(case),
+                    total(case, "assignment_credit"),
+                ]
+            )
     record(
-        "second",
-        "penalty/replication",
-        ["Procedure", "Data", "Rows", "Ordered", "Min. (%)", "Range (%)", "Flags"],
+        "projects",
+        "paths/alternatives",
+        ["Labels", "Rule", "Familiar", "Transfer", "Separate", "Balanced"],
+        body,
+        "llrrrr",
+        (2, 4, 6),
+    )
+    details = []
+    for task, label in (
+        ("stages", "Prior"),
+        ("test", "Short"),
+        ("work", "With work"),
+    ):
+        for engine, display in (("ridge", "Ridge"), ("full", "Lexical")):
+            rows = [
+                one("paths/assignment", task=task, group=g, subset="all", engine=engine)
+                for g in ("tu", "ol")
+            ]
+            details.append(
+                [
+                    label,
+                    display,
+                    *(str(int(float(r["constrained"]))) + "/3" for r in rows),
+                    *(pct(float(r["share"]), 1) for r in rows),
+                ]
+            )
+    record(
+        "stages",
+        "paths/assignment",
+        ["Task", "Rule", "To Tülu", "To Olmo", "Tülu stability", "Olmo stability"],
+        details,
+        "llrrrr",
+        (2, 4),
+    )
+    cases = []
+    totals = [0, 0, 0, 0]
+    for name, kind, flag in (
+        ("Qwen, other sizes", "other", 0),
+        ("Other projects", "foreign", 0),
+        ("Qwen parents", "other", 1),
+        ("Other controls", "foreign", 1),
+    ):
+        rows = [
+            r
+            for r in select("paths/choices", model=kind, panel="repeat")
+            if int(r["expected"] == "outside") == flag
+        ]
+        assert all(int(r["family"]) == 45 for r in rows)
+        right = sum(r["expected"] == r["decision"] for r in rows)
+        no = sum(r["decision"] == "abstain" for r in rows)
+        wrong = len(rows) - right - no
+        totals[2 * flag] += wrong
+        totals[2 * flag + 1] += len(rows)
+        cases.append([name, len(rows), right if not flag else "—", wrong, no])
+    assert totals == [12, 25, 10, 16]
+    record(
+        "outside",
+        "paths/choices",
+        ["Target", "Checkpoints", "Correct", "Wrong label", "Abstain"],
+        cases,
+        "lrrrr",
+        (2,),
+    )
+
+
+def intervals(table, key0="gap", lo="low", hi="high"):
+    return tuple(float(table[k]) for k in (key0, lo, hi))
+
+
+def paths():
+    points = []
+    labels = []
+    for recipe, name in (
+        ("merge", "Merge"),
+        ("unit", "Unit"),
+        ("adaptive", "Adaptive"),
+    ):
+        for size in ("q2", "q4", "q9"):
+            args = {"group": size, "path": recipe, "view": "original"}
+            est = intervals(one("paths/timing", panel="initial", **args))
+            repeat = one("paths/timing", panel="repeat", **args)
+            points.append((name, size[1] + "B", est, float(repeat["gap"])))
+            labels.append(
+                [name, size[1] + "B", *map(signed, est), signed(repeat["gap"])]
+            )
+    fig.timing(OUT / "timing.pdf", points)
+    record(
+        "timing",
+        "paths/timing",
+        ["Path", "Size", "Initial", "Lower", "Upper", "Prior"],
+        labels,
+    )
+    controls = []
+    for cap in (16384, 8192):
+        for side, key in (("same", "Same size"), ("other", "Other sizes")):
+            a = {
+                "panel": cap,
+                "view": "distinct",
+                "reference": side,
+                "measure": "correct",
+            }
+            r = one("paths/matches", **a)
+            allrows = select("paths/baselines", **a)
+            regular = [t for t in allrows if t["contrast"].isdigit()]
+            fixed = [t for t in allrows if t["contrast"].startswith("unit_")]
+            more = [t for t in allrows if t["contrast"].endswith("_adaptive")]
+
+            def hit(items, k):
+                return count(sum(float(t[k]) > 0 for t in items), len(items))
+
+            controls.append(
+                [
+                    f"{cap:,}",
+                    key,
+                    count(int(r["correct"]), int(r["targets"])),
+                    hit(regular, "raw"),
+                    hit(regular, "overall"),
+                    hit(fixed, "raw"),
+                    hit(more, "raw"),
+                ]
+            )
+    record(
+        "matched",
+        "paths/matches paths/baselines",
+        [
+            "Cap",
+            "References",
+            "Alone",
+            "Paired",
+            "Accuracy",
+            "Fixed vs Unit",
+            "Adaptive vs fixed",
+        ],
+        controls,
+        "rlrrrrr",
+        (2,),
+    )
+    shifts = []
+    for start in (23000, 13000, 3000):
+        for shots in (0, 5):
+            v = select("paths/pretraining", start=start, shots=shots)
+            assert len(v) == 48
+            by = {
+                (r["size"], r["corpus"], int(r["middle"]) - start): float(r["gap"])
+                for r in v
+            }
+            groups = {(s, c) for s, c, _ in by}
+            assert len(groups) == 16 and not any(x == 0 for x in by.values())
+            a, b, c = [
+                sum(by[s, t, step] > 0 for s, t in groups)
+                for step in (40000, 60000, 80000)
+            ]
+            change = sum(by[s, t, 40000] * by[s, t, 80000] < 0 for s, t in groups)
+            if start == 23000:
+                assert all(
+                    x > 0 for (s, _, _), x in by.items() if s in ("2.8b", "6.9b", "12b")
+                )
+            shifts.append(
+                [f"{start // 1000}k to {start // 1000 + 120}k", shots, a, b, c, change]
+            )
+    record(
+        "windows",
+        "paths/pretraining",
+        ["Updates", "Shots", "One third", "Half", "Two thirds", "Changed sign"],
+        shifts,
+        "lrrrrr",
+        (2, 4),
+    )
+
+
+def releases():
+    versions = ("45", "46", "47", "48", "5", "55")
+    pretty = {"45": "4.5", "46": "4.6", "47": "4.7", "48": "4.8", "5": "5", "55": "5.5"}
+    edges = {}
+    for panel in ("initial", "matched"):
+        for r in select("paths/timing", panel=panel, group="opus", view="original"):
+            a, b, c = r["path"].split("_")
+            for key, u in (((a, b), "ab"), ((b, c), "bc")):
+                k = (panel, *key)
+                if k in edges:
+                    assert edges[k] == float(r[u])
+                edges[k] = float(r[u])
+    rows = [
+        (
+            pretty[x] + " to " + pretty[y],
+            edges["initial", x, y],
+            edges.get(("matched", x, y)),
+        )
+        for x, y in itertools.pairwise(versions)
+    ]
+    fig.changes(OUT / "changes.pdf", rows)
+    record(
+        "changes",
+        "paths/timing",
+        ["Update", "Initial", "Matched"],
+        [(name, num(x), num(y) if y is not None else "—") for name, x, y in rows],
+    )
+    t = []
+    for v in versions[2:]:
+        row = one("paths/releases", panel="matched", scope="all", label=v)
+        t.append(
+            [
+                pretty[v],
+                *(int(float(row["to_" + j])) for j in versions[2:]),
+                pct(float(row["accuracy"])),
+            ]
+        )
+    record(
+        "confusion",
+        "paths/releases",
+        ["True label", "4.7", "4.8", "5", "5.5", "Correct"],
+        t,
+        "lrrrrr",
+    )
+    shifts = []
+    for kind, name in (
+        ("original", "All views"),
+        ("masked", "Headings removed"),
+        ("first64", "64 characters"),
+        ("no_prefix", "Trigrams only"),
+        ("same", "Same wording"),
+    ):
+        row = one("alignment/intervals", edge="5_55", view=kind, contrast="distill")
+        shifts.append([name, signed(row["mean"], 3), interval(row, 3)])
+    record(
+        "projection",
+        "alignment/intervals",
+        ["Features or pairing", "Score", "Adjusted interval"],
+        shifts,
+        "lrr",
+    )
+    rows = []
+    for family, name in (("q2", "2B"), ("q4", "4B"), ("q9", "9B")):
+        group = select("alignment/identification", family="Qwen", target=family)
+        for t in group:
+            if t["change"] == "unchanged":
+                continue
+            labels = {
+                "distill": "Distill",
+                "merge": "Merge",
+                "weight": "Reweight",
+                "abstain": "Abstain",
+            }
+            rows.append(
+                [
+                    name,
+                    labels[t["change"]],
+                    *(
+                        signed(t[k + "_mean"], 3)
+                        for k in ("distill", "weight", "merge")
+                    ),
+                    labels[t["first"]],
+                    labels[t["screen"]],
+                ]
+            )
+    assert len(rows) == 9 and sum(v[1] == v[5] for v in rows) == 5
+    record(
+        "directions",
+        "alignment/identification",
+        ["Size", "True shift", "Distill", "Reweight", "Merge", "Highest", "Screened"],
         rows,
+        "llrrrll",
+        (3, 6),
+    )
+
+
+def bounds():
+    rows = []
+    for title, engine, kind in (
+        ("Accuracy", "ridge", "accuracy"),
+        ("Sign, 1 reply", "ridge", "sign"),
+        ("Sign, 2 replies", "kernel", "sign"),
+    ):
+        for n in (2, 3):
+            score = kind + str(n + 1) if kind == "sign" else kind
+            k = "except_two" if n == 2 else "except_three"
+            pair = [
+                one(
+                    "paths/thresholds",
+                    engine=engine,
+                    panel=panel,
+                    score=score,
+                    threshold=280,
+                )
+                for panel in ("initial", "matched")
+            ]
+            assert all(
+                float(z["batch_lower"]) < 0.5
+                if kind == "accuracy"
+                else float(z["batch_lower"]) == 0
+                for z in pair
+            )
+            rows.append((n, title, *(100 * float(z[k]) for z in pair)))
+    rows.sort(key=lambda x: x[0])
+    fig.limits(OUT / "limits.pdf", [r[1:] for r in rows])
+    record(
+        "limits",
+        "paths/thresholds",
+        ["Sources allowed", "Statistic", "Initial (%)", "Matched (%)"],
+        [[n, label, num(a), num(b)] for n, label, a, b in rows],
+    )
+    detail = []
+    for k in (3, 4):
+        for panel, title in (("initial", "Initial"), ("matched", "Matched")):
+            obs = one(
+                "paths/sources",
+                panel=panel,
+                group="opus",
+                test="four",
+                view="original",
+                k=k,
+            )
+            alt = one("paths/single", panel=panel, score="sign" + str(k))
+            detail.append(
+                [
+                    title,
+                    k,
+                    num(obs["score"], 3),
+                    num(alt["mean"], 3),
+                    pct(float(obs["lower_exception"])),
+                    pct(
+                        float(
+                            alt[
+                                "lower_exception_two"
+                                if k == 3
+                                else "lower_exception_three"
+                            ]
+                        )
+                    ),
+                    num(obs["batch_e"]),
+                ]
+            )
+    detail = [[r[0], r[1], r[3], r[2], r[5], r[4], r[6]] for r in detail]
+    record(
+        "signs",
+        "paths/sources paths/single",
+        [
+            "Panel",
+            "Labels",
+            "One reply",
+            "Two replies",
+            "One reply",
+            "Two replies",
+            "Batch E",
+        ],
+        detail,
+        "lrrrrrr",
+        (2,),
+    )
+    sim = []
+    for panel, title in (("initial", "Initial"), ("matched", "Matched")):
+        for k in (3, 4):
+            z = select("paths/simulation", panel=panel, subset_size=k)
+            assert [float(row["specific_fraction"]) for row in z] == [
+                0,
+                0.25,
+                0.5,
+                0.75,
+                1,
+            ]
+            sim.append([title, k, *(int(r["passes"]) for r in z)])
+    record(
+        "simulation",
+        "paths/simulation",
+        ["Panel", "k", "0%", "25%", "50%", "75%", "100%"],
+        sim,
+        "lrrrrrr",
+        (2,),
+    )
+    calls = []
+    for prefix, tag in (
+        ("ridge", "Ridge, 128"),
+        ("opening", "Lexical, 128"),
+        ("full", "Lexical, full"),
+    ):
+        for panel, label in (("initial", "Initial"), ("matched", "Matched")):
+            if prefix == "ridge":
+                r = one("paths/releases", label="all", scope="all", panel=panel)
+                q = r["accuracy"]
+            else:
+                r = one("paths/lexical", panel=panel, engine=prefix)
+                q = r["rate"]
+            low = one(
+                "paths/thresholds",
+                panel=panel,
+                engine=prefix,
+                threshold=280,
+                score="accuracy",
+            )
+            calls.append(
+                [
+                    tag,
+                    label,
+                    int(float(r["hits"])),
+                    pct(float(q)),
+                    pct(float(r["low"])),
+                    pct(float(r["high"])),
+                    pct(float(low["lower"])),
+                ]
+            )
+    record(
+        "external",
+        "paths/releases paths/lexical paths/thresholds",
+        ["Classifier", "Test panel", "Correct", "Rate", "2.5%", "97.5%", "Lower bound"],
+        calls,
         "llrrrrr",
         (2, 4),
     )
 
-    # Recover every deficit independently from the six three-way rates.
-    audit = select("penalty/replication_rows", panel="granite_random")
-    correct, wrong, abstain = [
-        [Fraction(r[k]) for r in audit]
-        for k in ("correct", "wrong", "stated_abstention")
-    ]
-    assert all(
-        c + w + a == 100 for c, w, a in zip(correct, wrong, abstain, strict=True)
-    )
-    dc = [x - min(correct[: j + 1]) for j, x in enumerate(correct)]
-    dw = [x - min(wrong[: j + 1]) for j, x in enumerate(wrong)]
-    loss = [x + y for x, y in zip(dc, dw, strict=True)]
-    assert max(loss) == float(
-        one("penalty/replication", panel="granite_random")["incompatible"]
-    )
-    body = [
-        ["Correct", *[num(x, 1) for x in correct]],
-        ["Wrong", *[num(x, 1) for x in wrong]],
-        ["Abstain", *[num(x, 1) for x in abstain]],
-        ["Correct above minimum", *dc],
-        ["Wrong above minimum", *dw],
-        ["Sum of excesses", *loss],
-    ]
-    record(
-        "six",
-        "penalty/replication_rows penalty/replication",
-        ["Abstention reward", *[num(x["reward"], 2) for x in audit]],
-        body,
-        "lrrrrrr",
-        (3, 5),
-    )
 
-
-def version(s):
-    return {"45": "4.5", "46": "4.6", "47": "4.7", "48": "4.8", "5": "5", "55": "5.5"}[
-        s
-    ]
-
-
-def pair(r):
-    return version(r["a"]) + " → " + version(r["b"])
-
-
-def comparison(name, **filters):
-    return one("censoring/positions", panel=name, contrast="release", **filters)
-
-
-def frontier():
-    primary = select("censoring/positions", panel="matched", contrast="release")
-    table = []
-    for i, r in enumerate([*primary, primary[-1]]):
-        col = "a" if i < 3 else "b"
-        table.append(
-            [version(r[col]), *r["visible_" + col].split(), r["unknown_" + col]]
-        )
-        assert sum(map(int, table[-1][1:])) == 384
-    assert [v[1] for v in table] == ["342", "105", "17", "27"]
-    record(
-        "markers",
-        "censoring/positions",
-        ["Opus", "1–128", "129–256", "257–512", "After 512", "Unknown"],
-        table,
-        "lrrrrr",
-    )
-    bars = []
-    for k, name in [("discovery", "Initial 96"), ("matched", "Matched 96")]:
-        bars.append((name + "  /  512", comparison(k, a="48")))
-    for arm, tag in [("standard", "Standard"), ("first", "Code first")]:
-        for cap in (512, 1536):
-            bars.append(
-                (
-                    tag + " 48  /  " + f"{cap:,}",
-                    comparison("transfer", a="48", cap_a=cap, order_a=arm),
-                )
-            )
-    values = [(s, float(v["minimum"]), float(v["maximum"])) for s, v in bars]
-    fig.releases(OUT / "releases.pdf", values)
-    record(
-        "releases",
-        "censoring/positions",
-        ["Set and cap", "Minimum (%)", "Maximum (%)", "Counts"],
-        [
-            [
-                s,
-                num(x, 2),
-                num(y, 2),
-                f"{v['min_different']}–{v['max_different']} of {v['replies']}",
+def cohorts():
+    qlabels = ("Separate", "Centered", "Balanced")
+    via = []
+    for ref, title in (("same", "Seen"), ("other", "New")):
+        values = []
+        for n in (1, 4, 16, 48, 96):
+            rows = [
+                r
+                for r in select("paths/budget", panel="shared", problems=n, ref=ref)
+                if r["group"] != "opus"
             ]
-            for (s, x, y), (_, v) in zip(values, bars, strict=True)
-        ],
-    )
-    cross = []
-    for a in ("45", "46", "47", "48", "5"):
-        line = []
-        for panel in ("discovery", "matched", "opposite", "transfer"):
-            if a in ("45", "46") and panel != "discovery":
-                line.append("n/a")
-                continue
-            r = comparison(panel, a=a, cap_a=512, order_a="standard")
-            line.append(span(r["minimum"], r["maximum"]))
-        if a in ("45", "46"):
-            line.append("n/a")
+            assert len(rows) == 3
+            vals_n = [vals(rows, k) for k in ("raw", "centered", "joint")]
+            values.append([n, *vals_n])
+            via.append([title, n, *map(num, vals_n)])
+        if ref == "same":
+            seen = values
         else:
-            first = comparison("transfer", a=a, cap_a=512, order_a="first")
-            line.append(span(first["minimum"], first["maximum"]))
-        cross.append([pair(comparison("discovery", a=a)), *line])
+            new = values
+    fig.queries(OUT / "queries.pdf", [seen, new])
+    record("queries", "paths/budget", ["Size", "Problems", *qlabels], via)
+    allrows = []
+    for panel, title in (("shared", "Initial"), ("repeat", "Prior")):
+        for ref, label in (("same", "Seen"), ("other", "New")):
+            rows = [
+                one("paths/cohort", panel=panel, ref=ref, group=q)
+                for q in ("q2", "q4", "q9")
+            ]
+            allrows.append(
+                [
+                    title,
+                    label,
+                    *(int(vals(rows, n)) for n in ("raw", "centered", "joint")),
+                    *(pct(float(row["stable"])) for row in rows),
+                ]
+            )
     record(
-        "shifts",
-        "censoring/positions",
-        [
-            "Opus change",
-            "Initial 96",
-            "Matched 96",
-            "Opposite 96",
-            "Standard 48",
-            "Code first 48",
-        ],
-        cross,
-        "lrrrrr",
+        "calibration",
+        "paths/cohort",
+        ["Panel", "Size", "Separate", "Centered", "Balanced", "2B", "4B", "9B"],
+        allrows,
+        "llrrrrrr",
         (2,),
     )
-    checks = []
-    for r in primary:
-        f = one("censoring/fence", panel="matched", contrast="release", a=r["a"])
-        checks.append(
-            [
-                pair(r),
-                span(r["min_different"], r["max_different"], 0),
-                span(r["minimum"], r["maximum"]),
-                span(f["minimum"], f["maximum"]),
-                num(r["sensitivity_primary"], 1),
-                num(r["sensitivity_all"], 1),
-            ]
-        )
-    record(
-        "limits",
-        "censoring/positions censoring/events censoring/fence",
-        [
-            "Opus change",
-            "Count",
-            "Position",
-            "Plus fence",
-            "3 contrasts",
-            "57 contrasts",
-        ],
-        checks,
-        "lrrrrr",
-    )
-
-
-def conditional():
-    table = []
-    for r in select("censoring/within", panel="matched", contrast="release"):
-        a = one("censoring/agreement", panel="matched", a=r["a"])
-        w = one("censoring/within", panel="matched", contrast="draw", a=r["a"])
-        table.append(
-            [
-                pair(r),
-                span(r["pooled_min"], r["pooled_max"], 0),
-                span(r["stratified_min"], r["stratified_max"], 0),
-                span(w["stratified_min"], w["stratified_max"], 0),
-                span(a["min_score"], a["max_score"], 1),
-                num(a["primary"], 1),
-                num(a["all_contrasts"], 1),
-            ]
-        )
-    assert table[1][1:4] == ["84–93", "195–204", "72"]
-    record(
-        "conditioning",
-        "censoring/within censoring/agreement",
-        [
-            "Opus change",
-            "Pooled /384",
-            "Within /384",
-            "Repeat /192",
-            "Score ×100",
-            "3 tests",
-            "15 tests",
-        ],
-        table,
-        "lrrrrrr",
-    )
-
-
-def diagnostic():
-    labels = []
-    for key, caption in [
-        ("endpoint", "Raw accuracies"),
-        ("largest", "Largest gain"),
-        ("gains", "Closest gain profile"),
-        ("outside", "Order from other tasks"),
-        ("inside", "Order from the two named tasks"),
-        ("mixed", "Mixed cases accepted as single"),
-    ]:
-        results = []
-        for cap in (16384, 8192):
-            if key == "mixed":
-                r = one("objectives/abstention_summary", case="mixed_accepted", cap=cap)
-            elif key in ("outside", "inside"):
-                r = one(
-                    "objectives/paired_summary",
-                    fit="expert",
-                    test="student",
-                    cap=cap,
-                    part="centered",
-                    probes=key,
-                    task="order",
-                    feature="accuracy",
-                )
-            else:
-                r = one(
-                    "objectives/isolated_summary",
-                    fit="expert",
-                    test="student",
-                    cap=cap,
-                    rule=key,
-                )
-            results.extend((fraction(r), span(r["low"], r["high"], 0)))
-        labels.append([caption, *results])
-    record(
-        "domains",
-        "objectives/isolated_summary objectives/paired_summary objectives/abstention_summary",
-        ["Decision", "16K", "Range", "8K", "Range"],
-        labels,
-        "lrrrr",
-        (3, 5),
-    )
-    switch = []
-    for rule, label in (
-        ("raw", "No reference"),
-        ("initial", "Initial checkpoints"),
-        ("companion", "Same early imitation"),
-        ("seed+1_01", "Unit to adaptive reference"),
+    sizes = []
+    for code, label in (
+        ("q2", "Qwen 2B"),
+        ("q4", "Qwen 4B"),
+        ("q9", "Qwen 9B"),
+        ("pooled", "Qwen mean"),
+        ("opus", "Opus"),
     ):
-        v = one("identify/centering", case=rule, cap=16384)
-        switch.append(
+        r = one("paths/scale", group=code)
+        sizes.append(
             [
                 label,
-                v["no_alarm"],
-                v["direction"],
-                num(v["estimate"], 0),
-                span(v["low"], v["high"], 0),
+                num(r["distance"]),
+                pct(float(r["retain"])),
+                pct(float(r["accuracy"])),
             ]
         )
     record(
-        "weights",
-        "identify/centering",
-        ["Correction", "Same / 18", "Direction / 18", "Total / 36", "Range"],
-        switch,
-        "lrrrr",
+        "scale",
+        "paths/scale",
+        ["Target separation", "Mean distance", "Retain Opus", "Expected accuracy"],
+        sizes,
+        "lrrr",
+        (3,),
     )
-
-
-def alignment():
-    source = "alignment/intervals"
-
-    def item(name, edge="5_55", mode="original"):
-        row = one(source, view=mode, contrast=name, edge=edge)
-        return tuple(float(row[k]) for k in ("mean", "low", "high"))
-
-    def val(v):
-        return fig.rounded(v, 3, True)
-
-    def limits(t):
-        return "[" + num(t[1], 3) + ", " + num(t[2], 3) + "]"
-
-    rates = [
-        ("Opus 5 to 5.5", "5_55", "opus"),
-        ("Qwen distillation", "distill", "pool"),
-        ("Stronger merge", "merge", "pool"),
-    ]
-    headers, graphic = [], []
-    for label, change, size in rates:
-        row = one("alignment/rates", contrast=change, size=size)
-        before, after = [float(row[k + "_pct"]) for k in ("before", "after")]
-        graphic.append((label, before, after))
-        headers.append(
-            [
-                "A",
-                label,
-                row["n"],
-                row["before"],
-                row["after"],
-                num(before, 1),
-                num(after, 1),
-                "–",
-                "–",
-            ]
+    assert [
+        int(vals(group("recipe", "other", scope=f), "assignment_credit"))
+        for f in ("fold0", "fold1")
+    ] == [3, 8]
+    cols = ["rate", "low", "high"]
+    for ref, truth in (
+        ("opus", ("70.9", "69.2", "72.5")),
+        ("same", ("29.3", "28.8", "29.8")),
+        ("other", ("26.0", "25.5", "26.6")),
+    ):
+        obs = one("paths/precision", panel="shared", ref=ref)
+        assert tuple(num(100 * float(obs[s]), 1) for s in cols) == truth
+    edits = []
+    for t in load("paths/tails"):
+        base = one(
+            "paths/choices", **{k: t[k] for k in ("model", "panel", "group", "label")}
         )
-    effects = []
-    for title, mode in [("Original", "original"), ("Remove #", "masked")]:
-        values = item("distill", mode=mode)
-        effects.append((title, values))
-        headers.append(
-            [
-                "B",
-                title,
-                "96 problems",
-                "–",
-                "–",
-                "–",
-                "–",
-                val(values[0]),
-                limits(values),
-            ]
+        if t["decision"] != base["decision"]:
+            edits.append(
+                (
+                    t["group"],
+                    t["label"],
+                    num(float(base["low"]), 5),
+                    num(float(t["low"]), 5),
+                )
+            )
+    assert edits == [("vl9", "mopd", "−0.00021", "0.00040")]
+    for arm, expected in (("tu", [200, 253, 245]), ("ol", [224, 244, 235])):
+        row = one("paths/lengths", format="repeat", group=arm)
+        assert [round(float(row[k])) for k in ("sft", "dpo", "rl")] == expected
+    assert (
+        sum(
+            r["format"] != "repeat" and r["correct"] == "3"
+            for r in load("paths/lengths")
         )
-    fig.headings(OUT / "headings.pdf", graphic, effects)
-    record(
-        "headings",
-        "alignment/rates alignment/intervals",
-        [
-            "Panel",
-            "Contrast",
-            "N per endpoint or problems",
-            "Before",
-            "After",
-            "Before (%)",
-            "After (%)",
-            "Score",
-            "Interval",
-        ],
-        headers,
+        == 1
     )
-    contrasts = ["distill", "weight", "merge"]
-    identification = "alignment/identification"
-    targets = [
-        r for r in select(identification, family="Qwen") if r["change"] in contrasts
-    ]
-    if len(targets) != 9 or len(load(identification)) != 17:
-        raise ValueError("Unexpected number of held-out labels")
-    hits = [
-        sum(r[k] == r["change"] for r in targets)
-        for k in ("first", "cosine_first", "masked_first")
-    ]
-    actions = [
-        (r["target"], r["change"], r["screen"])
-        for r in load(identification)
-        if r["screen"] != "abstain"
-    ]
-    if hits != [5, 5, 4] or actions != [("q2", "distill", "merge")]:
-        raise ValueError("Changed size calibration or Opus decision")
-    if any(r["first"] != r["cosine_first"] for r in targets):
-        raise ValueError("Cosine changed a top choice")
-    names = {
-        "distill": "Distillation",
-        "weight": "Teacher weights",
-        "merge": "Merge strength",
-        "abstain": "Abstain",
-    }
+    for panel, x in (("initial", "46.3"), ("matched", "50.7")):
+        assert (
+            num(
+                100
+                * float(
+                    one(
+                        "paths/thresholds",
+                        design="two",
+                        panel=panel,
+                        score="sign4",
+                        threshold=280,
+                    )["lower"]
+                ),
+                1,
+            )
+            == x
+        )
+
+
+def changed_instruction():
+    panels = []
     rows = []
-    for r in targets:
-        scores = [float(r[k + "_mean"]) for k in contrasts]
-        if contrasts[scores.index(max(scores))] != r["first"]:
-            raise ValueError("Inconsistent forced choice")
-        rows.append(
+    keys = ("47", "48", "5", "55")
+    for cap in (512, 1536):
+        series = {}
+        for mode, title in (("standard", "Standard"), ("first", "Code first")):
+            series_vals = []
+            for v, tag in zip(keys, ("4.7", "4.8", "5", "5.5"), strict=True):
+                x = one(
+                    "paths/code_sensitivity",
+                    effect="level",
+                    cap=cap,
+                    order=mode,
+                    first=v,
+                )
+                obs = intervals(x, "value")
+                series_vals.append(obs)
+                rows.append([f"{cap:,}", title, tag, *[signed(r, 3) for r in obs]])
+            series[mode] = series_vals
+        panels.append((cap, series))
+    fig.prompt(OUT / "prompt.pdf", panels)
+    record(
+        "prompt",
+        "paths/code_sensitivity",
+        ["Cap", "Instruction", "Release", "Score", "Lower", "Upper"],
+        rows,
+    )
+    for cap in (512, 1536):
+        edges = select(
+            "paths/code_sensitivity", cap=cap, effect="release", order="standard"
+        )
+        gap = one("paths/code_sensitivity", cap=cap, effect="prompt", first="5")
+        assert all(
+            -float(gap["high"]) > max(abs(float(z["low"])), abs(float(z["high"])))
+            for z in edges
+        )
+        if cap == 512:
+            assert (
+                signed(gap["value"], 3) == "−0.354"
+                and signed(edges[1]["value"], 3) == "+0.207"
+            )
+        else:
+            assert (
+                signed(gap["value"], 3) == "−0.353"
+                and signed(edges[1]["value"], 3) == "+0.222"
+            )
+    rates = []
+    for engine, tag in (
+        ("ridge", "Ridge, 128"),
+        ("opening", "Lexical, 128"),
+        ("full", "Lexical, full"),
+    ):
+        for cap in (512, 1536):
+
+            def get(fit, test, engine=engine, cap=cap):
+                z = one("paths/refit", engine=engine, fitted=fit, cap=cap, order=test)
+                assert z["calls"] == "384"
+                return pct(float(z["rate"]))
+
+            rates.append(
+                [
+                    tag,
+                    f"{cap:,}",
+                    get("initial", "standard"),
+                    get("initial", "first"),
+                    get("standard", "standard"),
+                    get("standard", "first"),
+                    get("first", "standard"),
+                    get("first", "first"),
+                ]
+            )
+    record(
+        "refit",
+        "paths/refit",
+        ["Classifier", "Cap", "Std.", "First", "Std.", "First", "Std.", "First"],
+        rates,
+        "lrrrrrrr",
+        (2, 4),
+    )
+    records = []
+    for r in load("paths/code_transfer"):
+        cap = int(r["cap"])
+        tag = r["order"] == "first"
+        assert int(float(r["hits"])) == (108 if tag else 309)
+        other = select("paths/code_confusion", cap=cap, order=r["order"])
+        assert vals(other, "changed_call") == (20 if tag else 41)
+        records.append(
             [
-                r["target"][1:] + "B",
-                names[r["change"]],
-                *[val(x) for x in scores],
-                names[r["screen"]],
+                f"{cap:,}",
+                "Code first" if tag else "Standard",
+                int(float(r["hits"])),
+                pct(float(r["accuracy"])),
+                num(r["sign"], 3),
+                pct(float(r["exception360"])),
             ]
         )
     record(
-        "recovery",
-        identification + " alignment/joint alignment/rule_sensitivity",
-        [
-            "Size",
-            "Known change",
-            "Distillation",
-            "Teacher weights",
-            "Merge strength",
-            "Decision",
-        ],
-        rows,
-        "llrrrl",
-        (3, 6),
+        "oneshot",
+        "paths/code_transfer",
+        ["Cap", "Instruction", "Correct", "Rate", "Sign", "Exception bound"],
+        records,
+        "rlrrrr",
+        (2,),
     )
-    q2 = one(identification, target="q2", change="distill")
-    if [
-        num(-float(q2["distill_minus_merge_" + k]), 3) for k in ("mean", "high", "low")
-    ] != ["0.193", "0.015", "0.385"]:
-        raise ValueError("Changed signed margin")
-    if len(load("alignment/joint")) != 54 or any(
-        r["screen"] != "abstain" for r in load("alignment/joint")
-    ):
-        raise ValueError("Changed joint decision")
-    modifications = {
-        (r["view"], r["target"], r["change"], r["screen"])
-        for r in load("alignment/rule_sensitivity")
-        if r["screen"] != "abstain"
-    }
-    if modifications != {("masked", "q2", "distill", "merge")}:
-        raise ValueError("Changed decision on alternative scores")
-    for mode, expected in [
-        ("joint", ("0.193", "-0.022", "0.438")),
-        ("cosine", ("0.038", "-0.003", "0.080")),
-    ]:
-        f = "alignment/joint" if mode == "joint" else "alignment/rule_sensitivity"
-        row = one(
-            f,
-            target="q2",
-            change="distill",
-            comparison="distill_minus_merge",
-            **({} if mode == "joint" else {"view": mode}),
-        )
-        if tuple(f"{-float(row[k]):.3f}" for k in ("mean", "high", "low")) != expected:
-            raise ValueError("Different sensitivity interval")
-    for target, stat, sign, expected in [
-        ("46_47", "weight", 1, ("0.067", "0.005", "0.135")),
-        ("46_47", "distill_minus_weight", -1, ("0.078", "-0.041", "0.205")),
-        ("5_55", "distill", 1, ("0.069", "0.012", "0.120")),
-        ("5_55", "distill_minus_merge", 1, ("0.040", "-0.031", "0.111")),
-    ]:
-        r = one(identification, target=target)
-        keys = ("mean", "low", "high") if sign == 1 else ("mean", "high", "low")
-        if tuple(f"{sign * float(r[stat + '_' + k]):.3f}" for k in keys) != expected:
-            raise ValueError("Changed update decision interval")
-    placement = one("alignment/placement", contrast="weight", edge="46_47")
-    if not float(placement["low"]) > 0 > float(placement["scaled_low"]):
-        raise ValueError("Changed placement sensitivity")
-    order = ["45_46", "46_47", "47_48", "48_5", "5_55"]
-    grid = []
+    assert [num(float(x["mean"]) * 100, 1) for x in load("paths/accuracy_changes")] == [
+        "−52.3",
+        "−52.3",
+        "0.0",
+        "0.0",
+    ]
+    for p in ("initial", "matched"):
+        z = one("paths/boundary", panel=p, subset_size=4, specific_fraction="0.5")
+        assert z["replicates"] == "1000" and z["passes"] == "1000"
+        assert one("paths/boundary", panel=p, specific_fraction="0.0")["passes"] == "0"
 
-    def label(k):
-        return " to ".join(map(version, k.split("_")))
 
-    for edge in order:
-        grid.append((label(edge), [item(c, edge) for c in contrasts]))
-    fig.directions(OUT / "directions.pdf", grid)
+def extra_controls():
+    by_version = []
+    for v, tag in zip(("47", "48", "5", "55"), ("4.7", "4.8", "5", "5.5"), strict=True):
+        row = [tag]
+        for setting in ("matched", "alternate"):
+            item = one("paths/choices", panel=setting, group="opus", label=v)
+            row.extend([signed(item["gap"], 3), interval(item, 3)])
+        by_version.append(row)
     record(
-        "directions",
-        source + " alignment/gaps alignment/identification",
-        ["Opus pair", "Distillation", "Teacher weights", "Merge strength"],
-        [[name, *[val(t[0]) + " " + limits(t) for t in row]] for name, row in grid],
-    )
-    selected = []
-    for key, text in [
-        ("original", "Original"),
-        ("masked", "Heading marks removed"),
-        ("paired", "Paired difference"),
-        ("no_prefix", "Omit exact prefixes"),
-        ("first64", "First 64 characters"),
-        ("same", "Identical wording"),
-        ("first", "First two Qwen draws"),
-        ("last", "Last two Qwen draws"),
-        ("without_q2", "Omit 2B"),
-        ("without_q4", "Omit 4B"),
-        ("without_q9", "Omit 9B"),
-    ]:
-        left, right = [item("distill", edge, key) for edge in order[-2:]]
-        selected.append(
-            [text, val(left[0]), limits(left), val(right[0]), limits(right)]
-        )
-    record(
-        "sensitivity",
-        source,
-        ["Scoring rule", "4.8 → 5", "Interval", "5 → 5.5", "Interval"],
-        selected,
-        "lrrrr",
-        (3, 8),
-    )
-    reference = []
-    for key, text in zip(
-        contrasts, ["Distillation", "Teacher weights", "Merge strength"], strict=True
-    ):
-        cells = []
-        for stat in ("between", "split"):
-            r = one("alignment/controls", comparison=stat + "_" + key)
-            cells.extend((val(float(r["mean"])), interval(r, 3)))
-        reference.append([text, *cells])
-    record(
-        "reference",
-        "alignment/controls",
-        ["Qwen change", "Across sizes", "Interval", "Split draws", "Interval"],
-        reference,
+        "placement",
+        "paths/choices",
+        ["Opus", "Assigned", "Adjusted interval", "Reversed", "Adjusted interval"],
+        by_version,
         "lrrrr",
     )
-    for view, expected in [
-        ("original", ("0.040", "-0.039", "0.118")),
-        ("cosine", ("0.004", "-0.003", "0.011")),
-    ]:
-        test = one(
-            "alignment/gaps", view=view, left="distill", right="merge", edge="5_55"
+    changes = []
+    for r in load("paths/accuracy_changes"):
+        effect = (
+            "Code first minus standard"
+            if r["effect"] == "first_minus_standard"
+            else "1,536 minus 512 tokens"
         )
-        if (
-            tuple(f"{float(test[k]):.3f}" for k in ("difference", "low", "high"))
-            != expected
-        ):
-            raise ValueError("Unexpected direct comparison")
-    for pair_name, expected in (("j_48_5", "3.36"), ("j_47_48", "9.53")):
-        observed = one("shift/opus_intervals", panel="all96", measure=pair_name)
-        if num(observed["mean"], 2) != expected:
-            raise ValueError("Changed original Opus comparison")
-    # Recompute the headline directions and the post hoc question check before rendering.
-    for mode, expected in [("original", (1, 5)), ("masked", (0, 3))]:
-        obs = [item(c, edge, mode) for c in contrasts for edge in order]
-        if (sum(t[1] > 0 for t in obs), sum(t[2] < 0 for t in obs)) != expected:
-            raise ValueError("Unexpected number of directional comparisons")
-    pairing = one("alignment/pairing", contrast="distill", edge="5_55")
-    if num(pairing["other"], 3) != "0.075" or num(pairing["matched"], 3) != "0.069":
-        raise ValueError("Changed problem pairing check")
+        setting = {
+            "512": "512 tokens",
+            "1536": "1,536 tokens",
+            "first": "Code first",
+            "standard": "Standard",
+        }[r["fixed"]]
+        changes.append(
+            [
+                effect,
+                setting,
+                *[signed(float(r[k]) * 100, 1) for k in ("mean", "low", "high")],
+            ]
+        )
+    record(
+        "effects",
+        "paths/accuracy_changes",
+        ["Contrast", "Held fixed", "Change", "Lower", "Upper"],
+        changes,
+        "llrrr",
+        (2,),
+    )
 
 
 def render():
-    alignment()
-    rewards()
-    second()
-    frontier()
-    conditional()
-    diagnostic()
+    extra_controls()
+    changed_instruction()
+    cohorts()
+    identification()
+    external()
+    paths()
+    releases()
+    bounds()
 
 
 def run():
@@ -917,7 +1063,8 @@ def run():
         },
     }
 
-    for experiment in ("identify", "objectives", "penalty", "censoring", "alignment"):
+    sys.path.insert(0, str(ob))
+    for experiment in ("paths", "alignment"):
         subprocess.run(
             [sys.executable, "-m", "experiments." + experiment],
             cwd=ob,
@@ -927,11 +1074,6 @@ def run():
         for f in sorted((DATA / experiment / "results").iterdir()):
             if f.suffix in (".csv", ".json", ".gz"):
                 checked(experiment + "/" + f.name)
-    subprocess.run(
-        [sys.executable, "-m", "experiments.shift.release"], cwd=ob, env=env, check=True
-    )
-    for file in sorted((DATA / "shift" / "results").glob("opus_*")):
-        checked("shift/" + file.name)
     OUT.mkdir(exist_ok=True)
     render()
     manifest = {"experiment": REVISION, "sha256": SOURCES}

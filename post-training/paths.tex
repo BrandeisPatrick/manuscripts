@@ -1,0 +1,17 @@
+\section{Can a third checkpoint reveal the method?}
+\label{sec:path}
+
+A second approach uses the order of the changes. Consider a parent $A$, intermediate checkpoint $B$ and endpoint $C$. If training has its largest effect early, $B$ should be closer to $C$. For a merge at one third of the final strength, we expect $B$ closer to $A$ if the effect is roughly linear. This prediction was recorded before computing the three-checkpoint scores, using previously studied outputs.
+
+For each prompt let $D(A,B)$ be 100 times the squared distance between mean opening features. We average equally over prompts. Our timing score $F=D(A,B)-D(B,C)$ is positive when the earlier change is larger. The merge path runs from the parent through Mean to Sum. The two student paths go through 80 and 160 updates of the same rule.
+
+\plotart{timing}{\textbf{The timing test failed on the 2B Unit path.} Circles give $F$ on the 96 initial problems. Bars show nominal 95\% bootstrap intervals adjusted over nine paths. Diamonds use the Prior panel. The 2B Unit interval is $[-0.61,2.42]$. Both panels use four draws per prompt.}
+
+All nine initial signs agreed with our predictions. We also required all nine adjusted intervals to exclude zero and all nine signs to persist on Prior. Only eight met each condition. Averaging question-level estimates equally over six published benchmarks gave all nine predicted signs at both output limits (Appendix~\ref{app:grades}). The two types of path still place the middle checkpoint at different fractions of the span.
+
+\lead{An alternative with no intermediate training.} Suppose each request to $B$ returns an answer from $C$ with probability $t$ and from $A$ otherwise. Then
+%alt F = (2t − 1) D(A,C) for a constant routing probability t.
+\[
+    F=(2t-1)D(A,C).
+\]
+Choosing $t$ equal to one third or two thirds reproduced the corresponding signs on all 18 simulated paths. Five intervals excluded zero when adjusting over nine paths at each mixing probability. This motivates testing the routing explanation directly.

@@ -1,12 +1,26 @@
-\section{Reward data and inversion}
-\label{app:data}
+\section{A controlled comparison on identical questions}
+\label{sec:data}
 
-\lead{Source and selection.} On MATH levels 4 and 5, \citet[][Table 4]{rh} start all specialists at step 20 and select steps 110, 140, 140, 150 and 110 in cost order on validation. Their Table 6 thresholds a step-120 confidence model at $\lambda/(1+\lambda)$. Their Table 10 reports four settings at step 150 on 4,183 MedMCQA validation questions and 1,273 MedQA test questions, with sixteen draws per question. These specialists share a step-30 warm-up. Their prompts explicitly state the cost. We exclude a fifth medical setting evaluated differently.
+We use the checkpoints of \citet{dn} so that we can withhold a training label and then verify the prediction. At each of three Qwen3.5 sizes (2B, 4B and 9B parameters), a common parent produced three specialists in mathematics, code and instruction following. Four ways to combine them give us twelve labeled checkpoints.
 
-\tableart{prices}{\textbf{Only the extreme training costs are unique and correct in the main panels.} Rates are per 100 attempts. Medical correct rates subtract rounded errors from rounded coverage. Intervals allow ties and universal abstention. Grid lists compatible costs. Regret is the utility shortfall per 100 attempts at the training cost.}
+\lead{Two weight merges.} Let $P$ denote the parent and $T_j$ a specialist, with parameters in the same coordinates. We construct \emph{Mean} by averaging the three specialists. We construct \emph{Sum} by adding all three specialist changes to the parent \citep{arithmetic}. Both lie on the line
+%alt M(a) = P + a times the sum over specialists j of (Tⱼ − P). The coefficient is one third for Mean and one for Sum.
+\[
+  M(a)=P+a\sum_{j=1}^{3}(T_j-P),\qquad a=1/3\ \text{or}\ 1 .
+\]
+The line is in parameter space. How text changes along it is an empirical question.
 
-Intersect the inequalities $(W_i-W_j)\lambda\leq C_i-C_j+\delta$, with regret tolerance $\delta$ equal to zero or one. Omitting universal abstention leaves all exact grid decisions unchanged. Charging another half error per reported format failure as in training reduces regret at MATH costs 2 and 5 to 1.33 and 0.175 points. The \href{\sources/penalty/results/format_cost.csv}{grid decisions} are unchanged.
+\lead{Two distilled students.} In both arms the student generates answers and receives token-level feedback from the specialist assigned to the training domain. \emph{Unit} gives each domain unit weight. \emph{Adaptive} rescales the feedback using its dispersion within each domain and batch. We use the checkpoints at 80 updates, holding the parent, teachers, training prompts and seed fixed within size. \citet{dn} report that suitable fixed weights can achieve similar benchmark gains. We return to that alternative in Appendix~\ref{app:grades}.
 
-\tableart{transfer}{\textbf{Matching one isolated operating point.} Assign the closest reference by squared distance over three rates or abstention alone. Ties fail. Ties and Stable refer to the all-rate classifier. Stable counts decisions unchanged throughout our rounding bounds. Logic uses estimates from the authors' utility grid.}
+\lead{The matched observations.} We asked each checkpoint and four Opus releases (4.7, 4.8, 5 and 5.5) to solve, write code for and rewrite each of 96 elementary quantitative problems. Each task had two instructions. We balanced whether they appeared before or after the problem. This gives 576 user messages per model. We retain the first two draws for each, including refusals, incomplete answers and format errors. Only visible text enters the prediction. The open models and API used different generation settings (Appendix~\ref{app:data}).
 
-The five MATH references identify four of five cutoffs. For logic we fit each row of \citet[][Figure 1]{rh} by least squares in the evaluation cost, using the intercept and negative slope. Each fitted utility rounds to the reported precision. The same check on greedy MATH (their Table 5) misses two rows, so we omit that transfer.
+\lead{One predictor per task and wording.} We use kernel ridge regression with four indicator targets. The kernel averages prefix matches and two character trigram similarities on the first 128 characters. For training kernel matrix $K$ and label matrix $Y$, the coefficient matrix solves
+%alt (K + I) W = Y. Each test answer receives one score per label by taking its kernel similarities to the training examples times W.
+\[
+    (K+I)W=Y .
+\]
+A test opening receives a vector of four scores by multiplying its similarities to training openings by $W$. These scores need not sum to one. We never supply the correct label, question identifier, teacher answer or token count at prediction time.
+
+\lead{Two distinct holdouts.} Each fit uses 48 questions and predicts the other 48. We swap the halves and combine the predictions. Each question stays together across models and tasks. In the \emph{seen-size} condition the classifier has seen the same checkpoints answering different questions. At a \emph{new size} we average predictions from the two other sizes. Those fits have seen the procedures on different parents with different specialists. Using one other size at a time gives 25.5\% across the six ordered comparisons. To predict size instead, we average three three-way classifiers trained on the three other recipes. They identify size in 58.4\% of replies against a one-third chance reference. The sizes differ in their parent and specialist pool. We cannot isolate the effect of parameter count.
+
+This is a retrospective study. We had analyzed these replies for other purposes before fixing the classifiers. The questions are held out from each fit. They were already familiar to the investigators.

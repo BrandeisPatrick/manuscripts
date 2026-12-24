@@ -1,14 +1,19 @@
-\section{What can we infer about five Opus updates?}
-\label{sec:alignment}
+\section{Comparing an Opus update directly with an open intervention}
+\label{app:comparison}
 
-We compared consecutive Claude Opus releases with the changes in Section~\ref{sec:recovery}, now averaging each Qwen reference over all three sizes. The \href{\study/alignment}{archived measurements} cover the same 576 user messages across families. We used four draws per message from each Qwen model capped at 64 tokens, and two from each Opus release capped at 512. We kept short, empty and capped replies. We have no verified Opus training labels.
+We can also compare changes in behavior directly. In an earlier exploratory analysis we defined three changes at each Qwen size. Distill compares the parent to Unit at 80 updates. Reweight compares Unit to Adaptive at the same training step. Merge compares Mean to Sum. Each change has a direction, and reversing it negates the comparison.
 
-\plotart{directions}{\textbf{Resemblance to distillation does not establish a lead over merging.} The diamond marks Opus 5 to 5.5 against distillation, $+0.069$ $[0.006,0.126]$. The paired lead over merging is $+0.040$ $[-0.039,0.118]$. Filled circles mark negative intervals and open circles those containing zero. Nominal 95\% intervals use 20,000 topic-stratified problem resamples and adjust separately over 15 scores and 15 gaps. The thinking setting changed at 4.5 to 4.6.}
+Within a problem and wording, subtract the average feature vector over the three tasks from each task's vector. Let $O_{ts}$ and $Q_{ts}$ be the changes in these centered means for task $t$ and wording $s$, using an Opus pair and a Qwen pair. Average the Qwen changes over the reference sizes. We cross the two wordings to obtain the per-problem score
+%alt The score is 50 times the average inner product of an Opus change with the Qwen change on the same task in the other wording.
+\[
+ A=\frac{50}{6}\sum_{t=1}^{3}\sum_{s=0}^{1}\langle O_{ts},Q_{t,1-s}\rangle .
+\]
+This score is large when the two changes point in the same direction and both are large. It has no probability interpretation. We average over the 96 initial problems.
 
-\lead{The rule abstains on all five updates.} For a decision on one update, we adjust over its three scores and three gaps. Two scores have positive lower limits under this rule. Teacher weighting at 4.6 to 4.7 scores $+0.067$ $[0.005,0.135]$ but leads distillation by only $+0.078$ $[-0.041,0.205]$. Distillation at 5 to 5.5 scores $+0.069$ $[0.012,0.120]$ and leads merging by $+0.040$ $[-0.031,0.111]$. Both intervals for the leads include zero.
+\tableart{directions}{\textbf{The highest score picked five of nine known changes.} Each row substitutes a known Qwen intervention for the Opus update. Columns use references from the two other sizes. The screen requires the leading score and both of its advantages to have lower bounds above zero.}
 
-Figure~\ref{fig:directions} instead compares all five updates at once. With this wider adjustment the interval for teacher weighting at 4.6 to 4.7 includes zero. Of 15 score intervals, one lies above zero, five below and nine include it. The count is sensitive to resampling choices (Appendix~\ref{app:checks}).
+For the screen we adjust the paired problem bootstrap over three scores and three contrasts per row. We devised this open-model check after seeing the Opus comparisons. The only retained decision assigns Merge to a known 2B distillation change. Applying the same screen to the five adjacent Opus updates leaves no decisions.
 
-\lead{Which feature drives the resemblance?} Coding contributes $+0.047$ of the $+0.069$. The 4B model accounts for 176 of the 203 fewer coding replies with heading marks after Qwen distillation. Omitting 4B gives $+0.022$ $[-0.054,0.094]$. After inspecting the results, we removed leading marks and following whitespace across tasks. For instance, \texttt{\#\# Solution} becomes \texttt{Solution}. The score fell to $-0.003$, a paired change of $-0.071$ $[-0.113,-0.034]$. Before removal, pairing different problems within the same topic and instruction positions gave $+0.075$. Matching the exact problem gave no larger score.
+\tableart{projection}{\textbf{The Opus 5 to 5.5 comparison with Distill depends on formatting.} Intervals adjust over fifteen combinations of three open changes and five Opus updates within each feature choice. Sensitivity checks reuse the same answers.}
 
-\lead{What happened at the major version boundary?} The change from 4.8 to 5 scored $-0.113$ against distillation. Our \href{\study/shift}{original Opus test} predicted the largest local shift there. That prediction failed. The \href{\sources/shift/results/opus_intervals.csv}{within-Opus shift score} was 3.36 there and 9.53 at 4.7 to 4.8. We cannot tell whether pretraining, post-training or deployment changed.
+At 5 to 5.5 the original comparison with Distill was positive. The advantage over Merge was only $+0.040$ with adjusted interval $[-0.039,0.118]$. Deleting an initial sequence of one to six heading marks and following whitespace reduced the score from $+0.069$ to $-0.003$. We made this change after observing the original effect. It limits what can be inferred from the similarity.
