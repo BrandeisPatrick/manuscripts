@@ -1,0 +1,17 @@
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrl@{}}
+\toprule
+Size & Known change & Distillation & Teacher weights & Merge strength & Decision \\
+\midrule
+2B & Distillation & +0.067 & +0.046 & \textbf{+0.259} & Merge strength \\
+2B & Teacher weights & +0.009 & \textbf{+0.016} & $-$0.061 & Abstain \\
+2B & Merge strength & \textbf{+0.071} & +0.015 & +0.031 & Abstain \\
+\midrule
+4B & Distillation & \textbf{+0.125} & $-$0.007 & +0.073 & Abstain \\
+4B & Teacher weights & \textbf{+0.105} & $-$0.022 & +0.051 & Abstain \\
+4B & Merge strength & \textbf{+0.213} & $-$0.030 & +0.131 & Abstain \\
+\midrule
+9B & Distillation & \textbf{+0.094} & +0.033 & +0.083 & Abstain \\
+9B & Teacher weights & $-$0.042 & \textbf{+0.039} & +0.025 & Abstain \\
+9B & Merge strength & +0.131 & +0.031 & \textbf{+0.235} & Abstain \\
+\bottomrule
+\end{tabular*}

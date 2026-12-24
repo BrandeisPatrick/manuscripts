@@ -1,0 +1,16 @@
+\section{Can we identify a known intervention at another model size?}
+\label{sec:recovery}
+
+Suppose we have replies from two models with two billion parameters (2B). We know that one of three interventions separates them. Can we tell which one by seeing how the same interventions changed 4B and 9B models?
+
+\lead{Three candidate changes.} We use the Qwen3.5 checkpoints of \citet{dn} and our own reconstructions of two weight merges. \emph{Distillation} compares a parent with a student trained for 80 updates using feedback from math, code and instruction teachers. \emph{Teacher weights} compares that student with one that adapts the weight of the feedback by domain. \emph{Merge strength} compares the mean of the teachers with a model that adds all three teacher changes to the parent. These are directed comparisons between specific endpoints. Both students use distillation.
+
+\lead{A score from the replies alone.} For each of 96 problems we asked each model to solve it, write reusable Python code and rewrite it without solving it. We used two wordings per task. We describe the first 128 characters of each reply with exact prefixes and short text and structural patterns. We subtract the average across tasks, then measure the change from one model to the other. We compare that change with each reference by taking inner products across opposite wordings of the same task and averaging over tasks and problems. Positive scores indicate changes in a common direction. Their magnitude also depends on how much each model changed (Appendix~\ref{app:features}).
+
+\tableart{recovery}{\textbf{The highest score identifies five of nine known changes.} Each column of scores uses a different intervention as its reference, averaged over the other two sizes. Bold marks the highest score in each row. The last column requires a positive score and separation from both alternatives.}
+
+\lead{When should we name a method?} We require the lower bounds for the leading score and both its paired advantages to exceed zero. We use nominal 95\% problem bootstrap intervals adjusted for three scores and three differences per row. The rule abstains on eight changes. It also abstains when we compare two sets of draws from the same parent at each size. Its only decision is wrong. For the 2B distilled student, the merge reference leads the distillation reference by $+0.193$ $[0.015,0.385]$.
+
+All three top choices at 9B are correct, compared with one at each smaller size. Normalizing by vector length preserves all nine top choices but leaves no decisions. Adjusting jointly over all nine changes also leaves none. Removing heading marks gives four correct top choices and retains the one mistaken decision (Appendix~\ref{app:features}).
+
+\lead{Scope of the check.} We devised this test after seeing the Opus scores. Each size is excluded from its own references. The nine comparisons share checkpoints and questions, so they give little evidence about performance on a new model family or training run. The intervals measure variation across problems. They cannot tell us how often the rule would misidentify a method after retraining.

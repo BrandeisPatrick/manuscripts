@@ -82,11 +82,15 @@ def build():
 
         v = ", ".join(one(k.strip()) for k in x[3].split(","))
         if x[2]:
-            v += ", " + x[2]
+            if x[1] == "t":
+                v = v.replace(")](", ", " + x[2] + ")](", 1)
+            else:
+                v += ", " + x[2]
         return "(" + v + ")" if x[1] == "p" else v
 
     def clean(s):
         s = s.replace("~", " ").replace(r"\%", "%").replace("--", "–")
+        s = s.replace(r"\#", "#").replace(r"\_", "_")
         for k, v in aliases.items():
             s = s.replace("\\" + k, v)
         s = re.sub(r"\\cite([tp])(?:\[\]\[([^\]]*)\])?\{([^}]+)\}", cite, s)
@@ -101,7 +105,12 @@ def build():
                 m[1].replace(r"\min_{h\leq i}", "min(h ≤ i) ").replace(r"\min(", "min(")
             )
             for a, b in [
+                ("1.9^4", "1.9⁴"),
                 (r"\lambda", "λ"),
+                (r"\to", "→"),
+                (r"\times", "×"),
+                (r"\cdot", "·"),
+                (r"\Delta", "Δ"),
                 (r"\geq", "≥"),
                 (r"\leq", "≤"),
                 (r"\delta", "δ"),
@@ -114,6 +123,7 @@ def build():
             ]:
                 expr = expr.replace(a, b)
             expr = expr.replace(r"\varepsilon_*", "εₘᵢₙ").replace("ε*", "εₘᵢₙ")
+            expr = expr.replace("_{ts}", "ₜₛ")
             expr = re.sub(
                 r"_\{([ihj]+)\}",
                 lambda z: z[1].translate(str.maketrans("ihj", "ᵢₕⱼ")),
@@ -140,7 +150,12 @@ def build():
             return "| " + " | ".join(xs) + " |"
 
         result = [row(table["header"]), row(["---"] * len(table["header"]))]
-        result.extend(row(vals) for vals in table["rows"])
+        for values in table["rows"]:
+            cells = values.copy()
+            if ident == "recovery":
+                best = max(range(2, 5), key=lambda j: float(cells[j].replace("−", "-")))
+                cells[best] = "**" + cells[best] + "**"
+            result.append(row(cells))
 
         def link(file):
             f = file if file.endswith(".gz") else file + ".csv"
@@ -164,7 +179,7 @@ def build():
         "# " + title,
         "OpenBench · Working paper · December 2026 · [PDF](../paper.pdf) · [Data and code]("
         + aliases["study"]
-        + "/penalty)",
+        + "/alignment)",
         "## Abstract",
     ]
     for i, lines in enumerate(pages):

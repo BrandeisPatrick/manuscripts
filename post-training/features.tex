@@ -1,0 +1,24 @@
+\section{Comparing the directions of two changes}
+\label{app:features}
+
+\lead{Data.} The \href{\study/replication}{open-model collection} and the \href{\study/shift}{initial Opus collection} share 96 problems, with 24 each on discrete problems, rates, geometry and short records. Each task has two specifications. For instance, one rewrite requests a title and question, the other two sentences without a heading. Within each topic, the four possible pairs of instruction placements before or after the problem each occur six times. We matched user messages and placements exactly.
+
+At each size the Label student receives 80 updates of on-policy distillation. Label assigns the math, code or instruction teacher by prompt domain. The adaptive student changes the weight of that feedback at the same update count \citep{dn}. The mean merge averages the three teachers' parameters. The sum merge adds the three teacher-minus-parent differences to the parent. The parent comparison includes all effects of that run, including exposure to its prompts.
+
+The 576 user messages give 34,560 Qwen replies across 15 endpoints with four draws each, and 6,912 Opus replies across six releases with two draws each. Qwen used a 64-token cap, thinking off, temperature 0.6 and top-$p$ 0.95. Opus used a 512-token cap, low effort and adaptive thinking except on 4.5, where it was disabled. Templates and decoding differ between families.
+
+\lead{Opening features.} Normalize Unicode with NFKC, trim and retain up to 128 characters. The \href{\sources/evidence/routing/features.py}{original kernel} averages three inner products. For the first two, fold case, replace digit runs with a number sign and collapse whitespace. The first view averages exact matches at 1, 4, 12 and 32 characters. The second uses cosine similarity of character trigram counts. The third uses trigram cosine after replacing words by capitalization classes, digits by a common symbol and whitespace by a space or newline. The trigrams include boundary padding.
+
+\lead{Signed comparison.} Let $x$ denote the feature vector for that kernel, averaged over draws. Within a problem and wording, subtract the mean of the three tasks. For each task $t$ and wording $s$, take the change from earlier to later Opus and the specified change in Qwen, denoted $O_{ts}$ and $Q_{ts}$ respectively. Average the Qwen changes over the three sizes. For each problem, compare changes across the two wordings.
+%alt Score per problem = 50 times the average over tasks and wordings of the inner product between the Opus change and the Qwen change on the other wording.
+\[
+  A = \frac{50}{6}\sum_{t=1}^3\sum_{s=0}^1
+        \langle O_{ts},Q_{t,1-s}\rangle .
+\]
+We average over problems. Crossing wordings rewards changes that recur across specifications. Reversing one change reverses the sign. Replacing $Q$ with $O$ gives our earlier Opus shift measure. The factor 50 preserves its arbitrary scale. A score is not a probability.
+
+\lead{Identification.} In Table~\ref{tab:recovery}, replace $O$ with the target Qwen change and average $Q$ over the other two sizes. For an unchanged target, subtract draws 1--2 from draws 3--4 of the parent, using the mean of each pair. We use the resampling scheme in Appendix~\ref{app:checks} with percentiles $0.025/6$ and $1-0.025/6$ for the three scores and three paired differences per target. The \href{\sources/alignment/results/identification.csv}{main rule} treats targets separately. In a follow-up \href{\sources/alignment/results/joint.csv}{adjustment over 54 comparisons}, the 2B merge lead has interval $[-0.022,0.438]$. Recomputing \href{\sources/alignment/results/rule_sensitivity.csv}{cosines} within each resample gives $+0.038$ $[-0.003,0.080]$ for that lead under the six-comparison rule. All five Opus decisions remain abstentions under cosine and marker removal.
+
+\tableart{reference}{\textbf{The open interventions vary in repeatability.} Across sizes averages the three pairs of sizes under the same intervention. Split draws compares the first two draws with the last two within size, then averages sizes. Both use the same score and pointwise 95\% problem bootstrap intervals.}
+
+All five intervals include zero when we compare unchanged Qwen parent draw halves against each Opus update. Teacher reweighting is hard to detect even within Qwen.

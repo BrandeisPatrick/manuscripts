@@ -1,31 +1,34 @@
-# Can Black-Box Tests Distinguish Post-Training from Output Filtering?
+# Can a Change in Model Behavior Identify a Post-Training Method?
 
-[Read the paper](paper.pdf) · [Reflowable text and figure values](generated/paper.md) · [OpenBench experiments](https://github.com/BrandeisPatrick/openbench/tree/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments)
+[Read the PDF](paper.pdf) · [Reflowable text and figure values](generated/paper.md) · [OpenBench experiments](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments)
 
 **OpenBench working paper · December 2026**
 
-A change in behavior can point to a training objective even when several procedures could have produced the same measurements. We study which explanations can be ruled out using numerical summaries of model replies.
+**We have not recovered the training recipe of any Opus release.** On 96 problems, we used two Qwen3.5 sizes to identify changes at the third. Choosing the closest match among three interventions got five of nine cases right. Requiring clear separation from the other two gave one decision. It mistook distillation for merging. That rule abstained on all five Claude Opus updates. Normalizing the similarity score or adjusting for all nine Qwen cases together left no open-model decisions.
 
-* **A known reward.** Abstention sorts five math specialists by the penalty for a wrong answer. A single population of fixed answers can match the reported rates and conditional summaries by changing only what it withholds. Counting malformed answers separately requires 13 exceptions in 40,608 slots. These are constructed counts compatible with published tables.
-* **A second training study.** In one six-setting sweep, abstention rises in all 15 pairwise comparisons. Correct answers also increase at one step. At the printed rates, filtering alone leaves at least 8% of the population unexplained.
-* **Frontier releases.** Even allowing all missing function markers to fall anywhere, the empirical distributions pooled over 96 problems differ by 21.9–24.2 points between Opus 4.8 and 5. Matching only identical prompts raises the minimum to 195 of 384 replies and amplifies sampling noise. On a different 48 problems, asking for code first puts both releases at the ceiling. These tests leave the underlying training method unresolved.
+Opus 5 to 5.5 resembled a change from a Qwen parent to its distilled student in how replies began. The advantage over a stronger weight merge was +0.040 with a nominal adjusted interval of [−0.039, +0.118]. Removing heading marks reduced the distillation score from +0.069 to −0.003. This is an exploratory comparison. We devised the held-out size check after seeing the Opus scores.
+
+The paper also gives exact tests of two possible explanations for changes in behavior. How well could a fixed pool of answers reproduce the observed outcomes by withholding answers or by cutting off text? On MATH, separating format errors from other mistakes requires at least 13 exceptions among 40,608 attempts. On a separate set of 96 coding problems, even the best pairing of Opus 4.8 and 5 replies leaves at least 84 of 384 in different position bins after allowing for truncation.
 
 ## Reading guide
 
 | Pages | Question |
 |---|---|
-| 1–2 | When does ranking rewards succeed, and when does recovering one cost fail? |
-| 3–5 | Can a filter reproduce the observations? How many exceptions does it need? |
-| 6–7 | Which comparisons survive arbitrary loss of a response suffix? |
-| 8 | What can developers do without knowing a private training recipe? |
-| 9–14 | Sources, proofs, reproducing the construction and sensitivity to sampling |
-| 15–16 | How well do labels transfer across open models, teachers and starting checkpoints? |
+| 1–3 | Can we identify known Qwen changes, and which Opus updates look similar? |
+| 4–7 | Can we infer a reward from abstention? How many answers must change for a filter to fit? |
+| 8–9 | Can truncation account for the position of a Python function marker? |
+| 10 | What can a developer decide without knowing the training procedure? |
+| 11–16 | References, reward data, proofs, calibration and sampling checks |
+| 17–18 | Cross-family score, controls, marker removal and sensitivity to wording and size |
+| 19–20 | How well do training labels transfer across open models and starting checkpoints? |
 
 ## Evidence
 
-The analysis uses the published training experiments of [Mohamadi, Wang and Li](https://arxiv.org/abs/2511.11500v3) and [Jha et al.](https://arxiv.org/abs/2601.20126v1). OpenBench provides the [inverse reward tests and synthetic example](https://github.com/BrandeisPatrick/openbench/tree/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty), the [response truncation tests](https://github.com/BrandeisPatrick/openbench/tree/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/censoring) and [training-domain controls](https://github.com/BrandeisPatrick/openbench/tree/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/objectives). Opus measurements are numerical indicators from three existing collections. No new model inference was required. All analyses are retrospective.
+The [cross-family comparison](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment) uses archived replies to the [initial 96 problems](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/replication). The code-position analysis also uses the [matched 96](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/confirm) and [48 additional problems](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/delivery). The main analysis compares opposite wordings. The [size and update decisions](https://github.com/BrandeisPatrick/openbench/blob/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment/results/identification.csv) use the same three candidates throughout. Removing heading markers and pairing different problems are post hoc checks. The public record contains numerical inputs and code for reproducing the tables. Reconstructing measurements from text requires the private response archives. No new model calls were made.
 
-The open-model supplement uses [X. Li et al.](https://arxiv.org/abs/2609.35347v1) and other documented interventions. Their [question-level evaluation files](https://github.com/LiXin97/DN-MOPD/tree/7a973203a765f6d54ec6e5457debd5015f90b667/reproduce) were adapted to anonymous success counts, token totals and limit hits under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [previous edition](https://github.com/BrandeisPatrick/manuscripts/blob/e121a61e3bbb2a7dacbb4088f314c2272fe3c015/post-training/paper.pdf) gives the full teacher-weighting study. Its [source](https://github.com/BrandeisPatrick/manuscripts/tree/e121a61e3bbb2a7dacbb4088f314c2272fe3c015/post-training) remains available. A [separate paper](../openbench/paper.pdf) studies code extraction.
+The [reward analysis](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/penalty) uses the published training experiments of [Mohamadi, Wang and Li](https://arxiv.org/abs/2511.11500v3) and [Jha et al.](https://arxiv.org/abs/2601.20126v1). The [truncation analysis](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/censoring) uses OpenBench records. The [training-domain controls](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/objectives) and [weighting controls](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/identify) use documented open-model studies.
+
+The open-model supplement uses [X. Li et al.](https://arxiv.org/abs/2609.35347v1) and other documented interventions. Their [question-level evaluation files](https://github.com/LiXin97/DN-MOPD/tree/7a973203a765f6d54ec6e5457debd5015f90b667/reproduce) were adapted to anonymous success counts, token totals and limit hits under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [earlier weighting paper](https://github.com/BrandeisPatrick/manuscripts/blob/e121a61e3bbb2a7dacbb4088f314c2272fe3c015/post-training/paper.pdf) gives the full teacher-weighting study. Its [source](https://github.com/BrandeisPatrick/manuscripts/tree/e121a61e3bbb2a7dacbb4088f314c2272fe3c015/post-training) remains available. The [previous edition](https://github.com/BrandeisPatrick/manuscripts/blob/c31c74c499bb58488354ee08fb0fb1269d5e4809/post-training/paper.pdf) centers on filtering. A [separate paper](../openbench/paper.pdf) studies code extraction.
 
 ## Build
 
@@ -39,11 +42,11 @@ To verify the data and regenerate every exhibit, use a fresh Python 3.12 environ
 
 ```sh
 git clone https://github.com/BrandeisPatrick/openbench.git ../../openbench-paper
-git -C ../../openbench-paper checkout --detach e46664a77b2950ec56ba2b7ba261fa0162bbcf19
+git -C ../../openbench-paper checkout --detach 5c3ce959a5f31142f150f4f6dc405d497dcc718b
 python -m pip install numpy==2.3.5 reportlab==4.4.10
 python exhibits.py ../../openbench-paper
 python edition.py
 tectonic --keep-intermediates paper.tex
 ```
 
-The script runs the four relevant offline analyses, records [hashes of 115 input files](generated/inputs.json) at the specified revision and produces four vector figures and fourteen tables. The [exhibit values](generated/tables.json) also supply the text edition. No API key, model download or original response text is needed.
+The script runs the six relevant offline analyses, records [hashes of 136 input files](generated/inputs.json) at the specified revision and produces six vector figures and seventeen tables. The [exhibit values](generated/tables.json) also supply the text edition. No API key, model download or original response text is needed.

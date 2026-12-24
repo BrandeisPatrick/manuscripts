@@ -1,6 +1,21 @@
 {
-  "experiment": "e46664a77b2950ec56ba2b7ba261fa0162bbcf19",
+  "experiment": "5c3ce959a5f31142f150f4f6dc405d497dcc718b",
   "sha256": {
+    "alignment/checks.csv": "620c72027671aaa30bc607deebf713abbf06135012b3985f19915a21221b1116",
+    "alignment/components.csv": "b72b3d933ecc7ec257340208abca9f967890f3d18e27bfd0fd37d5791ef6209e",
+    "alignment/controls.csv": "95155189c6ed34acae92d16f564b3c5a5b8ee0ff87073b1e3a557c971cd01b5f",
+    "alignment/gaps.csv": "848982b3b5846cb2f7eda762f6d6b721960ecd55bf18fe15962819121d5f2288",
+    "alignment/headings.csv": "461aa7a0d58d15663617ffd606ac04c9e58f226a46658eacb6a367f1afd67edf",
+    "alignment/heldout.csv.gz": "c335835871251b8eaeb9791edca62ed0a32a8f43193a9470a044c5a867e77b67",
+    "alignment/identification.csv": "af2f8f08e77bda5509a305a1855ea497da8565614a8f5f2f9040f0c49102ebe1",
+    "alignment/inputs.json": "82ecb3a18241d5daf7c5affd614424db4e11acb578457c858f2a1ae01e53ef46",
+    "alignment/intervals.csv": "78c4b03d095d252c2811c9c1e34d36da21db66c261bbb847d8a5266d9e81e024",
+    "alignment/joint.csv": "013ca14041ab4e1b5d4bc2255f6f7c4ae675179c6436f3de128868003d2387f9",
+    "alignment/pairing.csv": "32e73cad7f076134925228f023d60a339ea1a69a29c81b002a4d61986be51838",
+    "alignment/placement.csv": "629e03ccaccf530a86786bd74cb4cad10a6b25f1b7dff10c88b85794ead7730d",
+    "alignment/rates.csv": "dd49d9f64f96b71e395ed8399d8110c1ebba02e1f2a9a2b9690619379bf937ce",
+    "alignment/rule_sensitivity.csv": "833795040f8a8bc1f2801c91b97acd6824cb805fbd7a343014176c28f52f5c65",
+    "alignment/scores.csv.gz": "02eaf3e80c911e6c6fb8a27affb5855fe76dd7038f8545a45322794a51d0a99b",
     "censoring/agreement.csv": "6b1407f7aa1ceea4dabf9af08cc0c253d26725293a23321df76b4a414d9e7394",
     "censoring/events.csv": "29d2aa5cddf5b409fc9cd0145a3fbcb4bad98e9de54b2513fc0becb6a875472d",
     "censoring/fence.csv": "79f35dd712b1dfc7c63756da294f58513db6052c74721d9fea2ff3e6d1499797",
@@ -115,6 +130,12 @@
     "penalty/synthetic_replay.csv": "45d33447d68cedf5b2014a92d894d3b445d21cb627d0aab585f706018440f297",
     "penalty/transfer.csv": "dbec8ea660f78cff3291fe6f344028e9da9de159edcdd888b51fb21851088393",
     "penalty/transfer_summary.csv": "dd95aeea6c1de52aaf6d71c06adcc7151769918066b3b3cc23b1927c622f4b6a",
-    "penalty/tuning.csv": "cd83d94c91f16866dcd922dbb11b187155997b8ebe9c123ad986a0c8564a8442"
+    "penalty/tuning.csv": "cd83d94c91f16866dcd922dbb11b187155997b8ebe9c123ad986a0c8564a8442",
+    "shift/opus_decision.json": "fa44005223215a06ead89a990652485e9ffe36d8698d91ad0d0b9c5e50bd14b7",
+    "shift/opus_features.csv.gz": "1edbfa1aa4e1b4d5bc7216d690bd155b46ef8530997ee62fd7821986c526f8d8",
+    "shift/opus_inputs.json": "861e8d43f4c9e41735b65b9f34b840157e5f2cd5958a45feec44457a9f72f50a",
+    "shift/opus_intervals.csv": "c541ab10aff339241b0f2188c9a94d91aef5261790e3c4913288be09c1ea9153",
+    "shift/opus_items.csv.gz": "fae8ea97edf5612562cc2efb08a493206934bb7027bcc023bc6fc1ba2775a73e",
+    "shift/opus_observed.csv": "b8f24b51e30dd491fd767309405d04a427a8a8779296195c9cdfc540963fe87f"
   }
 }

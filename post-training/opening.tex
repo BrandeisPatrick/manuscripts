@@ -1,10 +1,10 @@
 \section{Introduction}
 \label{sec:intro}
 
-A team can penalize wrong answers more heavily in training. It can also keep one model fixed and suppress answers below a confidence cutoff. \citet{rh} show that the two approaches share an ideal decision boundary. Can an observer distinguish them in actual output data?
+Asked to write a Python function, Opus 5 began 373 of 384 replies with a heading-style prefix such as \texttt{\#\# Solution}. Opus 5.5 did so 49 times. Distilled Qwen3.5 students also used fewer such prefixes than their parents. How much evidence does this give us about the Opus training recipe?
 
-\plotart{ordering}{\textbf{Abstention rises under both interventions.} Circles show five separately trained MATH specialists. Diamonds show five cutoffs on one confidence model. Each setting uses 2,538 problems with 16 draws each \citep[][Tables 4 and 6]{rh}. The printed rates order all ten pairs in each series. Recomputing abstention from the other two rounded rates ties one pair on the fixed model.}
+\plotart{headings}{\textbf{The same formatting change follows different interventions.} A. Each Qwen endpoint pools 2,304 coding replies across three sizes. The prefix also occurs in Python comments. B. We compared changes in how replies begin across solving, coding and rewriting. Removing initial heading marks after inspecting the results left the words intact. Whiskers show nominal 95\% problem bootstrap intervals adjusted for 15 comparisons per analysis.}
 
-The two series differ. An observer could distinguish these particular systems. A harder question is whether \emph{any} fixed set of possible answers could produce the specialist results. We give an exact test, construct a population that passes it and show which additional measurement breaks the match.
+Combining three specialists' weights without training on their answers produces a similar pattern. A useful fingerprint must distinguish these interventions when they favor the same behavior.
 
-This distinction also matters when comparing model releases. An observer who can rule out a proposed filtering rule can narrow the search even without access to weights. We apply the same reasoning to a different way of hiding content, truncating a reply before the code appears.
+We test the distinction on open models in Section~\ref{sec:recovery} and compare those changes with Opus in Section~\ref{sec:alignment}. When several methods predict the same behavior, which explanations can the observations exclude? We ask whether one pool of answers could explain the changes if a service withheld entire replies (Sections~\ref{sec:cost}--\ref{sec:warm}) or cut off their endings (Sections~\ref{sec:opus}--\ref{sec:controls}).

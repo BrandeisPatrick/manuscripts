@@ -5,7 +5,7 @@ The calculation in Section~\ref{sec:opus} could pair an early marker on a math p
 
 \tableart{conditioning}{\textbf{Matching by prompt raises the minimum disagreement, even within a release.} Pooled and Within show the range of minimum mismatch counts over completions, out of 384 replies per arm. Repeat compares the two draws of the earlier release on 192 prompts. Score is the agreement contrast below, multiplied by 100. The last two columns give nominal simultaneous 95\% lower limits in points for average within-prompt total variation.}
 
-For 4.8 and 5 the minimum rises from 84 to 195. But two draws of 4.8 alone disagree on 72 of 192 prompts. With so few draws, empirical histograms can differ substantially by chance. The two counts use different denominators, so their difference cannot measure the effect of the release.
+For 4.8 and 5 the minimum rises from 84 to 195. For two draws of 4.8 alone, the minimum rises from 20 of 192 when pooled to 72 of 192 when matched by prompt. With so few draws, empirical histograms can differ substantially by chance. The two counts use different denominators, so their difference cannot measure the effect of the release.
 
 \lead{Use repeats to measure agreement.} For one prompt, let $A_1,A_2$ and $B_1,B_2$ be independent draws of the full position bin from the respective release distributions $p$ and $q$. Include the no-marker category. With $I$ the indicator function, average agreement within releases and subtract agreement between releases.
 %alt S is half the sum of the two within-release match indicators minus one quarter of the sum of the four between-release match indicators.
@@ -13,7 +13,7 @@ For 4.8 and 5 the minimum rises from 84 to 195. But two draws of 4.8 alone disag
  S=\tfrac{1}{2}\bigl(I\{A_1=A_2\}+I\{B_1=B_2\}\bigr)
        -\tfrac14\sum_{r=1}^{2}\sum_{s=1}^{2}I\{A_r=B_s\}.
 \]
-This is half an unbiased squared maximum mean discrepancy statistic with the equality kernel \citep{mmd}. Under independent draws, expected within-release agreement equals the average sum of squared probabilities. Expected cross-release agreement is their inner product. Hence
+This is half an unbiased squared maximum mean discrepancy statistic with the equality kernel \citep{mmd}. Under independent draws, expected within-release agreement equals the average sum of squared probabilities. Expected cross-release agreement is their inner product. Subtracting gives the following bound.
 %alt The expected score is half the sum of squared differences in bin probabilities. It cannot exceed the total variation on that prompt.
 \[
    \mathbb E S = \tfrac12\sum_j (p_j-q_j)^2

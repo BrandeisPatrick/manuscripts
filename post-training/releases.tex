@@ -1,13 +1,13 @@
 \section{Could truncation explain a change between Opus releases?}
 \label{sec:opus}
 
-Both tests rely on the same restriction. A filter may hide an answer, but it must preserve the labels of answers it shows. On a closed service, we can use this restriction without knowing any candidate rewards. Could the observed replies be reconciled with identical empirical distributions of function position before truncation? Each release may independently erase any suffix or hide an entire reply, even after inspecting its content.
+In Section~\ref{sec:alignment}, removing heading markers changed the evidence for a behavioral match. We now ask how much a service could hide by cutting off a reply. Once a Python function definition appears, removing text after it cannot change its position. Could the observed replies be reconciled with identical empirical distributions of function position before truncation? Each release may independently erase any suffix or hide an entire reply, even after inspecting its content.
 
-We reanalyze \href{\study/confirm}{existing OpenBench measurements} on 96 quantitative coding problems, with two instructions and two draws per instruction per release. Each request had a 512-token limit. We record the position of the first definition marker through its opening parenthesis. Once that marker is visible, extending the reply cannot move it. We let every unseen marker, even in a refusal or a normally completed reply, fall in any bin or never appear.
+We reanalyze \href{\study/confirm}{existing OpenBench measurements} on a separate set of 96 problems, the matched panel. It uses two coding instructions and two draws per instruction per release. Each request had a 512-token limit. We record the position of the first definition marker through its opening parenthesis. Once that marker is visible, extending the reply cannot move it. We let every unseen marker, even in a refusal or a normally completed reply, fall in any bin or never appear.
 
 \tableart{markers}{\textbf{The early decline persists among visible definitions.} Counts on the matched panel, 384 replies per release. Bins refer to character positions in trimmed text. A marker need not be a complete function. Unknown includes every reply without a visible marker.}
 
-\lead{Proposition 2.} Let $p_j,q_j$ be the fractions of all replies with a visible marker in bin $j$ on each release. Include the absence of a marker as an additional possibility when allocating unknown mass. The smallest and largest total variation distances compatible with these observations are
+\lead{Proposition 2.} Let $p_j,q_j$ be the fractions of all replies with a visible marker in bin $j$ on each release. Include the absence of a marker as an additional possibility when allocating unknown mass. The following bounds give the smallest and largest compatible total variation distances.
 %alt The smallest distance is the positive part of the sum of the larger observed rates per bin minus one. The largest is one minus the sum of the smaller observed rates.
 \[
  L=\max\{0,\sum_j\max(p_j,q_j)-1\},\qquad
@@ -15,10 +15,10 @@ We reanalyze \href{\study/confirm}{existing OpenBench measurements} on 96 quanti
 \]
 Total variation is the smallest fraction of outcomes that must differ under any pairing of two distributions. We compare distributions over the same mixture of prompts. A match after pooling could hide opposite changes on individual prompts.
 
-The lower endpoint measures how much the combined requirements exceed one unit of probability. The upper endpoint removes the overlap already unavoidable. Both are attainable (Appendix~\ref{app:inference}).
+The lower endpoint measures how much the combined requirements exceed one unit of probability. The upper endpoint removes the overlap already unavoidable. Both are attainable given just the bin counts and unrestricted allocation of unknowns (Appendix~\ref{app:inference}).
 
-\lead{Example.} For Opus 4.8 and 5 the larger counts in the four bins are 105, 112, 234 and 17. Together they require 468 slots, but a common distribution has only 384. All nine unknowns on Opus 5 were refusals with no visible text. Even assigning them favorably leaves a discrepancy of 84/384, or 21.9 points. The upper endpoint is 24.2. This range concerns the coarse empirical distribution. It does not pair draws across releases.
+\lead{Example.} For Opus 4.8 and 5 the larger counts in the four bins are 105, 112, 234 and 17. Together they require 468 slots, but a common distribution has only 384. All nine unknowns on Opus 5 were refusals with no visible text. Even assigning them favorably leaves a discrepancy of 84/384, or 21.9 points. The upper endpoint is 24.2. This range concerns pooled empirical distributions. The pairing is hypothetical.
 
-This calculation relaxes the first test in two ways. Either release can hide more answers, and it can hide them selectively without following a score threshold. The relaxation is useful because a release name supplies no natural ordering of cutoffs.
+Unlike the threshold model in Section~\ref{sec:bound}, this test allows either release to hide more answers and to do so selectively. A release name supplies no natural ordering of cutoffs.
 
 Truncation alone cannot reconcile the two empirical distributions. Independent samples from the same generator can differ even without truncation. To learn about that generator we need sampling assumptions, which we examine next.

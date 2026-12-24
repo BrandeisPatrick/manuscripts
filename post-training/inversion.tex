@@ -1,20 +1,20 @@
-\section{What can an observer recover about the reward?}
+\section{Ranking error penalties and identifying a single cost}
 \label{sec:cost}
 
-\citet{rh} evaluate a correct answer at one point, a mistake at $-\lambda$ and abstention at zero. Their training rule adds a format penalty of $-0.5\lambda$ for violations. We study the three-outcome evaluation score first. How much of the cost of a mistake can we recover from the fractions correct, wrong and withheld?
+More abstention could reflect a larger training penalty for mistakes or a stricter cutoff at deployment. Can the reported rates distinguish these explanations?
 
-We study five Qwen3.5-4B specialists on MATH, trained at costs 0, 1, 2, 5 and 10. Four Qwen3-1.7B specialists trained at the first four costs appear on both MedMCQA and MedQA. Those two evaluations reuse the same policies. We hide names, prompts, confidence and cost labels from each prediction rule. The models themselves may see the cost in the prompt. Varying a cost can therefore change both training and the request. Our retrospective tests count format errors as wrong, following the authors.
+\citet{rh} score a correct answer at one, a mistake at $-\lambda$ and abstention at zero. Training adds a format penalty. Their five Qwen3.5-4B specialists on MATH have mistake costs 0, 1, 2, 5 and 10. The authors also apply five confidence cutoffs to one fixed model. Higher costs can raise abstention in either setting.
 
-\lead{Order two models.} Choose the one that abstains more as the higher-cost policy. This orders every specialist pair within each evaluation (Table~\ref{tab:inverse}). Sorting gives all labels if each candidate cost occurs exactly once and its value is known in advance. The ten MATH pairs reuse five policies.
+\plotart{ordering}{\textbf{Abstention rises with both training penalties and deployment cutoffs.} Each setting uses 2,538 problems with 16 draws each \citep[][Tables 4 and 6]{rh}. The printed rates order all ten pairs in each series. Recomputing abstention from rounded correct and wrong rates ties one pair on the fixed model.}
 
-\tableart{inverse}{\textbf{Exact ordering does not ensure a unique reward.} Ordered counts pairs ranked by residual abstention. Own cost counts rows optimal at their assigned cost. Only own requires that this be the only compatible grid value. Slack 1 allows one point of regret per 100 attempts in the same test. The fixed model has deployment costs only.}
+\lead{Rank a pair.} The model that abstains more has the higher training cost in every specialist pair. The ten MATH pairs reuse five policies. MedMCQA and MedQA reuse four Qwen3-1.7B specialists trained at the first four costs. Prompts can name the cost. Our rules see only the rates of correct, wrong and withheld answers.
 
-\lead{Identify one model.} Assign the label of the closest reference in squared distance across the three rates. Ties receive no credit. On the four shared costs, MATH references identify two of four MedMCQA policies. Reversing the direction gives one of four. Yet the five MATH references correctly identify four of five \emph{cutoffs} on the fixed model in Figure~\ref{fig:ordering}. The prediction can succeed even when no weight has changed.
+\tableart{inverse}{\textbf{Ranking does not guarantee a unique reward.} Ordered uses residual abstention. Own cost counts models optimal at their assigned cost. Only own requires that no other tested cost fits. Slack 1 permits one point of regret per 100 attempts. For the fixed model, recomputation from rounded rates ties costs 2 and 5.}
 
-\lead{Infer a set of costs.} Suppose a policy maximizes terminal utility among the observed alternatives, including always abstaining. Let $C_i$ and $W_i$ denote correct and wrong answers per 100 attempts. Find every cost at which policy $i$ would be optimal.
-%alt The feasible costs are all nonnegative λ for which Cᵢ − λWᵢ is at least zero and at least Cⱼ − λWⱼ for every alternative j.
+\lead{Identify a single cost.} Suppose a model maximizes terminal utility among the observed policies, including always abstaining. With $C_i,W_i$ correct and wrong per 100 attempts, we seek all costs at which model $i$ is optimal.
+%alt The feasible set Iᵢ consists of all nonnegative λ for which Cᵢ − λWᵢ is at least zero and at least Cⱼ − λWⱼ for every alternative j.
 \[
   I_i = \{\,\lambda\geq 0 : C_i-\lambda W_i \geq
           \max(0,\max_j\{C_j-\lambda W_j\})\,\}.
 \]
-The MATH policy trained at 1 is optimal at 1, 2 and 5. The policy trained at 2 is never optimal on this menu. As a sensitivity check, charging another half error per reported format failure lowers the cost-2 regret from 1.43 to 1.33 points and the cost-5 regret from 0.70 to 0.175. The \href{\sources/penalty/results/format_cost.csv}{compatible grid values} stay the same. An empty interval challenges exact optimality, which imperfect training and noisy evaluation can both violate. Appendix~\ref{app:data} gives the specialist intervals.
+Only two MATH models single out their own cost among the five tested values. The model trained at 1 wins at 1, 2 and 5. The model trained at 2 never wins. An empty set calls exact optimality into question. Noisy evaluation and imperfect training can both violate it. Appendix~\ref{app:data} examines rounding, format costs and transfer.

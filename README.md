@@ -2,13 +2,13 @@
 
 Working papers with typeset and reflowable editions, source files and links to the experiments.
 
-### [Can Black-Box Tests Distinguish Post-Training from Output Filtering?](post-training/paper.pdf)
+### [Can a Change in Model Behavior Identify a Post-Training Method?](post-training/paper.pdf)
 
 **OpenBench · Working paper · December 2026**
 
-Abstention ranks all ten pairs of five math models by the training penalty for mistakes. One fixed set of possible answers can reproduce the main summaries. Distinguishing format errors forces just 13 exceptions in 40,608 slots. We also bound what truncation alone can explain about differences between Opus releases.
+Can we identify a post-training method from model replies? Across three Qwen3.5 sizes, the closest behavioral match identified five of nine known changes. Requiring a clear lead over alternatives produced one wrong attribution and eight abstentions. The rule abstained on all five Claude Opus updates. The paper also tests how far filtering alone can explain changes in behavior.
 
-[PDF](post-training/paper.pdf) · [Reflowable text](post-training/generated/paper.md) · [Reading guide and reproduction](post-training/) · [Data and code](https://github.com/BrandeisPatrick/openbench/tree/e46664a77b2950ec56ba2b7ba261fa0162bbcf19/experiments/penalty)
+[PDF](post-training/paper.pdf) · [Reflowable text](post-training/generated/paper.md) · [Reading guide and reproduction](post-training/) · [Data and code](https://github.com/BrandeisPatrick/openbench/tree/5c3ce959a5f31142f150f4f6dc405d497dcc718b/experiments/alignment)
 
 ### [Which Code Block Counts? Comparing Claude Opus 4.8 and 5](openbench/paper.pdf)
 

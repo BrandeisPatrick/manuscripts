@@ -1,4 +1,338 @@
 {
+  "headings": {
+    "source": [
+      "alignment/rates",
+      "alignment/intervals"
+    ],
+    "header": [
+      "Panel",
+      "Contrast",
+      "N per endpoint or problems",
+      "Before",
+      "After",
+      "Before (%)",
+      "After (%)",
+      "Score",
+      "Interval"
+    ],
+    "rows": [
+      [
+        "A",
+        "Opus 5 to 5.5",
+        "384",
+        "373",
+        "49",
+        "97.1",
+        "12.8",
+        "–",
+        "–"
+      ],
+      [
+        "A",
+        "Qwen distillation",
+        "2304",
+        "324",
+        "121",
+        "14.1",
+        "5.3",
+        "–",
+        "–"
+      ],
+      [
+        "A",
+        "Stronger merge",
+        "2304",
+        "171",
+        "21",
+        "7.4",
+        "0.9",
+        "–",
+        "–"
+      ],
+      [
+        "B",
+        "Original",
+        "96 problems",
+        "–",
+        "–",
+        "–",
+        "–",
+        "+0.069",
+        "[0.006, 0.126]"
+      ],
+      [
+        "B",
+        "Remove #",
+        "96 problems",
+        "–",
+        "–",
+        "–",
+        "–",
+        "−0.003",
+        "[−0.070, 0.060]"
+      ]
+    ]
+  },
+  "recovery": {
+    "source": [
+      "alignment/identification",
+      "alignment/joint",
+      "alignment/rule_sensitivity"
+    ],
+    "header": [
+      "Size",
+      "Known change",
+      "Distillation",
+      "Teacher weights",
+      "Merge strength",
+      "Decision"
+    ],
+    "rows": [
+      [
+        "2B",
+        "Distillation",
+        "+0.067",
+        "+0.046",
+        "+0.259",
+        "Merge strength"
+      ],
+      [
+        "2B",
+        "Teacher weights",
+        "+0.009",
+        "+0.016",
+        "−0.061",
+        "Abstain"
+      ],
+      [
+        "2B",
+        "Merge strength",
+        "+0.071",
+        "+0.015",
+        "+0.031",
+        "Abstain"
+      ],
+      [
+        "4B",
+        "Distillation",
+        "+0.125",
+        "−0.007",
+        "+0.073",
+        "Abstain"
+      ],
+      [
+        "4B",
+        "Teacher weights",
+        "+0.105",
+        "−0.022",
+        "+0.051",
+        "Abstain"
+      ],
+      [
+        "4B",
+        "Merge strength",
+        "+0.213",
+        "−0.030",
+        "+0.131",
+        "Abstain"
+      ],
+      [
+        "9B",
+        "Distillation",
+        "+0.094",
+        "+0.033",
+        "+0.083",
+        "Abstain"
+      ],
+      [
+        "9B",
+        "Teacher weights",
+        "−0.042",
+        "+0.039",
+        "+0.025",
+        "Abstain"
+      ],
+      [
+        "9B",
+        "Merge strength",
+        "+0.131",
+        "+0.031",
+        "+0.235",
+        "Abstain"
+      ]
+    ]
+  },
+  "directions": {
+    "source": [
+      "alignment/intervals",
+      "alignment/gaps",
+      "alignment/identification"
+    ],
+    "header": [
+      "Opus pair",
+      "Distillation",
+      "Teacher weights",
+      "Merge strength"
+    ],
+    "rows": [
+      [
+        "4.5 to 4.6",
+        "−0.025 [−0.102, 0.045]",
+        "+0.016 [−0.052, 0.088]",
+        "−0.117 [−0.217, −0.020]"
+      ],
+      [
+        "4.6 to 4.7",
+        "−0.011 [−0.100, 0.085]",
+        "+0.067 [−0.002, 0.143]",
+        "−0.199 [−0.320, −0.084]"
+      ],
+      [
+        "4.7 to 4.8",
+        "−0.043 [−0.140, 0.048]",
+        "+0.040 [−0.035, 0.117]",
+        "−0.256 [−0.435, −0.084]"
+      ],
+      [
+        "4.8 to 5",
+        "−0.113 [−0.191, −0.032]",
+        "−0.012 [−0.083, 0.054]",
+        "−0.144 [−0.278, −0.025]"
+      ],
+      [
+        "5 to 5.5",
+        "+0.069 [0.006, 0.126]",
+        "−0.008 [−0.056, 0.043]",
+        "+0.028 [−0.047, 0.097]"
+      ]
+    ]
+  },
+  "sensitivity": {
+    "source": [
+      "alignment/intervals"
+    ],
+    "header": [
+      "Scoring rule",
+      "4.8 → 5",
+      "Interval",
+      "5 → 5.5",
+      "Interval"
+    ],
+    "rows": [
+      [
+        "Original",
+        "−0.113",
+        "[−0.191, −0.032]",
+        "+0.069",
+        "[0.006, 0.126]"
+      ],
+      [
+        "Heading marks removed",
+        "−0.059",
+        "[−0.140, 0.020]",
+        "−0.003",
+        "[−0.070, 0.060]"
+      ],
+      [
+        "Paired difference",
+        "+0.054",
+        "[0.022, 0.086]",
+        "−0.071",
+        "[−0.113, −0.034]"
+      ],
+      [
+        "Omit exact prefixes",
+        "−0.087",
+        "[−0.171, 0.001]",
+        "+0.014",
+        "[−0.062, 0.079]"
+      ],
+      [
+        "First 64 characters",
+        "−0.165",
+        "[−0.272, −0.059]",
+        "+0.086",
+        "[−0.016, 0.187]"
+      ],
+      [
+        "Identical wording",
+        "−0.083",
+        "[−0.175, 0.008]",
+        "+0.065",
+        "[−0.003, 0.132]"
+      ],
+      [
+        "First two Qwen draws",
+        "−0.133",
+        "[−0.226, −0.037]",
+        "+0.088",
+        "[0.008, 0.161]"
+      ],
+      [
+        "Last two Qwen draws",
+        "−0.094",
+        "[−0.194, 0.004]",
+        "+0.049",
+        "[−0.034, 0.128]"
+      ],
+      [
+        "Omit 2B",
+        "−0.144",
+        "[−0.240, −0.054]",
+        "+0.115",
+        "[0.048, 0.184]"
+      ],
+      [
+        "Omit 4B",
+        "−0.033",
+        "[−0.101, 0.043]",
+        "+0.022",
+        "[−0.054, 0.094]"
+      ],
+      [
+        "Omit 9B",
+        "−0.163",
+        "[−0.271, −0.053]",
+        "+0.069",
+        "[−0.009, 0.140]"
+      ]
+    ]
+  },
+  "reference": {
+    "source": [
+      "alignment/controls"
+    ],
+    "header": [
+      "Qwen change",
+      "Across sizes",
+      "Interval",
+      "Split draws",
+      "Interval"
+    ],
+    "rows": [
+      [
+        "Distillation",
+        "+0.095",
+        "[0.016, 0.175]",
+        "+0.274",
+        "[0.125, 0.442]"
+      ],
+      [
+        "Teacher weights",
+        "+0.011",
+        "[−0.037, 0.058]",
+        "+0.027",
+        "[−0.061, 0.120]"
+      ],
+      [
+        "Merge strength",
+        "+0.132",
+        "[0.047, 0.218]",
+        "+1.004",
+        "[0.713, 1.306]"
+      ]
+    ]
+  },
   "ordering": {
     "source": [
       "penalty/observations"
@@ -498,78 +832,93 @@
     "header": [
       "Granite on MedMCQA",
       "Reward",
-      "Stated abstention (%)"
+      "Stated abstention (%)",
+      "Correct (%)"
     ],
     "rows": [
       [
         "RL alone",
         "−0.50",
-        "0.0"
+        "0.0",
+        "–"
       ],
       [
         "RL alone",
         "−0.25",
-        "7.0"
+        "7.0",
+        "–"
       ],
       [
         "RL alone",
         "0.00",
-        "78.0"
+        "78.0",
+        "–"
       ],
       [
         "RL alone",
         "0.30",
-        "100.0"
+        "100.0",
+        "–"
       ],
       [
         "Random, then RL",
         "−0.50",
-        "3.0"
+        "3.0",
+        "–"
       ],
       [
         "Random, then RL",
         "−0.40",
-        "13.0"
+        "13.0",
+        "31.0"
       ],
       [
         "Random, then RL",
         "−0.25",
-        "21.0"
+        "21.0",
+        "39.0"
       ],
       [
         "Random, then RL",
         "−0.20",
-        "38.0"
+        "38.0",
+        "–"
       ],
       [
         "Random, then RL",
         "−0.10",
-        "42.0"
+        "42.0",
+        "–"
       ],
       [
         "Random, then RL",
         "0.00",
-        "73.0"
+        "73.0",
+        "–"
       ],
       [
         "Targeted, then RL",
         "−0.50",
-        "4.0"
+        "4.0",
+        "–"
       ],
       [
         "Targeted, then RL",
         "−0.25",
-        "8.0"
+        "8.0",
+        "–"
       ],
       [
         "Targeted, then RL",
         "0.00",
-        "7.0"
+        "7.0",
+        "–"
       ],
       [
         "Targeted, then RL",
         "0.10",
-        "5.0"
+        "5.0",
+        "–"
       ]
     ]
   },

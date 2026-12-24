@@ -1,4 +1,4 @@
-"""Reproducible vector figures for the filtering study."""
+"""Reproducible vector figures for the post-training study."""
 
 import itertools
 from decimal import ROUND_HALF_UP, Decimal
@@ -171,10 +171,18 @@ def calibration(path, rows):
     finish(c)
 
 
-def sweeps(path, rows):
+def sweeps(path, rows, correct):
     c = chart(path, 161, "Same reward on three Granite training procedures")
-    text(c, 0, 150, "Abstentions (% of attempts)", 10, INK, True)
+    text(c, 0, 150, "Share of attempts (%)", 10, INK, True)
     text(c, 479, 150, "Granite 3.3 2B  /  MedMCQA", 9.6, MUTED, False, "right")
+    line(c, 160, 153, 179, 153, BLUE, 1.45)
+    point(c, 169.5, 153, BLUE, "dot", 2.8)
+    text(c, 184, 150, "Abstain", 9.4, INK, True)
+    c.setDash(2.1, 1.65)
+    line(c, 238, 153, 257, 153, GRAY, 1.3)
+    c.setDash()
+    point(c, 247.5, 153, INK, "hollow", 2.55)
+    text(c, 262, 150, "Correct", 9.4, INK, True)
     for i, (header, points) in enumerate(rows):
         left = 27 + 155 * i
         width = 128
@@ -218,15 +226,29 @@ def sweeps(path, rows):
             if a == 0:
                 text(
                     c,
-                    sx(a) + (7 if i == 2 else -7),
+                    sx(a) + (7 if i in (1, 2) else -7),
                     sy(b) + 8,
                     rounded(b, 0) + "%",
                     10.5,
                     RED,
                     True,
-                    "left" if i == 2 else "right",
+                    "left" if i in (1, 2) else "right",
                     clear_grid=True,
                 )
+        if i == 1:
+            # Two correct rates, plotted at their own reward coordinates.
+            x1, x2 = sx(-0.40), sx(-0.25)
+            y1, y2 = (sy(rate) for rate in correct)
+            c.setDash(2.1, 1.65)
+            line(c, x1, y1, x2, y2, GRAY, 1.3)
+            c.setDash()
+            point(c, x1, y1, INK, "hollow", 2.55)
+            point(c, x2, y2, INK, "hollow", 2.55)
+
+            text(
+                c, x1 - 5, sy(69), f"{int(correct[0])}% to {int(correct[1])}%", 9.2, INK
+            )
+            line(c, x1 + 7, sy(65), x1 + 9, sy(42), GRAY, 0.65)
     text(c, 240, 2, "Reward for abstaining", 10, INK, True, "center")
     finish(c)
 
@@ -270,4 +292,154 @@ def releases(path, rows):
         label = rounded(a, 1) if a == b else rounded(a, 1) + "–" + rounded(b, 1)
         text(c, 472, y - 3.5, label, 10.4, color, True, "right")
     line(c, 0, 20, W, 20)
+    finish(c)
+
+
+def whisker(c, transform, y, triple, color, shape, radius=3):
+    center, lo, hi = map(float, triple)
+    left, right = transform(lo), transform(hi)
+    line(c, left, y, right, y, color, 1.45)
+    for position in (left, right):
+        line(c, position, y - 2.9, position, y + 2.9, color, 0.94)
+    point(c, transform(center), y, color, shape, radius)
+
+
+def headings(path, rates, effects):
+    """Different axes for the observed fractions and the signed alignment."""
+    c = chart(
+        path, 142, "Heading frequency and sensitivity of the Opus 5 to 5.5 comparison"
+    )
+    text(c, 0, 130, "A   Coding replies with a heading prefix", 10.6, INK, True)
+    text(c, 268, 130, "B   Signed similarity, all tasks", 10.5, INK, True)
+    line(c, 255, 2, 255, 140, GRID)
+    x0 = 112
+
+    def x(p):
+        return x0 + p * 1.205
+
+    point(c, 5, 111, BLUE, "hollow", 3.1)
+    text(c, 14, 107.8, "Before", 9.6)
+    point(c, 64, 111, BLUE, "dot", 3.1)
+    text(c, 73, 107.8, "After", 9.6)
+    for p in (0, 50, 100):
+        line(c, x(p), 28, x(p), 100, GRID, 0.65)
+        text(c, x(p), 11, str(p) + "%", 9, MUTED, False, "center")
+    for (title, before, after), y in zip(rates, (88, 62, 36), strict=True):
+        text(c, 0, y - 3.1, title, 9.6)
+        line(c, x(after), y, x(before), y, BLUE, 1.5)
+        point(c, x(before), y, BLUE, "hollow", 3.2)
+        point(c, x(after), y, BLUE, "dot", 3.2)
+        # Attach both values to the relevant row, keeping the comparison legible at 1x.
+        value = rounded(before) + " to " + rounded(after)
+        text(
+            c,
+            (x(51) if before > 55 else x(49)),
+            y - 3.1,
+            value,
+            9.1,
+            INK,
+            False,
+            "center" if before > 55 else "left",
+            clear_grid=True,
+        )
+
+    def sx(value):
+        return 349 + (value + 0.10) * 483
+
+    for val in (-0.1, 0, 0.1):
+        line(
+            c,
+            sx(val),
+            28,
+            sx(val),
+            100,
+            RULE if not val else GRID,
+            0.95 if not val else 0.65,
+        )
+        text(
+            c,
+            sx(val),
+            11,
+            rounded(val, 1, True) if val else "0",
+            9,
+            MUTED,
+            False,
+            "center",
+        )
+    text(c, 268, 107.8, "Opus 5 to 5.5 vs. Qwen distillation", 9.5, MUTED)
+    for (label, vals), y, color, marker in zip(
+        effects, (82, 45), (BLUE, GRAY), ("target", "hollow"), strict=True
+    ):
+        text(c, 268, y - 3.2, label, 9.6)
+        whisker(c, sx, y, vals, color, marker, 3.35)
+        text(
+            c,
+            sx(float(vals[0])),
+            y + 8.3,
+            rounded(float(vals[0]), 3, True),
+            9.6,
+            color,
+            True,
+            "center",
+            clear_grid=True,
+        )
+    finish(c)
+
+
+def directions(path, grid):
+    c = chart(
+        path, 189, "Cross-family alignment of changes in the first 128 characters"
+    )
+    c.translate(0, 17)
+    columns = ("Distillation", "Teacher weights", "Merge strength")
+    legend = ("Parent to student", "Uniform to adaptive", "Mean to sum")
+    text(c, 0, 147, "Opus pair", 10, INK, True)
+    ys = [122, 100, 78, 56, 34]
+    for (title, _), y in zip(grid, ys, strict=True):
+        text(c, 0, y - 3.1, title, 10)
+    for j, (top, desc) in enumerate(zip(columns, legend, strict=True)):
+        a = 62 + j * 140
+
+        def x(v, start=a):
+            return start + 4 + (v + 0.46) * 174
+
+        text(c, a + 60, 161, top, 10.2, INK, True, "center")
+        text(c, a + 60, 147, desc, 9.5, MUTED, False, "center")
+        for v in (-0.4, -0.2, 0, 0.2):
+            line(
+                c,
+                x(v),
+                21,
+                x(v),
+                135,
+                RULE if v == 0 else GRID,
+                1.15 if v == 0 else 0.63,
+            )
+            text(
+                c,
+                x(v),
+                6,
+                rounded(v, 1, True) if v else "0",
+                9.3,
+                MUTED,
+                False,
+                "center",
+            )
+        for (_, triples), y in zip(grid, ys, strict=True):
+            vals = triples[j]
+            pos, neg = vals[1] > 0, vals[2] < 0
+            color = BLUE if pos else RED if neg else GRAY
+            mark = "target" if pos else "dot" if neg else "hollow"
+            whisker(c, x, y, vals, color, mark, 3.2)
+    line(c, 0, 139, 480, 139)
+    text(
+        c,
+        268,
+        -14,
+        "Signed similarity of changes in reply openings",
+        9.7,
+        INK,
+        True,
+        "center",
+    )
     finish(c)

@@ -1,7 +1,7 @@
 \section{The largest release shift differs across panels}
 \label{sec:controls}
 
-In two panels of 96 problems each, the largest shift in marker position occurred between 4.7 and 4.8. On 48 other problems, the largest shift under standard wording was 4.8 to 5. With code first, it was 5 to 5.5, just 3 of 96. No allocation of missing markers changes these empirical rankings. The sets vary both problems and instructions, so neither change is isolated.
+On both the initial 96 problems from Section~\ref{sec:alignment} and the matched 96 from Section~\ref{sec:opus}, the largest shift in marker position occurred between 4.7 and 4.8. On 48 other problems, the largest shift under standard wording was 4.8 to 5. With code first, it was 5 to 5.5, just 3 of 96. No allocation of missing markers changes these empirical rankings. The sets vary both problems and instructions, so neither change is isolated.
 
 \tableart{shifts}{\textbf{The largest change moves from one release pair to another.} Feasible total variation in percentage points at 512 tokens. Opposite moves each instruction across the facts on the matched problems. The last two columns use the same 48 problems. Thinking mode changed between 4.5 and 4.6.}
 
@@ -9,4 +9,4 @@ In two panels of 96 problems each, the largest shift in marker position occurred
 
 \plotart{releases}{\textbf{Asking for code first removes the measured 4.8-to-5 gap.} Capped lines show the feasible distance in percentage points (pp). A symbol marks coincident endpoints. The lower four conditions share 48 problems. Ranges account for missing markers only.}
 
-\lead{Sampling matters.} Comparing the two draws of 4.8 on the matched problems gives a minimum distance of 10.4 points within a single release. Under independent problem clusters, a simultaneous lower limit for 4.8 versus 5 is 7.3 points across the three matched comparisons. It falls to 3.4 across all 57 checks. We chose the measure after inspecting outputs, so actual coverage is unknown (Appendix~\ref{app:inference}). Matching only identical prompts raises the minimum for 4.8 versus 5 from 84 to 195 of 384. It also amplifies sampling noise. Appendix~\ref{app:conditional} uses repeated draws to examine that tradeoff.
+\lead{Sampling matters.} Comparing the two draws of 4.8 on the matched problems gives a minimum distance of 10.4 points within a single release. Assuming independent problems, nominal 95\% lower limits for 4.8 versus 5 are 7.3 points across three contrasts and 3.4 across 57. The four batches may induce dependence. The measure was also chosen after inspection (Appendix~\ref{app:inference}). Matching only identical prompts raises the minimum for 4.8 versus 5 from 84 to 195 of 384. It also amplifies sampling noise. Appendix~\ref{app:conditional} uses repeated draws to examine that tradeoff.

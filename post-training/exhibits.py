@@ -12,7 +12,7 @@ from pathlib import Path
 
 import figures as fig
 
-REVISION = "e46664a77b2950ec56ba2b7ba261fa0162bbcf19"
+REVISION = "5c3ce959a5f31142f150f4f6dc405d497dcc718b"
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "generated"
 EXHIBITS = {}
@@ -56,6 +56,11 @@ def record(name, source, headers, body, columns=None, breaks=()):
             if i in breaks:
                 lines.append(r"\midrule")
             cells = [tex(t) for t in row]
+            if name == "witness" and i >= len(rows) - 2:
+                cells[3] = r"\textbf{" + cells[3] + "}"
+            if name == "recovery":
+                best = max(range(2, 5), key=lambda k: float(row[k].replace("−", "-")))
+                cells[best] = r"\textbf{" + cells[best] + "}"
             if name == "six" and i == len(rows) - 1:
                 cells[0] = r"\textbf{" + cells[0] + "}"
                 cells[1 + row[1:].index(max(row[1:], key=int))] = (
@@ -340,12 +345,31 @@ def second():
                 v["beyond_rounding"],
             ]
         )
-    fig.sweeps(OUT / "sweeps.pdf", curves)
+    correct = [
+        float(
+            one("penalty/replication_rows", panel="granite_random", reward=f"{t:.10f}")[
+                "correct"
+            ]
+        )
+        for t in (-0.4, -0.25)
+    ]
+    fig.sweeps(OUT / "sweeps.pdf", curves, correct)
     record(
         "sweeps",
         "penalty/replication_rows penalty/matched",
-        ["Granite on MedMCQA", "Reward", "Stated abstention (%)"],
-        [[name, num(t, 2), num(x, 1)] for name, curve in curves for t, x in curve],
+        ["Granite on MedMCQA", "Reward", "Stated abstention (%)", "Correct (%)"],
+        [
+            [
+                name,
+                num(t, 2),
+                num(x, 1),
+                num(correct[0 if t == -0.4 else 1], 1)
+                if i == 1 and t in (-0.4, -0.25)
+                else "–",
+            ]
+            for i, (name, curve) in enumerate(curves)
+            for t, x in curve
+        ],
     )
     record(
         "second",
@@ -609,7 +633,258 @@ def diagnostic():
     )
 
 
+def alignment():
+    source = "alignment/intervals"
+
+    def item(name, edge="5_55", mode="original"):
+        row = one(source, view=mode, contrast=name, edge=edge)
+        return tuple(float(row[k]) for k in ("mean", "low", "high"))
+
+    def val(v):
+        return fig.rounded(v, 3, True)
+
+    def limits(t):
+        return "[" + num(t[1], 3) + ", " + num(t[2], 3) + "]"
+
+    rates = [
+        ("Opus 5 to 5.5", "5_55", "opus"),
+        ("Qwen distillation", "distill", "pool"),
+        ("Stronger merge", "merge", "pool"),
+    ]
+    headers, graphic = [], []
+    for label, change, size in rates:
+        row = one("alignment/rates", contrast=change, size=size)
+        before, after = [float(row[k + "_pct"]) for k in ("before", "after")]
+        graphic.append((label, before, after))
+        headers.append(
+            [
+                "A",
+                label,
+                row["n"],
+                row["before"],
+                row["after"],
+                num(before, 1),
+                num(after, 1),
+                "–",
+                "–",
+            ]
+        )
+    effects = []
+    for title, mode in [("Original", "original"), ("Remove #", "masked")]:
+        values = item("distill", mode=mode)
+        effects.append((title, values))
+        headers.append(
+            [
+                "B",
+                title,
+                "96 problems",
+                "–",
+                "–",
+                "–",
+                "–",
+                val(values[0]),
+                limits(values),
+            ]
+        )
+    fig.headings(OUT / "headings.pdf", graphic, effects)
+    record(
+        "headings",
+        "alignment/rates alignment/intervals",
+        [
+            "Panel",
+            "Contrast",
+            "N per endpoint or problems",
+            "Before",
+            "After",
+            "Before (%)",
+            "After (%)",
+            "Score",
+            "Interval",
+        ],
+        headers,
+    )
+    contrasts = ["distill", "weight", "merge"]
+    identification = "alignment/identification"
+    targets = [
+        r for r in select(identification, family="Qwen") if r["change"] in contrasts
+    ]
+    if len(targets) != 9 or len(load(identification)) != 17:
+        raise ValueError("Unexpected number of held-out labels")
+    hits = [
+        sum(r[k] == r["change"] for r in targets)
+        for k in ("first", "cosine_first", "masked_first")
+    ]
+    actions = [
+        (r["target"], r["change"], r["screen"])
+        for r in load(identification)
+        if r["screen"] != "abstain"
+    ]
+    if hits != [5, 5, 4] or actions != [("q2", "distill", "merge")]:
+        raise ValueError("Changed size calibration or Opus decision")
+    if any(r["first"] != r["cosine_first"] for r in targets):
+        raise ValueError("Cosine changed a top choice")
+    names = {
+        "distill": "Distillation",
+        "weight": "Teacher weights",
+        "merge": "Merge strength",
+        "abstain": "Abstain",
+    }
+    rows = []
+    for r in targets:
+        scores = [float(r[k + "_mean"]) for k in contrasts]
+        if contrasts[scores.index(max(scores))] != r["first"]:
+            raise ValueError("Inconsistent forced choice")
+        rows.append(
+            [
+                r["target"][1:] + "B",
+                names[r["change"]],
+                *[val(x) for x in scores],
+                names[r["screen"]],
+            ]
+        )
+    record(
+        "recovery",
+        identification + " alignment/joint alignment/rule_sensitivity",
+        [
+            "Size",
+            "Known change",
+            "Distillation",
+            "Teacher weights",
+            "Merge strength",
+            "Decision",
+        ],
+        rows,
+        "llrrrl",
+        (3, 6),
+    )
+    q2 = one(identification, target="q2", change="distill")
+    if [
+        num(-float(q2["distill_minus_merge_" + k]), 3) for k in ("mean", "high", "low")
+    ] != ["0.193", "0.015", "0.385"]:
+        raise ValueError("Changed signed margin")
+    if len(load("alignment/joint")) != 54 or any(
+        r["screen"] != "abstain" for r in load("alignment/joint")
+    ):
+        raise ValueError("Changed joint decision")
+    modifications = {
+        (r["view"], r["target"], r["change"], r["screen"])
+        for r in load("alignment/rule_sensitivity")
+        if r["screen"] != "abstain"
+    }
+    if modifications != {("masked", "q2", "distill", "merge")}:
+        raise ValueError("Changed decision on alternative scores")
+    for mode, expected in [
+        ("joint", ("0.193", "-0.022", "0.438")),
+        ("cosine", ("0.038", "-0.003", "0.080")),
+    ]:
+        f = "alignment/joint" if mode == "joint" else "alignment/rule_sensitivity"
+        row = one(
+            f,
+            target="q2",
+            change="distill",
+            comparison="distill_minus_merge",
+            **({} if mode == "joint" else {"view": mode}),
+        )
+        if tuple(f"{-float(row[k]):.3f}" for k in ("mean", "high", "low")) != expected:
+            raise ValueError("Different sensitivity interval")
+    for target, stat, sign, expected in [
+        ("46_47", "weight", 1, ("0.067", "0.005", "0.135")),
+        ("46_47", "distill_minus_weight", -1, ("0.078", "-0.041", "0.205")),
+        ("5_55", "distill", 1, ("0.069", "0.012", "0.120")),
+        ("5_55", "distill_minus_merge", 1, ("0.040", "-0.031", "0.111")),
+    ]:
+        r = one(identification, target=target)
+        keys = ("mean", "low", "high") if sign == 1 else ("mean", "high", "low")
+        if tuple(f"{sign * float(r[stat + '_' + k]):.3f}" for k in keys) != expected:
+            raise ValueError("Changed update decision interval")
+    placement = one("alignment/placement", contrast="weight", edge="46_47")
+    if not float(placement["low"]) > 0 > float(placement["scaled_low"]):
+        raise ValueError("Changed placement sensitivity")
+    order = ["45_46", "46_47", "47_48", "48_5", "5_55"]
+    grid = []
+
+    def label(k):
+        return " to ".join(map(version, k.split("_")))
+
+    for edge in order:
+        grid.append((label(edge), [item(c, edge) for c in contrasts]))
+    fig.directions(OUT / "directions.pdf", grid)
+    record(
+        "directions",
+        source + " alignment/gaps alignment/identification",
+        ["Opus pair", "Distillation", "Teacher weights", "Merge strength"],
+        [[name, *[val(t[0]) + " " + limits(t) for t in row]] for name, row in grid],
+    )
+    selected = []
+    for key, text in [
+        ("original", "Original"),
+        ("masked", "Heading marks removed"),
+        ("paired", "Paired difference"),
+        ("no_prefix", "Omit exact prefixes"),
+        ("first64", "First 64 characters"),
+        ("same", "Identical wording"),
+        ("first", "First two Qwen draws"),
+        ("last", "Last two Qwen draws"),
+        ("without_q2", "Omit 2B"),
+        ("without_q4", "Omit 4B"),
+        ("without_q9", "Omit 9B"),
+    ]:
+        left, right = [item("distill", edge, key) for edge in order[-2:]]
+        selected.append(
+            [text, val(left[0]), limits(left), val(right[0]), limits(right)]
+        )
+    record(
+        "sensitivity",
+        source,
+        ["Scoring rule", "4.8 → 5", "Interval", "5 → 5.5", "Interval"],
+        selected,
+        "lrrrr",
+        (3, 8),
+    )
+    reference = []
+    for key, text in zip(
+        contrasts, ["Distillation", "Teacher weights", "Merge strength"], strict=True
+    ):
+        cells = []
+        for stat in ("between", "split"):
+            r = one("alignment/controls", comparison=stat + "_" + key)
+            cells.extend((val(float(r["mean"])), interval(r, 3)))
+        reference.append([text, *cells])
+    record(
+        "reference",
+        "alignment/controls",
+        ["Qwen change", "Across sizes", "Interval", "Split draws", "Interval"],
+        reference,
+        "lrrrr",
+    )
+    for view, expected in [
+        ("original", ("0.040", "-0.039", "0.118")),
+        ("cosine", ("0.004", "-0.003", "0.011")),
+    ]:
+        test = one(
+            "alignment/gaps", view=view, left="distill", right="merge", edge="5_55"
+        )
+        if (
+            tuple(f"{float(test[k]):.3f}" for k in ("difference", "low", "high"))
+            != expected
+        ):
+            raise ValueError("Unexpected direct comparison")
+    for pair_name, expected in (("j_48_5", "3.36"), ("j_47_48", "9.53")):
+        observed = one("shift/opus_intervals", panel="all96", measure=pair_name)
+        if num(observed["mean"], 2) != expected:
+            raise ValueError("Changed original Opus comparison")
+    # Recompute the headline directions and the post hoc question check before rendering.
+    for mode, expected in [("original", (1, 5)), ("masked", (0, 3))]:
+        obs = [item(c, edge, mode) for c in contrasts for edge in order]
+        if (sum(t[1] > 0 for t in obs), sum(t[2] < 0 for t in obs)) != expected:
+            raise ValueError("Unexpected number of directional comparisons")
+    pairing = one("alignment/pairing", contrast="distill", edge="5_55")
+    if num(pairing["other"], 3) != "0.075" or num(pairing["matched"], 3) != "0.069":
+        raise ValueError("Changed problem pairing check")
+
+
 def render():
+    alignment()
     rewards()
     second()
     frontier()
@@ -642,7 +917,7 @@ def run():
         },
     }
 
-    for experiment in ("identify", "objectives", "penalty", "censoring"):
+    for experiment in ("identify", "objectives", "penalty", "censoring", "alignment"):
         subprocess.run(
             [sys.executable, "-m", "experiments." + experiment],
             cwd=ob,
@@ -652,6 +927,11 @@ def run():
         for f in sorted((DATA / experiment / "results").iterdir()):
             if f.suffix in (".csv", ".json", ".gz"):
                 checked(experiment + "/" + f.name)
+    subprocess.run(
+        [sys.executable, "-m", "experiments.shift.release"], cwd=ob, env=env, check=True
+    )
+    for file in sorted((DATA / "shift" / "results").glob("opus_*")):
+        checked("shift/" + file.name)
     OUT.mkdir(exist_ok=True)
     render()
     manifest = {"experiment": REVISION, "sha256": SOURCES}

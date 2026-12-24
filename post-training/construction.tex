@@ -1,13 +1,13 @@
-\section{Can a filter match summaries of frequently skipped questions?}
+\section{Matching the questions that models frequently skip}
 \label{sec:certificate}
 
-A stronger test uses information about the questions behind the averages. \citet[][Table 11]{rh} identify the questions on which each specialist abstains at least eight times in sixteen draws. They then report how often the zero-cost model answers those questions correctly and incorrectly. At cost 1, the MATH specialist frequently skips 154 questions. The initial policy is correct on just 33.6\% of attempts there, against 88.5\% overall.
+The same overall abstention rate could arise from skipping very different questions. \citet[][Table 11]{rh} identify the questions on which each specialist abstains at least eight times in sixteen draws. They then report how often the zero-cost model answers those questions correctly and incorrectly. At cost 1, the MATH specialist frequently skips 154 questions. The initial policy is correct on just 33.6\% of attempts there, against 88.5\% overall.
 
 If a filter simply withheld random replies, that difference would be surprising. A filter with a score correlated with difficulty might instead pick precisely the questions on which the initial policy struggles. Can it match the numbers at every cost simultaneously?
 
 \lead{A finite construction.} Give each question sixteen slots. A slot has a potential grade and a fixed score. At a higher cost it can only turn into an abstention. We grouped questions by the first setting at which at least half their slots disappear. We solved for integer counts of slots in each group, then generated all sixteen positions on every question and replayed the thresholds. Appendix~\ref{app:proof} gives the construction and the \href{\sources/penalty/synthetic.csv}{complete example}.
 
-\tableart{witness}{\textbf{One synthetic MATH population fits the three outcomes and all four question subsets.} The last columns count questions with at least eight abstentions and report initial accuracy on that subset. A second construction splits format errors from other wrong answers. All counts are synthetic.}
+\tableart{witness}{\textbf{A fixed pool fits three outcomes and four subsets.} All counts are synthetic. The format column splits a subset of wrong answers in a second construction. Its rise from 2 to 15 requires 13 exceptions. The last columns count questions with at least eight abstentions and report initial accuracy on that subset.}
 
 The confidence-model control in Figure~\ref{fig:ordering} also admits a fixed pool, as expected. Appendix~\ref{app:proof} checks how rounding affects this control.
 

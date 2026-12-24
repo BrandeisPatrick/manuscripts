@@ -3,11 +3,11 @@
 
 \citet{jha} give a correct answer $+1$, an error $-1$ and an abstention reward $r$. Raising $r$ favors abstention. Some runs use reinforcement learning (RL) alone. Others first train on supervised examples that replace either random answers or answers the base model missed with abstentions. We use every sweep in their Tables 3--6.
 
-\plotart{sweeps}{\textbf{At the same reward, abstention ranges from 7\% to 78\%.} Diamonds mark zero reward for abstaining. The three panels use the same model family and task. Random and targeted refer to which examples teach abstention before RL. In the center panel, abstention rises from 13\% to 21\% as correct answers rise from 31\% to 39\% between rewards $-0.40$ and $-0.25$ (Table~\ref{tab:six}).}
+\plotart{sweeps}{\textbf{At zero reward for abstaining, abstention ranges from 7\% to 78\%.} Diamonds mark that setting. The dashed segment shows accuracy rising from 31\% to 39\% as the reward moves from $-0.40$ to $-0.25$. Abstention rises from 13\% to 21\% (Table~\ref{tab:six}).}
 
 For random supervision, abstention orders all 15 pairs correctly. We use the authors' Table 4 where the correct rate rises by eight points, contrary to the monotone decline described in their text. Hiding replies cannot add correct answers. Proposition 1 gives an exact minimum of 8\% exceptions over the six rows. A separate four-point rise in errors occurs later. Both violations can occupy the same exceptional slots.
 
-\tableart{second}{\textbf{Three sweeps require exceptions at the printed rates.} Ordered counts pairs correctly ranked by abstention. Min. gives the smallest incompatible fraction. The last column counts rows whose three rates cannot sum to 100 by rounding alone. The conservative outer bounds allow for rounding and inconsistent totals (Appendix~\ref{app:rep}).}
+\tableart{second}{\textbf{Three sweeps require exceptions.} Ordered ranks pairs by printed abstention. Min. uses printed correct and wrong rates and their implied abstention. Flags count totals incompatible with 100 after rounding. Ranges allow for inconsistent totals and rounding (Appendix~\ref{app:rep}).}
 
 Across Granite procedures on MedMCQA, higher reward predicts more abstention in 41 of 55 comparisons with different rewards and procedures. Thirteen pairs reverse and one ties. Within a procedure, 24 of 27 pairs agree. The same endpoints recur in many comparisons.
 
