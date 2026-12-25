@@ -9,7 +9,7 @@ For each token limit we compute all sixteen directed differences between a code-
 
 We used 200,000 paired resamples of 48 problems, drawing twelve per topic. The nominal 95\% percentile intervals divide each 2.5\% tail by 32. Four of the full 32 intervals include zero, all with Opus 4.7 as the standard reference. The resampling conditions on a single API batch. It cannot resolve batch variation or account for exploratory choices.
 
-\lead{A separate comparison of changes.} On 96 source problems, we centered the mean prefix and trigram features of Appendix~\ref{app:data} across tasks within wording and problem. We compared changes in these vectors by inner product, matching tasks across opposite wordings, averaging over problems, wordings and tasks, then multiplying by 50. Distill compares parent to Unit, Reweight Unit to Adaptive, and Merge the weaker to the stronger merge. Known cases use the two other sizes as references.
+\lead{A separate comparison of changes.} This analysis used four Qwen draws and two Opus draws per message on 96 source problems. We centered the mean prefix and trigram features of Appendix~\ref{app:data} across tasks within wording and problem. We compared changes in these vectors by inner product, matching tasks across opposite wordings, averaging over problems, wordings and tasks, then multiplying by 50. Distill compares parent to Unit, Reweight Unit to Adaptive, and Merge the weaker to the stronger merge. Known cases use the two other sizes as references.
 
 \tableart{directions}{\textbf{The only call with abstention was wrong.} The highest score gives five correct out of nine. The screen requires positive lower bounds for that score and both leads over alternatives. The comparisons reuse checkpoints.}
 
