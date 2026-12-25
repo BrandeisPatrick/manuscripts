@@ -1,10 +1,10 @@
-\section{What would count as recovering a training method?}
-\label{sec:intro}
+\section{What would count as evidence of distillation?}
+\label{sec:opening}
 
-A model starts putting its answers in boxes. Did it learn to satisfy a mathematical checker? Did the service begin selecting answers that the checker accepted? Or did its instructions change? These explanations make different demands on a black-box audit. We test whether behavior predicts a known training label and whether it can contradict a proposed explanation.
+A score that rises after distillation might seem to reveal how a model was trained. On our test panel, all four students trained by several specialist teachers scored above their starting models. So did all three models formed by merging specialist weights without training a student on their answers (Table~\ref{tab:roster}).
 
-\plotart{recognition}{\textbf{The same questions support different predictions.} Four-way accuracy per reply on 96 problems, using the first 128 characters. Each task contributes one third of 4,608 Opus replies or 13,824 Qwen replies. The two Qwen rows score the same replies with a classifier trained at that size or the average of two trained at other sizes.}
+\plotart{ordering}{\textbf{Four controls stand between either end of the ranking and the first correct call.} Each point is one checkpoint, ranked by its mean score over 1,152 replies. Shading extends from each end to the first correct target. The low end also contains one student that would be mislabeled as a merge. Spacing shows rank only.}
 
-Averaging the scores over replies gives one prediction per checkpoint. With the target recipe held out we identify the size of all twelve Qwen checkpoints. With the target size held out we recover the recipe for only three checkpoints.
+The seven targets came from three projects. The controls included starting models and checkpoints that underwent other interventions. A false alarm assigns one of our two methods to a control.
 
-Opus releases are farther apart in our opening features than Qwen recipes within a size. The mean squared distances, multiplied by 100, are 62.63 and 5.97 (Appendix~\ref{app:calibration}). The generation settings also differ.
+Can a score learned on one study identify the method in another? Can we apply it to a frontier service? We test the first question against documented histories. For Opus, where the answers are private, we test whether the decision survives a change of instructions. We then show what observing choices before and after training would add in a restricted grading experiment.

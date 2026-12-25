@@ -10,8 +10,8 @@
 
 \definecolor{link}{HTML}{174F73}
 \hypersetup{pdflang={en-US},colorlinks=true,citecolor=link,urlcolor=link,linkcolor=link,
-    pdftitle={Do Behavioral Fingerprints Identify Post-Training Methods?},
-    pdfsubject={Black-box model identification, post-training attribution and tests of grader-based selection},
+    pdftitle={Can Model Replies Identify a Post-Training Method?},
+    pdfsubject={Identifying post-training from held-out model replies, prompt controls and reward contrasts},
     pdfauthor={OpenBench},pdfdisplaydoctitle=true}
 \captionsetup{labelfont=bf,font=small,labelsep=period,justification=justified,
     singlelinecheck=false,skip=6pt}
@@ -43,21 +43,21 @@
 \newcommand{\tableart}[2]{%
   \begin{table}[!ht]\centering\small\setlength{\tabcolsep}{2.4pt}
   \caption{#2}\label{tab:#1}\input{generated/#1.tex}\end{table}}
-\newcommand{\study}{https://github.com/BrandeisPatrick/openbench/tree/ae5b376f9e7902e2a36281b1f6a0a52ef76406c2/experiments}
-\newcommand{\sources}{https://github.com/BrandeisPatrick/openbench/blob/ae5b376f9e7902e2a36281b1f6a0a52ef76406c2/experiments}
+\newcommand{\study}{https://github.com/BrandeisPatrick/openbench/tree/86629b9185395f4f9f04c00a54e6903e8c45df13/experiments}
+\newcommand{\sources}{https://github.com/BrandeisPatrick/openbench/blob/86629b9185395f4f9f04c00a54e6903e8c45df13/experiments}
 \begin{document}
 \begin{center}
 \vspace*{-13pt}
 \hrule height 1.3pt
 \vspace{10pt}
-{\fontsize{19}{22}\selectfont\bfseries Do Behavioral Fingerprints Identify\\Post-Training Methods?\par}
+{\fontsize{19}{22}\selectfont\bfseries Can Model Replies Identify\\a Post-Training Method?\par}
 \vspace{7pt}
 \hrule height .45pt
 \vspace{7pt}
 OpenBench\quad$\cdot$\quad Working paper\quad$\cdot$\quad December 2026\par\vspace{1pt}
 \small
-\href{\study/graders}{Grader study}\quad$\cdot$\quad
-\href{\study/paths}{Classifiers}\quad$\cdot$\quad
+\href{\study/cutoffs}{Data and code}\quad$\cdot$\quad
+\href{\sources/cutoffs/protocol.md}{Study design}\quad$\cdot$\quad
 \href{https://github.com/BrandeisPatrick/manuscripts/blob/main/post-training/generated/paper.md}{Text and figure data}
 \end{center}
 \vspace{-5pt}
@@ -81,15 +81,13 @@ OpenBench\quad$\cdot$\quad Working paper\quad$\cdot$\quad December 2026\par\vspa
 \clearpage
 \input{graders}
 \clearpage
-\input{passes}
-\clearpage
-\input{keyformat}
+\input{boundary}
 \clearpage
 \input{discussion}
 \clearpage
 \begingroup
 \microtypesetup{protrusion=false}
-\fontsize{9.3}{10.55}\selectfont\setlength{\parskip}{0pt}\setlength{\bibsep}{1.55pt}
+\fontsize{10}{11.5}\selectfont\setlength{\parskip}{0pt}\setlength{\bibsep}{3.4pt}
 \interlinepenalty=10000
 \raggedright
 \pdfbookmark[1]{References}{references}
@@ -105,31 +103,11 @@ OpenBench\quad$\cdot$\quad Working paper\quad$\cdot$\quad December 2026\par\vspa
 \renewcommand{\arraystretch}{1.02}
 \input{features}
 \clearpage
-\input{calibration}
-\clearpage
 \input{checks}
 \clearpage
-\input{paths}
-\clearpage
-\input{weighting}
+\input{calibration}
 \clearpage
 \input{alignment}
 \clearpage
-\input{conditions}
-\clearpage
-\input{graderdata}
-\clearpage
 \input{direction}
-\clearpage
-\input{readout}
-\clearpage
-\input{inversion}
-\clearpage
-\input{comparison}
-\clearpage
-\input{arguments}
-\clearpage
-\input{robustness}
-\clearpage
-\input{codeorder}
 \end{document}

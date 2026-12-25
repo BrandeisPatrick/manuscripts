@@ -1,19 +1,16 @@
-\section{Comparing an Opus update directly with an open intervention}
+\section{Testing a common cutoff and comparing changes directly}
 \label{app:comparison}
 
-We can also compare changes in behavior directly. In an earlier exploratory analysis we defined three changes at each Qwen size. Distill compares the parent to Unit at 80 updates. Reweight compares Unit to Adaptive at the same training step. Merge compares Mean to Sum. Each change has a direction, and reversing it negates the comparison.
+\lead{Instruction experiment.} The \href{\sources/delivery/design.py}{requests} used adaptive thinking and low effort. We obtained one reply per release, limit, problem, wording and instruction condition. This gives 1,536 replies including an empty refusal. The 48 problems are shared with the Prior open-model panel. The limits and decoding settings differ across the open models and Opus. Only the Qwen coding scores enter this comparison.
 
-Within a problem and wording, subtract the average feature vector over the three tasks from each task's vector. Let $O_{ts}$ and $Q_{ts}$ be the changes in these centered means for task $t$ and wording $s$, using an Opus pair and a Qwen pair. Average the Qwen changes over the reference sizes. We cross the two wordings to obtain the per-problem score
-%alt The score is 50 times the average inner product of an Opus change with the Qwen change on the same task in the other wording.
-\[
- A=\frac{50}{6}\sum_{t=1}^{3}\sum_{s=0}^{1}\langle O_{ts},Q_{t,1-s}\rangle .
-\]
-This score is large when the two changes point in the same direction and both are large. It has no probability interpretation. We average over the 96 initial problems.
+For each token limit we compute all sixteen directed differences between a code-first mean and a standard mean. If all are negative, a common interval lies between the highest code-first mean and the lowest standard mean. Figure~\ref{fig:span} labels both intervals.
 
-\tableart{directions}{\textbf{The highest score picked five of nine known changes.} Each row substitutes a known Qwen intervention for the Opus update. Columns use references from the two other sizes. The screen requires the leading score and both of its advantages to have lower bounds above zero.}
+\tableart{spans}{\textbf{The four uncertain 4.7 comparisons and the 4.8 versus 5 test.} The difference is the code-first release mean minus the standard release mean, each from 96 replies.}
 
-For the screen we adjust the paired problem bootstrap over three scores and three contrasts per row. We devised this open-model check after seeing the Opus comparisons. The only retained decision assigns Merge to a known 2B distillation change. Applying the same screen to the five adjacent Opus updates leaves no decisions.
+We used 200,000 paired resamples of 48 problems, drawing twelve per topic. The nominal 95\% percentile intervals divide each 2.5\% tail by 32. Four of the full 32 intervals include zero, all with Opus 4.7 as the standard reference. The resampling conditions on a single API batch. It cannot resolve batch variation or account for exploratory choices.
 
-\tableart{projection}{\textbf{The Opus 5 to 5.5 comparison with Distill depends on formatting.} Intervals adjust over fifteen combinations of three open changes and five Opus updates within each feature choice. Sensitivity checks reuse the same answers.}
+\lead{A separate comparison of changes.} On 96 source problems, we centered the mean prefix and trigram features of Appendix~\ref{app:data} across tasks within wording and problem. We compared changes in these vectors by inner product, matching tasks across opposite wordings, averaging over problems, wordings and tasks, then multiplying by 50. Distill compares parent to Unit, Reweight Unit to Adaptive, and Merge the weaker to the stronger merge. Known cases use the two other sizes as references.
 
-At 5 to 5.5 the original comparison with Distill was positive. The advantage over Merge was only $+0.040$ with adjusted interval $[-0.039,0.118]$. Deleting an initial sequence of one to six heading marks and following whitespace reduced the score from $+0.069$ to $-0.003$. We made this change after observing the original effect. It limits what can be inferred from the similarity.
+\tableart{directions}{\textbf{The only call with abstention was wrong.} The highest score gives five correct out of nine. The screen requires positive lower bounds for that score and both leads over alternatives. The comparisons reuse checkpoints.}
+
+We used 20,000 paired within-topic resamples and nominal 95\% percentile intervals adjusted over six comparisons per row. Joint adjustment over all rows left no calls. All three sizes supplied references for Opus 4.5, 4.6, 4.7, 4.8, 5 and 5.5. Thinking was off for 4.5. We added the screen after inspecting Opus results.

@@ -1,0 +1,25 @@
+\section{How many comparisons identify a grading rule?}
+\label{sec:boundary}
+
+Suppose one of the four rules in Figure~\ref{fig:contrast} governs all the comparisons. In pair type $t$, let $d_t$ be the reward difference in that column. Write the measured change in log odds as
+%alt Lₜ = δ + β dₜ + eₜ, with β ≥ b > 0 and |eₜ| ≤ ε.
+\[
+        L_t = \delta + \beta d_t + e_t,\qquad \beta\geq b>0,\qquad |e_t|\leq\varepsilon .
+\]
+The offset $\delta$ allows a common change favoring the AI choice. The scale $\beta$ describes how strongly the policy responds to one unit of reward. Both are unknown and shared across types. The positive lower bound $b$ and the error bound $\varepsilon$ must be supplied. Error includes sampling error and departures from the model. We have no such bounds for Opus.
+
+\lead{Proposition.} No two types suffice for uniform identification, even with exact measurements. Both kinds of program tie together with either strict preference suffice when $\varepsilon<b/4$. At or above $b/4$, even all four types can leave two rules indistinguishable. Table~\ref{tab:radii} gives the boundary for each set of types.
+
+\lead{Why two can fail.} Subtract one measurement from the other. This removes the offset. In the absence of errors the difference can be positive, negative or zero. Two of the four rules must have the same sign. If the sign is nonzero we can choose two positive scales large enough to match the magnitudes, with both scales at least $b$. If it is zero any scales suffice. Choosing the offsets then matches the two levels exactly.
+
+\lead{Why three suffice.} Compare the measurement when both answers fail (F) with that when both pass (P). Rescue raises F above P by at least $b$ before error. Bonus raises P above F by at least $b$. The two single-grader rules give equal values. With absolute error below $b/4$ in each entry, a difference exceeding $b/2$ in either direction identifies the corresponding hybrid.
+
+If the difference is smaller in magnitude, compare F with the opposite-winner type (O). The program alone puts F above O by at least $b$. The AI alone gives a tie. The same $b/2$ cutoff distinguishes these cases. Agreement (A) can replace O by comparing A with P in the remaining two cases.
+
+\lead{Why the boundary is sharp.} Use the scale $b$ for both the program and Bonus. Adding the bonus changes the difference by $b$ if the program accepts $a$ and by zero otherwise. Give Bonus an offset smaller by $b/2$. The resulting predictions differ by exactly $b/2$ in every coordinate. Their midpoint is within $b/4$ of either prediction on all four types.
+
+\lead{A check on the assumptions.} Before error, the sum of F and P must equal the sum of O and A in all four columns, whatever the shift and scale. A discrepancy exceeding $4\varepsilon$ rejects the entire model. Passing this check alone does not establish any mechanism.
+
+\lead{When to withhold a label.} For each candidate rule and any proposed scale $\beta\geq b$, subtract $\beta d_t$ from each $L_t$. A common offset fits within the allowed errors exactly when the largest residual minus the smallest is at most $2\varepsilon$. Retain a rule if any admissible scale works. If none survive, reject all four. If several survive, the data are ambiguous.
+
+\lead{What breaks the result?} If the scale varies by type, the AI alone can mimic Rescue. Give the AI scales $(2b,b,b,2b)$ in F, P, O, A order and an offset of $-b$. The prediction $(b,0,0,b)$ exactly matches Rescue with scale $b$ and zero offset. Both pass the sum check. With a separate unrestricted offset per type, every rule fits every observation. Even a pure common shift is indistinguishable from the AI alone if we admit that fifth possibility.

@@ -1,51 +1,47 @@
-# Do Behavioral Fingerprints Identify Post-Training Methods?
+# Can Model Replies Identify a Post-Training Method?
 
-[Read the PDF](paper.pdf) · [Reflowable paper with figure data](generated/paper.md) · [OpenBench experiments](https://github.com/BrandeisPatrick/openbench/tree/ae5b376f9e7902e2a36281b1f6a0a52ef76406c2/experiments/paths) · [Grader experiments](https://github.com/BrandeisPatrick/openbench/tree/ae5b376f9e7902e2a36281b1f6a0a52ef76406c2/experiments/graders)
+[Read the paper](paper.pdf) · [Text, equations and figure data](generated/paper.md) · [OpenBench analysis](https://github.com/BrandeisPatrick/openbench/tree/86629b9185395f4f9f04c00a54e6903e8c45df13/experiments/cutoffs)
 
 **OpenBench working paper · December 2026**
 
-Giving the classifier more answers did little to improve recipe identification at an unfamiliar Qwen size. At 96 problems the classifier named 3 of 12 recipes correctly when given one checkpoint at a time. Comparing each checkpoint to its unlabeled group gave 7 correct. Knowing each group contains one of each recipe gave 8. Those are different questions for an auditor.
+**Can replies identify a known training method?** With only four multi-teacher students and three weight merges, a cutoff selected after seeing the labels gets six of seven right. Even allowing abstention, every pair of cutoffs keeping those six correct calls labels all 13 controls. Across all 231 pairs of cut positions, identifying even one target correctly requires at least four false alarms with the original direction and all six combinations of task and wording equally weighted. Allowing common nonnegative weights on solving, coding and rewriting permits one correct call without errors. Allowing signed task weights raises that maximum to two. These are limits for the measured scores on this panel.
 
-**Requesting code first moved a proposed training indicator more than switching from Opus 4.8 to 5.** On 48 coding problems the original release classifier fell from 80.5% to 28.1% accuracy. Refitting a lexical classifier on full code-first answers to different problems gave 82.0% at a 512-token limit. The information available to the classifier matters.
+**Can we take a decision learned on open models to Opus?** The coding component does not support a stable split. At each output limit the two instruction means for each of four Opus releases span a common interval. No fixed cutoff gives two releases different labels under both instructions. We have no verified Opus training histories.
 
-**Could a different grader alone explain the shift?** Giving every accepted reply the same multiplier for a fixed prompt preserves their relative frequencies. Among accepted pairs where only one reply used a box, it came from Opus 4.8 in 30 of 33 cases on one set and 26 of 31 on another. The marker was selected after observing summaries. Counting only independent batches leaves this comparison inconclusive. The restriction applies to a specific selection rule. We have no verified Opus training labels.
-
-Changing only the answer key format changed eligibility for a second grade on 832 of 3,840 replies under an external checker. No AI grader was called on the Opus responses. The paper separates this replay from an analysis of 294,551 graded pairs of DeepSeek R1 answers, calculated results for idealized selectors, and a planned comparison of Qwen2.5 checkpoints.
+**What would make a narrower question answerable?** We derive a condition for separating four grading rules if we can observe paired policies and have a model for how reward changes the odds of choosing an answer. Three types of pairs suffice below a sharp error limit. This is a mathematical result. The observed grades in the OpenR1 archive document available pairs, with no corresponding policy-change measurements.
 
 ## Reading guide
 
-| Pages | What to look for |
+| Pages | Question |
 |---|---|
-| 1–3 | Which labels transfer, why target groups help and what changes as the number of questions increases |
-| 4–5 | Tests on independent training projects and the Opus code-first control |
-| 6–8 | Grader comparisons, the equal-weight restriction and key-format sensitivity |
-| 9–10 | Implications, limits and references |
-| 11–15 | Data, predictors, cohort controls, training stages and timing |
-| 16–17 | Open-to-Opus comparisons and adjacent releases |
-| 18–20 | Grader data, conditional odds, calibration design and the numerical audit |
-| 21–25 | Tests of shared reply distributions, dependence and coding controls |
+| 1–3 | What do the controls tell us about every possible cutoff and every common weighting of the three tasks? |
+| 4–5 | How much does knowing the alternatives help? Which conclusions survive a prompt change on Opus? |
+| 6–8 | When can we distinguish grading rules? Why can different training histories yield identical replies? |
+| 9 | References |
+| 10–12 | Which checkpoints, measurements, resampling units and alternative classifiers enter the analysis? |
+| 13–14 | How do we check Opus stability and compute exact tolerances for grading rules? |
 
-The [previous edition](https://github.com/BrandeisPatrick/manuscripts/blob/02f9e84b7ec5657a09e1c523b9bbddd362ec9a25/post-training/paper.pdf) contains the detailed analyses of abstention penalties, answer filtering and truncation. The [separate code extraction study](../openbench/paper.pdf) examines Python block selection.
+[Previous edition](https://github.com/BrandeisPatrick/manuscripts/blob/bf1295a81d3fa308f2d03625e5e75746cc117269/post-training/paper.pdf) · [Earlier filtering and penalty studies](https://github.com/BrandeisPatrick/manuscripts/blob/02f9e84b7ec5657a09e1c523b9bbddd362ec9a25/post-training/paper.pdf) · [Separate study of code extraction](../openbench/paper.pdf)
 
-## Evidence and reproducibility
+## Reproduction
 
-This is a retrospective analysis of existing OpenBench responses and published numerical evaluations. Some questions were unseen by individual classifiers. The investigators had seen results from every panel. The [study directory](https://github.com/BrandeisPatrick/openbench/tree/ae5b376f9e7902e2a36281b1f6a0a52ef76406c2/experiments/paths) contains the sequence of protocols, attribution for the published records and instructions for optional refitting. The public calculation starts from numerical comparisons and out-of-sample scores. Refitting or repeating the Opus extraction from text requires private response archives. The [grading study](https://github.com/BrandeisPatrick/openbench/tree/ae5b376f9e7902e2a36281b1f6a0a52ef76406c2/experiments/graders) includes the public per-reply flags, candidate-grade counts, checker specification, source revisions and the prospective protocol. No model weights or paid calls are needed for the published numerical analyses.
+This revision reanalyzes archived model responses and published numerical records. No new model inference was used. The numerical audit starts from public prediction files. Refitting on the original texts requires the private response archives. The [analysis](https://github.com/BrandeisPatrick/openbench/tree/86629b9185395f4f9f04c00a54e6903e8c45df13/experiments/cutoffs), [predictors](https://github.com/BrandeisPatrick/openbench/tree/86629b9185395f4f9f04c00a54e6903e8c45df13/experiments/paths), [change comparisons](https://github.com/BrandeisPatrick/openbench/tree/86629b9185395f4f9f04c00a54e6903e8c45df13/experiments/alignment) and [grading study](https://github.com/BrandeisPatrick/openbench/tree/86629b9185395f4f9f04c00a54e6903e8c45df13/experiments/graders) contain protocols, source attribution, seeds and settings.
 
-With Tectonic 0.17.0 and its TeX resources, run the following in this directory to build from the supplied figures and bibliography.
+Use Tectonic 0.17.0 with its TeX resources to compile from the supplied figures and bibliography in this directory.
 
 ```sh
 tectonic --keep-intermediates paper.tex
 ```
 
-To regenerate the exhibits, start in this directory with a clean Python 3.12 environment. The analysis runs offline after setup.
+To reproduce all exhibits, start in this directory with a clean Python 3.12 environment. The four numerical studies run offline after setup.
 
 ```sh
 git clone https://github.com/BrandeisPatrick/openbench.git ../../openbench-paper
-git -C ../../openbench-paper checkout --detach ae5b376f9e7902e2a36281b1f6a0a52ef76406c2
+git -C ../../openbench-paper checkout --detach 86629b9185395f4f9f04c00a54e6903e8c45df13
 python -m pip install numpy==2.3.5 reportlab==4.4.10
 python exhibits.py ../../openbench-paper
 python edition.py
 tectonic --keep-intermediates paper.tex
 ```
 
-The scripts replay three OpenBench analyses, verify [the pinned inputs](generated/inputs.json) and generate nine vector figures, twenty-two tables and the [underlying values](generated/tables.json). The PDF includes bookmarks and vector figures with descriptions. It lacks a complete accessibility tag structure. The [text edition](generated/paper.md) includes the equations and shows each figure as a data table.
+The scripts check [the inputs](generated/inputs.json) and regenerate three vector figures, nine tables and [the underlying values](generated/tables.json). The PDF includes bookmarks and vector figure descriptions. It lacks a full accessibility tag structure. The [reflowable text](generated/paper.md) gives the equations in words and the figure data in tables.

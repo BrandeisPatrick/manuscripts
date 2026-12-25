@@ -1,12 +1,18 @@
-\section{How much do we gain by comparing checkpoints together?}
-\label{sec:roster}
+\section{Can different cutoffs or task weights rescue the score?}
+\label{sec:bounds}
 
-When we leave out a size, the classifier predicts a single recipe for every checkpoint of that size. Every 2B checkpoint is called Sum, every 4B checkpoint Mean, and every 9B checkpoint Unit. Yet the other scores contain useful information.
+The original ranking weights all six task and wording combinations equally. Call a checkpoint a merge below a lower cutoff and a student above an upper cutoff. Abstain in between. A \emph{false alarm} is any call on one of the 13 controls. A \emph{wrong label} assigns a student to the merge class or conversely.
 
-\plotart{matrix}{\textbf{Four labels collapse to one at each unseen size.} Each entry is 100 times the mean ridge score over 1,152 replies. Filled cells show separate decisions. Outlines show the best assignment using each label once, calculated before rounding for display.}
+\lead{All cutoffs.} The 20 distinct scores have 21 possible cut positions. Allowing both cuts at the same position gives 231 rules. Every student lies below at least four controls and every merge lies above at least four controls (Figure~\ref{fig:ordering}). Calling just the top five attains this minimum. At the other end the first student precedes all merges. Any correct merge call would therefore also mislabel that student.
 
-\lead{Three decisions from the same scores.} The separate rule picks the largest entry per row. The centered rule subtracts each column's mean over the four anonymous checkpoints, then picks the largest entry per row. The balanced rule requires each recipe exactly once and maximizes the sum over the four selected entries. Common column offsets cancel in the balanced rule. At 4B the correct match beats the next best by 0.22 on this scale before rounding the entries.
+\tableart{cost}{\textbf{Few correct calls are possible at low false-alarm cost.} Entries are the minimum number of controls called, out of 13, for at least the indicated number of correct targets out of seven. Wrong labels are allowed. A dash means that no pair of cutoffs achieves the count. Reversing the ranking gives the student label to low scores.}
 
-\plotart{queries}{\textbf{More questions help when we compare checkpoints together.} Mean number of correct labels out of twelve over 4,096 nested subsets of the initial problems, keeping fitted predictions fixed. Each problem adds twelve replies per checkpoint. Horizontal steps index the five tested budgets. Chance gives three correct in expectation.}
+\lead{All task weights.} We next let the auditor choose any nonnegative weights summing to one on solving, coding and rewriting. Each task averages both wordings equally. The weights must be common to all models. Even with these choices, at most one target can be correctly identified without labeling a control.
 
-With 96 problems the three rules gave 3/12, 7/12 and 8/12. Balanced matching gave 0/4 at 2B and 4/4 at both 4B and 9B. It gave 3/12 and 8/12 on the two fixed halves. We tried centering after seeing these results. At 9B the correct match won only 43.2\% of resamples (Appendix~\ref{app:calibration}).
+\tableart{inequality}{\textbf{Six comparisons suffice to prove the bound.} Subtract the lower scorer from the higher one on each task and multiply by 100. The last comparison uses the average of the Wu 8B and M3OPD 9B students. The proof uses unrounded scores.}
+
+\lead{Proof.} All entries in Table~\ref{tab:inequality} are positive. Every allowed weighted average preserves each inequality. The SmolLM3 parent therefore scores below all three merges. Any correct merge call also labels that parent. The next two rows exclude the Wu 4B and SmolLM3 students in the same way. Finally, the last control exceeds the average of the two remaining students. It must exceed at least one of them. Calling both would label the control.
+
+The bound is sharp. The Wu 8B student has the highest rewriting score. Calling just that model makes one correct decision without errors. Allowing negative weights raises the exact maximum to two (Appendix~\ref{app:checks}). Both examples use the labels.
+
+After each single-problem deletion, the maximum number of error-free calls with nonnegative task weights remained one. In 6,340 of 20,000 whole-problem resamples it rose to two or more. Using the second wording alone, which also changes instruction placement, allowed one error-free call at equal weights.

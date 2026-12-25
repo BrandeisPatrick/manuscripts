@@ -2,13 +2,13 @@
 
 Working papers with typeset and reflowable editions, source files and links to the experiments.
 
-### [Do Behavioral Fingerprints Identify Post-Training Methods?](post-training/paper.pdf)
+### [Can Model Replies Identify a Post-Training Method?](post-training/paper.pdf)
 
 **OpenBench · Working paper · December 2026**
 
-A classifier recovered 3 of 12 Qwen training labels at an unseen size. Comparing four anonymous checkpoints at each size gave 7 correct, and requiring one of each label gave 8. In an exploratory test of a fixed generator that weights every accepted reply equally, Opus 4.8 used more LaTeX boxes than Opus 5 even when both replies passed. Counting only API batches leaves the evidence inconclusive. The Opus recipes remain unknown.
+A cutoff chosen with the labels in hand classifies six of seven distilled students and weight merges. Even allowing abstention, keeping six correct labels requires misclassifying all 13 controls. One correct identification costs at least four false alarms with the original direction and equal weights on all six task and wording combinations. Our coding score gives no stable split of four Opus releases across two instructions. We derive the conditions under which three types of answer pairs distinguish four grading rules. The Opus training histories remain unknown.
 
-[PDF](post-training/paper.pdf) · [Reflowable text](post-training/generated/paper.md) · [Reading guide and reproduction](post-training/) · [Data and code](https://github.com/BrandeisPatrick/openbench/tree/ae5b376f9e7902e2a36281b1f6a0a52ef76406c2/experiments/paths) · [Grader study](https://github.com/BrandeisPatrick/openbench/tree/ae5b376f9e7902e2a36281b1f6a0a52ef76406c2/experiments/graders)
+[PDF](post-training/paper.pdf) · [Reflowable text](post-training/generated/paper.md) · [Reading guide and reproduction](post-training/) · [Data and code](https://github.com/BrandeisPatrick/openbench/tree/86629b9185395f4f9f04c00a54e6903e8c45df13/experiments/cutoffs)
 
 ### [Which Code Block Counts? Comparing Claude Opus 4.8 and 5](openbench/paper.pdf)
 

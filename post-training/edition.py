@@ -111,6 +111,10 @@ def build():
                 m[1].replace(r"\min_{h\leq i}", "min(h ≤ i) ").replace(r"\min(", "min(")
             )
             for a, b in [
+                (r"\varepsilon", "ε"),
+                (r"d_t", "dₜ"),
+                (r"L_t", "Lₜ"),
+                (r"\pi", "π"),
                 (r"\boxed{19}", "19 inside a box"),
                 ("10^{-10}", "10⁻¹⁰"),
                 ("2^k", "2ᵏ"),
@@ -200,7 +204,7 @@ def build():
         "# " + title,
         "OpenBench · Working paper · December 2026 · [PDF](../paper.pdf) · [Data and code]("
         + aliases["study"]
-        + "/paths) · [Grading experiments]("
+        + "/cutoffs) · [Grading experiments]("
         + aliases["study"]
         + "/graders)",
         "## Abstract",
@@ -219,7 +223,7 @@ def build():
                 formula = False
                 continue
             if line.startswith("%alt "):
-                body.append(line[5:])
+                body[-1] += " " + line[5:]
                 continue
             if not line or formula or line.startswith((r"\label", "%")):
                 continue

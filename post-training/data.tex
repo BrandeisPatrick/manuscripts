@@ -1,26 +1,20 @@
-\section{A controlled comparison on identical questions}
+\section{Learning a score on one study and testing it on others}
 \label{sec:data}
 
-We use the checkpoints of \citet{dn} so that we can withhold a training label and then verify the prediction. At each of three Qwen3.5 sizes (2B, 4B and 9B parameters), a common parent produced three specialists in mathematics, code and instruction following. Four ways to combine them give us twelve labeled checkpoints.
+\lead{What we try to identify.} A \emph{student} learns from several teachers by generating responses and receiving token-level feedback from a specialist. A \emph{merge} combines the specialists' weights. We ask which of these operations produced the checkpoint at the step under study. A control can have encountered synthetic data or earlier distillation.
 
-\lead{Two weight merges.} Let $P$ denote the parent and $T_j$ a specialist, with parameters in the same coordinates. We construct \emph{Mean} by averaging the three specialists. We construct \emph{Sum} by adding all three specialist changes to the parent \citep{arithmetic}. Both lie on the line
-%alt M(a) = P + a times the sum over specialists j of (Tⱼ − P). The coefficient is one third for Mean and one for Sum.
-\[
-  M(a)=P+a\sum_{j=1}^{3}(T_j-P),\qquad a=1/3\ \text{or}\ 1 .
-\]
-The line is in parameter space. How text changes along it is an empirical question.
+\lead{Source checkpoints.} We used the Qwen3.5 models of \citet{dn}. At each size (2B, 4B and 9B parameters), three specialists share a parent and cover mathematics, code and instruction following. We built two merges by adding either one third or all of the sum of the specialist weight changes to the parent \citep{arithmetic}. The Unit student gives all domains weight one. The Adaptive student adjusts the domain weights using the dispersion of teacher feedback. We used both at 80 updates.
 
-\lead{Two distilled students.} In both arms the student generates answers and receives token-level feedback from the specialist assigned to the training domain. \emph{Unit} gives each domain unit weight. \emph{Adaptive} rescales the feedback using its dispersion within each domain and batch. We use the checkpoints at 80 updates, holding the parent, teachers, training prompts and seed fixed within size. \citet{dn} report that suitable fixed weights can achieve similar benchmark gains. We return to that alternative in Appendix~\ref{app:grades}.
+\lead{A black-box measurement.} For each of 96 quantitative problems we asked each model to solve it, write a Python function or rewrite it as an exercise. Each task had two wordings. We used two replies per message. The sole input to a prediction is the first 128 normalized characters of a reply. No teacher text, hidden state, likelihood or answer key enters the classifier.
 
-\lead{The Initial panel.} We asked each checkpoint and four Opus releases (4.7, 4.8, 5 and 5.5) to solve, write code for and rewrite each of 96 elementary quantitative problems. Each task had two instructions. We balanced whether they appeared before or after the problem. This gives 576 user messages per model. We retain the first two draws for each, including refusals, incomplete answers and format errors. Only visible text enters the prediction. The open models and API used different generation settings (Appendix~\ref{app:data}).
+We fit 18 kernel ridge classifiers, one per size, task and wording. Each fit uses 768 replies and predicts four scores, one per source method. For each new response we average the outputs of the three size-specific fits on the corresponding task and wording. The \emph{distillation score} is the sum of the two student scores minus the sum of the two merge scores. These are real numbers with no probability interpretation. Appendix~\ref{app:data} gives the kernel and aggregation details.
 
-\lead{One predictor per task and wording.} We use kernel ridge regression with four indicator targets. The kernel averages prefix matches and two character trigram similarities on the first 128 characters. For training kernel matrix $K$ and label matrix $Y$, the coefficient matrix solves
-%alt (K + I) W = Y. Each test answer receives one score per label by taking its kernel similarities to the training examples times W.
-\[
-    (K+I)W=Y .
-\]
-A test opening receives a vector of four scores by multiplying its similarities to training openings by $W$. These scores need not sum to one. We never supply the correct label, question identifier, teacher answer or token count at prediction time.
+\lead{Test checkpoints.} We applied the same 18 fits to 20 checkpoints from five other projects. Four students and three merges are the targets. The other 13 are four parents, three models trained with mixed-domain reinforcement learning (RL), and six checkpoints from standard post-training pipelines.
 
-\lead{Two distinct holdouts.} Each fit uses 48 questions and predicts the other 48. We swap the halves and combine the predictions. Each question stays together across models and tasks. In the \emph{seen-size} condition the classifier has seen the same checkpoints answering different questions. At a \emph{new size} we average predictions from the two other sizes. Both fits see all four recipes on different parents with different specialists. Using one other size at a time gives 25.5\% across the six ordered comparisons. To predict size instead, we average three three-way classifiers trained on the three other recipes. They identify size in 58.4\% of replies against a one-third chance reference. The sizes differ in their parent and specialist pool. We cannot isolate the effect of parameter count.
+At 4B and 8B, \citet{wu} supply a parent, student, merge and mixed RL model. The SmolLM3 3B collection of \citet{gao} supplies a parent and a student. We constructed a merge from its specialists. The M3OPD 9B multimodal project of \citet{trung} supplies a parent, a student before further RL and a mixed RL model. We queried it with text alone. Tülu 3 and Olmo 3 each supply a supervised checkpoint, a checkpoint after direct preference optimization (DPO) and a final RL model \citep{tulu,olmo}.
 
-This is a retrospective study. We had analyzed these replies for other purposes before fixing the classifiers. The questions are held out from each fit. They were already familiar to the investigators.
+\lead{Test problems.} We used 48 other problems, twelve per topic. We call this panel Prior because we had collected it for an earlier experiment. Each model contributes four draws for each of six messages per problem, or 1,152 replies. The checkpoint score averages these replies equally. Every refusal and truncated response stays in the analysis. The 23,040 replies give repeated measurements on 20 checkpoints.
+
+\lead{Why test the controls?} A mixed RL model can learn several skills on the same task mixture as a student. A parent can share the student's vocabulary and style. A weight merge can inherit specialist behavior directly. All three can move a score that responds to a particular skill or phrase. We want to know which of these explanations the score can actually separate.
+
+\lead{Original decisions.} The \href{\sources/paths/prediction.md}{original rule} required a problem-bootstrap interval entirely above or below zero. On these 20 checkpoints it made two correct calls, two wrong target assignments, seven false alarms and nine abstentions. We developed the cutoff analysis after seeing these results. It asks what would be possible on the recorded scores even with the labels in hand.

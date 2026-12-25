@@ -1,41 +1,9 @@
-\begin{thebibliography}{28}
+\begin{thebibliography}{18}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
-
-\bibitem[Aggarwal et~al.(2026)Aggarwal, Ghazvininejad, Kim, et~al.]{aggarwal}
-Pranjal Aggarwal, Marjan Ghazvininejad, Seungone Kim, et~al.
-\newblock {Reasoning over mathematical objects: on-policy reward modeling and
-  test time aggregation}.
-\newblock \href{https://arxiv.org/abs/2603.18886v1}{arXiv:2603.18886v1}, 2026.
-
-\bibitem[Biderman et~al.(2023)Biderman, Schoelkopf, Anthony, et~al.]{pythia}
-Stella Biderman, Hailey Schoelkopf, Quentin~Gregory Anthony, et~al.
-\newblock {Pythia: A Suite for Analyzing Large Language Models Across Training
-  and Scaling}.
-\newblock In
-  \emph{\href{https://proceedings.mlr.press/v202/biderman23a.html}{Proceedings
-  of the 40th International Conference on Machine Learning}}, pages 2397--2430,
-  2023.
-
-\bibitem[Chau et~al.(2025)Chau, Schrab, Gretton, Sejdinovic, and Muandet]{chau}
-Siu~Lun Chau, Antonin Schrab, Arthur Gretton, Dino Sejdinovic, and Krikamol
-  Muandet.
-\newblock {Credal Two-Sample Tests of Epistemic Uncertainty}.
-\newblock \href{https://arxiv.org/abs/2410.12921v2}{arXiv:2410.12921v2}, 2025.
-
-\bibitem[Dima et~al.(2025)Dima, Foulds, Pan, and Feldman]{dima}
-Alden Dima, James Foulds, Shimei Pan, and Philip Feldman.
-\newblock {You've Changed: Detecting Modification of Black-Box Large Language
-  Models}.
-\newblock \href{https://arxiv.org/abs/2504.12335v1}{arXiv:2504.12335v1}, 2025.
-
-\bibitem[Doolittle and Chitambar(2021)]{signal}
-Brian Doolittle and Eric Chitambar.
-\newblock {Certifying the Classical Simulation Cost of a Quantum Channel}.
-\newblock \href{https://arxiv.org/abs/2102.12543v1}{arXiv:2102.12543v1}, 2021.
 
 \bibitem[Gao et~al.(2026)Gao, Chi, Yan, et~al.]{gao}
 Huan-ang Gao, Haohan Chi, Yong Yan, et~al.
@@ -43,24 +11,11 @@ Huan-ang Gao, Haohan Chi, Yong Yan, et~al.
   Multi-Teacher On-Policy Distillation}.
 \newblock \href{https://arxiv.org/abs/2608.19098v1}{arXiv:2608.19098v1}, 2026.
 
-\bibitem[Gao et~al.(2025)Gao, Liang, and Guestrin]{equality}
-Irena Gao, Percy Liang, and Carlos Guestrin.
-\newblock {Model Equality Testing: Which Model Is This API Serving?}
-\newblock \href{https://arxiv.org/abs/2410.20247v2}{arXiv:2410.20247v2}, 2025.
-
-\bibitem[Gretton et~al.(2012)Gretton, Borgwardt, Rasch, Sch{\"o}lkopf, and
-  Smola]{mmd}
-Arthur Gretton, Karsten~M. Borgwardt, Malte~J. Rasch, Bernhard Sch{\"o}lkopf,
-  and Alexander Smola.
-\newblock {A Kernel Two-Sample Test}.
-\newblock \emph{\href{https://jmlr.org/papers/v13/gretton12a.html}{Journal of
-  Machine Learning Research}}, 13\penalty0 (25):\penalty0 723--773, 2012.
-
 \bibitem[Huang et~al.(2025)Huang, Zeng, Zeng, Zhu, and He]{huang}
 Yuzhen Huang, Weihao Zeng, Xingshan Zeng, Qi~Zhu, and Junxian He.
 \newblock {From Accuracy to Robustness: A Study of Rule- and Model-based
   Verifiers in Mathematical Reasoning}.
-\newblock \href{https://arxiv.org/abs/2505.22203v3}{arXiv:2505.22203v3}, 2025.
+\newblock \href{https://arxiv.org/pdf/2505.22203v3}{arXiv:2505.22203v3}, 2025.
 
 \bibitem[Ilharco et~al.(2023)Ilharco, Ribeiro, Wortsman, et~al.]{arithmetic}
 Gabriel Ilharco, Marco~Tulio Ribeiro, Mitchell Wortsman, et~al.
@@ -90,12 +45,6 @@ Cen Lu, Yung-Chen Tang, and Andrea Cavallaro.
   Post-Training Beyond SFT}.
 \newblock \href{https://arxiv.org/abs/2607.25063v1}{arXiv:2607.25063v1}, 2026.
 
-\bibitem[Miao et~al.(2026)Miao, Niu, Huang, and Li]{relay}
-Fangran Miao, Shengjie Niu, Jian Huang, and Ting Li.
-\newblock {Is Your LLM Relay Serving What It Claims? A low-cost and high-power
-  test for LLM Relay Auditing}.
-\newblock \href{https://arxiv.org/abs/2610.37086v1}{arXiv:2610.37086v1}, 2026.
-
 \bibitem[Modarres et~al.(2026)Modarres, Tourajmehr, Tavasoli, Yaghoobzadeh, and
   Pilehvar]{trace}
 Mohammad~Reza Modarres, Armin Tourajmehr, Artin Tavasoli, Yadollah
@@ -110,11 +59,6 @@ Mohammad~Reza Modarres, Armin Tourajmehr, Artin Tavasoli, Yadollah
   \href{https://huggingface.co/datasets/open-r1/OpenR1-Math-Raw/tree/8d393c2b3e26e522ba5a9f57ded43211a55e65c7}{Hugging
   Face Datasets, revision 8d393c2}, 2025.
 
-\bibitem[Pasquini et~al.(2025)Pasquini, Kornaropoulos, and Ateniese]{map}
-Dario Pasquini, Evgenios~M. Kornaropoulos, and Giuseppe Ateniese.
-\newblock {LLMmap: Fingerprinting For Large Language Models}.
-\newblock \href{https://arxiv.org/abs/2407.15847v4}{arXiv:2407.15847v4}, 2025.
-
 \bibitem[Rafailov et~al.(2023)Rafailov, Sharma, Mitchell, et~al.]{dpo}
 Rafael Rafailov, Archit Sharma, Eric Mitchell, et~al.
 \newblock {Direct Preference Optimization: Your Language Model is Secretly a
@@ -128,13 +72,6 @@ Rajat Rawat, Sizhe Chen, Akshay Anand, Michael Duan, Bob Rotsted, and Sewon
   Min.
 \newblock {Reference-Based Distillation Detection in LLMs}.
 \newblock \href{https://arxiv.org/abs/2607.09692v1}{arXiv:2607.09692v1}, 2026.
-
-\bibitem[Sgouritsa et~al.(2013)Sgouritsa, Janzing, Peters, and
-  Schoelkopf]{tensor}
-Eleni Sgouritsa, Dominik Janzing, Jonas Peters, and Bernhard Schoelkopf.
-\newblock {Identifying Finite Mixtures of Nonparametric Product Distributions
-  and Causal Inference of Confounders}.
-\newblock \href{https://arxiv.org/abs/1309.6860v1}{arXiv:1309.6860v1}, 2013.
 
 \bibitem[Skalse et~al.(2023)Skalse, Farrugia-Roberts, Russell, Abate, and
   Gleave]{irl}
@@ -163,10 +100,11 @@ Somin Wadhwa, Chantal Shaib, Silvio Amir, and Byron~C. Wallace.
 \newblock {Who Taught You That? Tracing Teachers in Model Distillation}.
 \newblock \href{https://arxiv.org/abs/2502.06659v3}{arXiv:2502.06659v3}, 2025.
 
-\bibitem[Waudby-Smith and Ramdas(2022)]{bet}
-Ian Waudby-Smith and Aaditya Ramdas.
-\newblock {Estimating means of bounded random variables by betting}.
-\newblock \href{https://arxiv.org/abs/2010.09686v7}{arXiv:2010.09686v7}, 2022.
+\bibitem[Wang et~al.(2025)Wang, Cheng, Peng, et~al.]{bridge}
+Bo~Wang, Qinyuan Cheng, Runyu Peng, et~al.
+\newblock {Implicit Reward as the Bridge: A Unified View of SFT and DPO
+  Connections}.
+\newblock \href{https://arxiv.org/abs/2507.00018v2}{arXiv:2507.00018v2}, 2025.
 
 \bibitem[Wu et~al.(2026)Wu, Yang, Cai, et~al.]{wu}
 Siye Wu, Kai Yang, Yuchen Cai, et~al.
