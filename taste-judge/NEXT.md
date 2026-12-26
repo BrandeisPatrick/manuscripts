@@ -14,10 +14,10 @@ Before that, one cheaper question decides whether the method is needed at all: *
 
 | Step | What | Stop here if |
 |---|---|---|
-| 1. Freeze | Write a plan of one page: five rules with the predicted side of each, five made up rules, the 20 monsters for each rule by name, all thresholds below. Commit only its SHA-256 sum (a fingerprint that later proves nothing was changed), because the owner can read this repository. Commit the plan itself after the second sitting | You cannot name 20 monsters for at least three rules |
+| 1. Freeze | Write a plan of one page: five rules with the predicted side of each, five made up rules, for each rule 20 monsters by name and as many reserves as you can find, in order, and all thresholds below. Lock it as described under [Keeping things hidden](#keeping-things-hidden) | You cannot name 20 monsters for at least three rules |
 | 2. First sitting | Build the tapping page first. The owner taps the 31 old draft pairs again, always choosing one. Only after the last pair: a yes or no to the ten written rules in mixed order | The owner repeats fewer than **21 of 31** picks. Then they are too unsteady for verdicts from 20 pairs. Say so and build nothing more |
 | 3. Build | 20 switch pairs for each rule (100 pairs, 200 pictures) and ten check pairs | |
-| 4. AI picks | Three fresh AI agents pick on the same 110 pairs, each with its own order and sides. The majority counts. Lock the answers | The majority gets fewer than 8 of 10 check pairs right. Look for a mistake in the sheets and run three fresh agents again |
+| 4. AI picks | Three fresh AI agents pick on the same 110 pairs, each with its own order and sides. The majority counts. Lock the answers | The majority gets fewer than 8 of 10 check pairs right. Look for a mistake in the sheets and run three fresh agents again. If that fails too, there is no result. Report that |
 | 5. Second sitting | At least a day after the first: the 110 pairs mixed, then ten of the switch pairs once more with the sides swapped (two for each rule). Always choosing one, not a word about rules | Fewer than **8 of 10** check pairs right. Then the sitting does not count: repeat all of it once on another day and use only the new taps. If that fails too, there is no result. Report that |
 | 6. Compare | For each rule: in how many of 20 pairs the owner picked the predicted side, the same for the AI, and the owner's yes or no | |
 
@@ -32,13 +32,15 @@ That is 151 taps and ten yes or no answers in two sittings, roughly ten to fifte
 
 | Result | Meaning |
 |---|---|
-| No rule is kept | Nothing to build with. Either the rules are wrong, or the owner cannot choose steadily when only one part differs. The ten repeated pairs give a hint which. Report it |
+| No rule is kept | Nothing to build with. Either the rules are wrong, or the edits were visible (see below), or the owner cannot choose steadily when only one part differs. The ten repeated pairs give a hint. Report it |
 | The AI fails on a rule and asking fails on a rule (the same or another) | **Go**: do the making test below |
 | Only the AI fails | Asking the owner is enough. At most a small note |
 | Only asking fails | An AI can stand in for the owner. That is close to [Rubrics on Trial](https://arxiv.org/abs/2607.15092), so no new method |
 | Neither fails | **Stop.** The easy ways are good enough |
 
-The made up rules have no pairs. They only show whether the owner says yes to everything. With three or more yes among them, asking was not really tested: where the table calls asking good enough, write "unclear" instead. It never counts towards a go.
+Two checks can change this answer:
+- *Yes to everything.* The made up rules have no pairs. They only show whether the owner agrees with any rule they read. With three or more yes among them, "only the AI fails" becomes **unclear**, because a yes to everything carries no information. The other rows stay as they are, a go included.
+- *Visible edits.* Half of the predicted sides are the untouched original (see "Which monsters" below). Count how often the owner, and the AI, picked the original in the 100 pairs. Luck gives 41 to 59. With 60 or more, or 40 or fewer, the edits themselves show, and a count of 10 or fewer from that side says nothing against a rule. Then neither the AI nor asking can fail because of it. If the answer changes without those counts, it is **unclear**.
 
 **The making test, after a go.** A *brief* is the instruction an AI gets to build one monster. Give the same brief twice, once with a kept rule and once with a rule that only looked good: the AI reached 15 or the owner said yes, but the owner picked its side in 10 or fewer. If there is none, use a sentence of equal length about something that does not matter. The owner picks blind between the two. 60 pairs from 60 different monsters, 37 wins beat luck. The result holds for these two rules, not for confirmed rules in general. Giving a rule to the maker like this is called *steering*.
 
@@ -56,7 +58,7 @@ The made up rules have no pairs. They only show whether the owner says yes to ev
 
 A made up rule must sound just as likely and have no support in the ratings or notes, for example "a monster that looks to the left is cooler". The tempting rule "a shell that opens round a light" is left out: only one to three of the old monsters have such a shell, and closing it also hides the light, so it cannot separate the two.
 
-**Which monsters.** Take them from Mythos as it was **before the taste notes existed**, commit [`f023ebfb`](https://github.com/BrandeisPatrick/mythos/tree/f023ebfb8409161ac3d65e8757bd68d8c421ad90/blender). Later versions were partly built to follow the notes. This gets the 337 scripts and all card pictures (about 300 MB, not the 7 GB of a full clone):
+**Which monsters.** Take them from Mythos as it was **before the taste notes existed**, commit [`f023ebfb`](https://github.com/BrandeisPatrick/mythos/tree/f023ebfb8409161ac3d65e8757bd68d8c421ad90/blender). Later versions were partly built to follow the notes. This gets the 337 scripts and all card pictures (about 300 MB, not the 7 GB of a full clone). Run it in the folder that also holds `manuscripts`, and skip the first line if `mythos` is already there from the README:
 
 ```sh
 git clone --filter=blob:none --sparse https://github.com/BrandeisPatrick/mythos.git && git -C mythos sparse-checkout set blender
@@ -66,12 +68,12 @@ git -C mythos-old sparse-checkout set --no-cone '/blender/' '/assets/monsters/*/
 
 Look through the pictures (`assets/monsters/<name>/<name>_art.png`) **before you freeze the plan** and write down 20 different monsters for each rule: ten that have the part, ten that do not, from at least five decks. Use no monster more than three times over all rules. If a rule does not get 20, choose another rule now. "No face on things" is the tight one: on a first look only about ten things have no face, most of them in the Starship deck.
 
-In ten pairs the script adds the part, in ten it removes it. So the original is the predicted side in half of the pairs, and "the owner likes untouched pictures" cannot look like a rule. Also count how often the owner picked the original over all 100 pairs. Luck gives 41 to 59. With 60 or more, or 40 or fewer, the edits themselves show, and a low count then says nothing against a rule. Report the adding and the removing pairs of each rule separately.
+In ten pairs the script adds the part, in ten it removes it. So the original is the predicted side in half of the pairs, and "the owner likes untouched pictures" cannot look like a rule. Report the adding and the removing pairs of each rule separately.
 
 **The switch.** Read [the guide to the monster scripts](https://github.com/BrandeisPatrick/mythos/blob/f023ebfb8409161ac3d65e8757bd68d8c421ad90/blender/README.md) first. All 100 pairs come from the files in `blender/monsters`. Let an environment variable decide in your copy of the script, for example `ON = os.environ.get('SWITCH') == 'on'` and later `horn=.6 if ON else 0`. Write each version to its own folder:
 
 ```sh
-python3.13 -m venv bv && bv/bin/pip install bpy==5.3.1 numpy pillow      # once, beside mythos-old
+python3.13 -m venv bv && bv/bin/pip install bpy==5.3.1 numpy pillow      # once, beside mythos-old; skip it if bv exists
 cd mythos-old
 SWITCH=on  ../bv/bin/python blender/monsters/pavisard.py --texture=1024 --out=out/on      # picture: out/on/pavisard_art.png
 SWITCH=off ../bv/bin/python blender/monsters/pavisard.py --texture=1024 --out=out/off     # the same picture until you edit the script
@@ -81,15 +83,26 @@ Pose, camera and everything else stay the same. **The edits are the real work:**
 
 **Pictures.** 20 to 50 seconds each on four CPU cores, so 200 take one to three hours. No graphics card, no fee.
 
-**Is a pair clean?** Show it to a fresh AI agent that does not know the rule and ask what differs. Keep the pair only if the intended part is the one clear difference. That also catches changes nobody can see: in a trial of these commands, removing small helmet horns gave two pictures that looked the same. A side effect that cannot be avoided is allowed if you write it down. Replace unclean pairs until each rule has 20. If a rule cannot reach 20, drop it and go on with the others. Do not take a new rule now: it is not in the frozen plan and has no yes or no. With fewer than three rules left, stop and tell the owner.
+**Is a pair clean?** Show it to a fresh AI agent that does not know the rule and ask what differs. Keep the pair only if the intended part is the one clear difference. That also catches changes nobody can see: in a trial of these commands, removing small helmet horns gave two pictures that looked the same. A side effect that cannot be avoided is allowed if you write it down. Replace unclean pairs from the reserves of the plan, in their order, and write down each replacement with its reason. If a rule runs out of reserves before it has 20, drop it and go on with the others. Do not take a new rule now: it is not in the frozen plan and has no yes or no. With fewer than three rules left, stop and tell the owner.
 
 **Check pairs.** The finished picture against the same monster without paint. The finished one is the right answer. Apply [switch/grey.patch](switch/grey.patch) in `mythos-old` with `patch -p1`, then run a script with `GREY=1` in front.
 
-**AI picks.** Use the "nothing" prompt of [PROTOCOL.md](PROTOCOL.md) with the new number of pairs and sheets. Write down the exact model and the date; last time nobody did. To lock the answers, commit the SHA-256 sum of the answer file before the second sitting and the file itself afterwards.
+**AI picks.** Use the "nothing" prompt of [PROTOCOL.md](PROTOCOL.md) with the new number of pairs and sheets. Write down the exact model and the date; last time nobody did. Lock the answers before the second sitting.
 
 **The tapping page.** The same page serves both sittings. It must work on a phone, show two pictures of equal size on the same ground, shuffle order and sides, save every tap (pair, side, pick, milliseconds), go on where the owner stopped, and show no result at the end. In the first sitting ten screens follow with one rule each and the buttons Yes and No, and no way back to the pairs. Give the pictures random names, because names like `light_on` give the rule away. The old pairs are in [`blender/decks/draft3`](https://github.com/BrandeisPatrick/mythos/tree/8febb8408def1bd8801c7caba220e5a3fc969775/blender/decks/draft3) as `<monster>_<letter>.webp`; [data/pairs.json](data/pairs.json) says which two letters belong together. [The question page in Mythos](https://github.com/BrandeisPatrick/mythos/blob/440593fe7f1e87589a4367a159e7f166145587ef/docs/plans/paused/ask_page.html) is a working start for layout and saving. Take out its own 15 questions, the "None of these" and "Skip" buttons and the captions. It saves into the database of a private Claude page. If you cannot make one, build a single file the owner opens on their own device, with a button that exports the answers. Do not put it on a public address.
 
 **Results.** Put the counts for each rule into the repository. The single taps are private until the owner says otherwise.
+
+### Keeping things hidden
+
+The owner can read the repository, and your own machine may be gone by the second sitting. So put the plan, then the key from picture names to rules and sides, then the AI answers, each into an encrypted archive and commit it with its SHA-256 sum (a fingerprint that later proves nothing was changed):
+
+```sh
+tar cz plan.md | openssl enc -aes-256-cbc -pbkdf2 -out plan.enc && sha256sum plan.md > plan.sha256      # asks for a password
+openssl enc -d -aes-256-cbc -pbkdf2 -in plan.enc | tar xz                                               # opens it again
+```
+
+Give the owner the password to keep and ask them to open nothing before the last sitting. Commit the plain files afterwards. The suggested rules above and in the taste notes were public all along, with their sides. So ask the owner not to read this page until the week is over, invent your own made up rules, and report this as a limit: the lock hides the choice of rules, the made up ones, the monsters and the AI answers, not the suggestions.
 
 ### Sample sizes (`power.py`)
 
@@ -99,7 +112,8 @@ Pose, camera and everything else stay the same. **The edits are the real work:**
 - An owner who repeats only 60% of their picks would make a rule that is true for 90% of designs pass in about a third of trials. Hence the repeat test comes first. Random tapping passes it in 4% of cases, an owner who repeats 60% of picks in 25%, 70% in 69%, 75% in 87%, 80% in 97%. It stops most unsteady owners, not all.
 - Check pairs: random tapping gets 8 of 10 in 5% of cases, and in 11% over two tries.
 - **A real difference is found:** go in 86% of trials if the owner follows three rules 80% of the time and two rules 40%, says yes to all five, and the AI follows all five 80%. In 61% if the two are followed half of the time. If the owner says no to one of the two, 78% and 46%.
-- **A false go:** at most 9% if owner and AI have the same taste and are equally steady, 8% if the owner taps at random. The weak spot is an owner who leans the same way as the AI but only a little (60 to 65% of pairs) while the AI is nearly certain (95%): up to about a third. So always print the counts beside the verdict.
+- **A false go:** at most 9% if owner and AI have the same taste and are equally steady, 8 to 10% if the owner taps at random (AI at 80 to 95%). The weak spot is an owner who leans the same way as the AI but only a little (60 to 65% of pairs) while the AI is nearly certain (95%): up to about a third. So always print the counts beside the verdict.
+- These numbers leave out the check for visible edits. Luck alone sets it off in at most 6% of weeks for the owner, and the same for the AI.
 - With four rules left, go is found in 63% to 83% instead of 86%.
 - Making test: 60 pairs detect a 70% win rate with 94% power, but a 62% win rate with only 58%.
 - With invented effect sizes, eight people instead of one raise the power to show "the trial predicts the making" from about 45% to about 82%.

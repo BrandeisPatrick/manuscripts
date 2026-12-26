@@ -21,6 +21,7 @@ from pathlib import Path
 # after the notes were written.
 REPEATS = {'geodrun', 'glacendra', 'grandslam', 'kasaguro', 'kondorath', 'nodurath', 'pavorion', 'sandwyrm', 'trefyrn', 'tricoryx',
            'taraxleon', 'torteron', 'confectra'}
+RENAMED = {'goalgrim': 'bullmitt', 'helikar': 'bullmitt', 'vellumyr': 'leafgnaw'}  # new name, and the disliked monster it replaced (Mythos deck notes)
 REWORKED = {'verdantis'}  # the same idea from the general advice, touched up later: neither a repeat nor a new design
 folder = Path(sys.argv[1]); load = lambda n: json.loads((folder / f'{n}.json').read_text())
 when = lambda r: datetime.fromisoformat(r['updatedAt'].replace('Z', '+00:00')).timestamp()
@@ -31,11 +32,11 @@ out['median_seconds_per_first_rating'] = round(gaps[len(gaps) // 2], 2)
 general = {}
 for r in pairs:
     m = re.match(r'(.+)-[1-5]$', r['id']); v, old = r['data']['v'], r['data']['old']
-    if m: general[m[1]] = 'both meh' if v == 'none' else 'old won' if v == old else 'new won'
+    if m: general[RENAMED.get(m[1], m[1])] = 'both meh' if v == 'none' else 'old won' if v == old else 'new won'
 out['general_advice'] = dict(Counter(general.values()), total=len(general))
 notes, again = {}, {}
 for r in fresh:
-    s, n = r['id'].rsplit('-', 1)
+    s, n = r['id'].rsplit('-', 1); s = RENAMED.get(s, s)
     if n == '10' and s in REWORKED: continue
     if n == '10' and s in REPEATS: again[s] = r['data']['v']
     else: notes.setdefault(s, (r['data']['v'], r['data'].get('how', 'single')))

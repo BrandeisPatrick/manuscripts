@@ -8,7 +8,7 @@ The owner of a 3D card game rated monsters that an AI built as Blender scripts. 
 
 | Question | Result | How far to trust it |
 |---|---|---|
-| Making | Against the old version, redesigns from general advice won 13 of 38 times (34%). Of the designs made from the taste notes, 78 of 119 were cool (66%). Counting only monsters whose old version the owner had disliked: 8 of 27 (30%) and 76 of 117 (65%). Of 18 monsters where general advice had failed and which were remade with the notes, 14 became cool | A hint. No control group, see the limits below |
+| Making | Against the old version, redesigns from general advice won 13 of 38 times (34%). Of the designs made from the taste notes, 78 of 119 were cool (66%). All 119 replaced monsters the owner had disliked. Of the 38, 28 did, and there the new version won 8 times (29%). Of 19 monsters where general advice had failed and which were remade with the notes, 15 became cool | A hint. No control group, see the limits below |
 | Choosing | On 31 draft pairs a blind AI judge matched the owner in 31 of 62 calls knowing nothing, 33 of 62 with the notes and 29 of 62 with 139 rated pictures | Chance level. Luck alone gives 10 to 21 of 31, so a true accuracy up to about two thirds is not ruled out |
 | Confidence | Judges said 63% on average and were right in 50%. The surest half was no better than the rest | Same 31 pairs |
 | Agreement | Judges with different knowledge agreed with each other in 79% (70–88) and with the owner in 50% (35–65). All six agreed on 17 pairs and were right on 9 | Known effect, see [RELATED.md](RELATED.md) |
@@ -24,7 +24,7 @@ The owner of a 3D card game rated monsters that an AI built as Blender scripts. 
 
 - The questions differed. General advice was tested as old against new. Later designs were mostly shown a deck at a time, and anything not tapped counted as cool (66 of 101 there, 12 of 18 one at a time).
 - The notes came later, and held a few remarks the owner had made in words (three quoted, one about deck colours), not only what the ratings showed. The general advice also began with a short remark of the owner.
-- Ten of the 38 general-advice redesigns replaced monsters the owner had already called cool, so the new version had to beat a liked one. The split by the old verdict above allows for that.
+- Ten of the 38 general-advice redesigns replaced monsters the owner had already called cool, so the new version had to beat a liked one. The 8 of 28 above allows for that.
 - Some general-advice redesigns were light touch-ups. One tank only got yellow trim.
 - One owner, one AI model family that both made and judged the monsters, one afternoon.
 - All 31 draft pairs are for monsters whose previous version the owner had rejected. In one pair (trefyrn) draft A was an earlier design, not one made with the notes.

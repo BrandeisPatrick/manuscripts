@@ -42,9 +42,9 @@ def earlier(owner, ai):
 Y, N = True, False
 print('EXACT. The deciding week with five rules: (go, only the AI fails, no rule kept)')
 print('   no difference, owner and AI both pick the predicted side this often, yes to all:', {p: week([(p, p, Y)] * 5) for p in (.5, .6, .7, .75, .8, .9)})
-print('   the same, no to all:', {p: week([(p, p, N)] * 5) for p in (.6, .7, .8)})
-print('   same direction, but the AI is steadier (owner 75%, AI 95%):', week([(.75, .95, Y)] * 5), ' owner 70%:', week([(.7, .95, Y)] * 5))
-print('   owner taps at random, AI 80%:', week([(.5, .8, Y)] * 5))
+print('   the same, no to all:', {p: week([(p, p, N)] * 5) for p in (.6, .65, .7, .8)})
+print('   same direction, but the AI is steadier (AI 95%), owner:', {p: week([(p, .95, Y)] * 5) for p in (.6, .65, .7, .75)})
+print('   owner taps at random, AI 80%:', week([(.5, .8, Y)] * 5), ' AI 95%:', week([(.5, .95, Y)] * 5))
 print('   real difference, owner 80% on three rules and 40% on two, AI 80%, yes to all:', week([(.8, .8, Y)] * 3 + [(.4, .8, Y)] * 2),
       ' no to one of the two:', week([(.8, .8, Y)] * 3 + [(.4, .8, Y), (.4, .8, N)]))
 print('   the same with 50% on two:', week([(.8, .8, Y)] * 3 + [(.5, .8, Y)] * 2), ' no to one of them:', week([(.8, .8, Y)] * 3 + [(.5, .8, Y), (.5, .8, N)]))

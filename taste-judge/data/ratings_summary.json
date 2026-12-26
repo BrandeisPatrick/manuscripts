@@ -24,14 +24,14 @@
  },
  "only_monsters_disliked_before": {
   "general_advice_new_won": 8,
-  "general_advice_total": 27,
-  "taste_notes_cool": 76,
-  "taste_notes_total": 117
+  "general_advice_total": 28,
+  "taste_notes_cool": 78,
+  "taste_notes_total": 119
  },
  "failed_with_general_advice": {
   "total": 23,
-  "remade_with_notes": 18,
-  "then_cool": 14
+  "remade_with_notes": 19,
+  "then_cool": 15
  },
  "same_design_judged_twice": {
   "total": 13,

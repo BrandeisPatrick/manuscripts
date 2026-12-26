@@ -38,10 +38,10 @@ Written 26 December 2026 for someone who knows nothing about this work and has o
 
 ## The taste study
 
-**What happened.** On 25 December 2026 the owner rated 206 monsters that an AI had built. 78 were cool, 128 were not. An AI then rebuilt monsters twice: first 38 from general advice, ten of which the owner had already called cool, and later mostly disliked ones from notes on the owner's taste. The next day we tested whether an AI judge can use the same notes to predict which of two drafts the owner had picked.
+**What happened.** On 25 December 2026 the owner rated 206 monsters that an AI had built. 78 were cool, 128 were not. An AI then rebuilt monsters twice: first 38 from general advice, ten of which the owner had already called cool, and later 119 disliked ones from notes on the owner's taste. The next day we tested whether an AI judge can use the same notes to predict which of two drafts the owner had picked.
 
 **What it shows.**
-- *Making:* redesigns from general advice beat the old version 13 of 38 times (34%). Of the designs made with the taste notes, 78 of 119 were cool (66%). For monsters disliked before: 30% and 65%.
+- *Making:* redesigns from general advice beat the old version 13 of 38 times (34%). Of the designs made with the taste notes, 78 of 119 were cool (66%). All 119 replaced disliked monsters; for the 28 of the 38 that did too, the new version won 8 times (29%).
 - *Choosing:* a blind AI judge was right in 31 of 62 calls knowing nothing, 33 of 62 with the notes and 29 of 62 with 139 rated pictures. A coin gives 31.
 - *Why:* the notes do favour one draft in most pairs, but it was the owner's pick in only 12 of 23 pairs for one blind coder and 12 of 24 for the other.
 - Three public picture-scoring models were at chance as well.
@@ -85,10 +85,10 @@ The Blender steps and the exact Mythos commit are in [taste-judge/README.md](tas
 
 1. Clone, run `analyse.py` and `power.py`, compare with `taste-judge/README.md` and `NEXT.md`.
 2. Ask the owner decision 1 below. **Everything after this step waits for a yes.** Then ask decision 2, because it says where the work goes.
-3. Look through the old monsters and write the plan: five rules with predicted sides, five made up rules, 20 monsters for each rule, thresholds. Lock it with a SHA-256 sum.
+3. Look through the old monsters and write the plan: five rules with predicted sides, five made up rules, 20 monsters and reserves for each rule, thresholds. Lock it: [how](taste-judge/NEXT.md#keeping-things-hidden).
 4. Build the tapping page. First sitting: the 31 old pairs again, then yes or no to ten written rules. **If the owner repeats fewer than 21 of 31 picks, stop and report.**
 5. Build 100 switch pairs and ten check pairs.
-6. Let three AI agents pick on the same pairs and lock their answers.
+6. Let three AI agents pick on the same pairs. They too must get 8 of 10 check pairs right. Lock their answers.
 7. Second sitting, at least a day later: the 110 pairs and ten repeats on a private page. With fewer than 8 of 10 check pairs right it does not count. One more try, then stop.
 8. Compare and report, whatever comes out. All thresholds and what each result means: [NEXT.md](taste-judge/NEXT.md#the-deciding-week). How to build it: [NEXT.md](taste-judge/NEXT.md#how-to-build-it).
 9. After a go: the making test, then a draft that follows AGENTS.md (at least two review rounds). After any other result: write down why, and consider the short paper on making versus choosing.
