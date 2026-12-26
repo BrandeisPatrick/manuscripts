@@ -1,7 +1,7 @@
 \section{Checkpoints and black-box measurements}
 \label{app:data}
 
-\tableart{roster}{\textbf{Twenty checkpoints held out from all source fits.} Scores are multiplied by 100. Each task averages 384 replies, the last column 1,152. Horizontal rules mark the tails shaded in Figure~\ref{fig:ordering}. Ranking uses the stored values before display rounding.}
+\tableart{roster}{\textbf{Twenty checkpoints held out from all source fits.} Scores are multiplied by 100. Each task averages 384 replies. Mean averages all 1,152. Horizontal rules mark the tails shaded in Figure~\ref{fig:ordering}. Call is the original decision. Ranking precedes rounding.}
 
 \lead{Prompts and sampling.} Source and test problems cover discrete quantities, rates, geometry and short records. A problem might ask how many full boxes a reader can pack from a fixed number of books. The other tasks request reusable code or a classroom exercise without the solution. Each user message starts a separate conversation. We used vLLM at temperature 0.6, top-$p$ 0.95 and a 64-token limit. We kept the first two source draws for each of 96 problems, three tasks and two wordings per checkpoint. Prior used four draws, with one wording before the problem and the other after. The source design varied placement within each topic.
 

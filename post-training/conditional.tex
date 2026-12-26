@@ -1,0 +1,24 @@
+\section{Exact inference and the supply of informative questions}
+\label{app:conditional}
+
+\lead{Two replies per policy.} With independent draws, observing 01 and 10 before, then 00 and 11 after, in either order within each policy, has probability $4p_{01}p_{10}q_{00}q_{11}$. The reverse has probability $4p_{00}p_{11}q_{01}q_{10}$. Their ratio is $K$. Conditional on either event, the first has probability $K/(1+K)$. Under $K=1$ the signs are fair. Even unanimous signs need six informative blocks to reject at 5\% with a two-sided test.
+
+\lead{More replies.} Condition separately within each question on the four pooled cell counts $n$, the number $N$ of later draws and the later numbers $u,v$ of program and AI passes. If $k$ later replies pass both, the four later counts in 00, 01, 10, 11 order must be
+%alt (N − u − v + k, v − k, u − k, k). The weight is K to the power k times the product, over cells c, of n(c) choose z(c).
+\[
+  z=(N-u-v+k,\ v-k,\ u-k,\ k),\qquad
+  w(k)=K^k\prod_{c}\binom{n_c}{z_c}.
+\]
+Multiply the two multinomial probabilities. The factorials give binomial coefficients up to a constant. Raising $k$ by one puts a later reply in each agreement cell in exchange for one from each disagreement cell. The probability factors gain a factor of $K$. At $K=1$ this is the usual law conditional on all two-way margins \citep{zelen,agresti}.
+
+Convolve the weights for independent questions using each proposed ratio. Normalize and double the smaller inclusive tail for the total double passes, capped at one. Report a direction against $K=1$ at or below 0.05, otherwise abstain. Use the same rule to reject other ratios. Singleton supports are uninformative. Opposing effects can cancel and shared batches can violate independence.
+
+\lead{A worked record.} In \href{\sources/probe/addresses.csv}{shard 0, row 452}, the first and last four completions have counts $(1,0,0,3)$ and $(0,2,1,1)$. The later table can have one or two double passes with null weights 4 and 12. The observed value is one. Its two-sided probability is 0.50. This compares positions only.
+
+\lead{Archive checks.} Of the 67,659 eligible rows, 302 have all four cells. Using the reparsed key gives 250, with 205 in common. The 191 used in Section~\ref{sec:selection} additionally preserve each program grade. Of 9,644 eight-answer rows, 16 have all four cells in the first half and only two of those repeat this in the second. With the reparsed key the counts are ten and zero. Problems can repeat.
+
+Among 367,229 complete rows with at least two replies, we compared the first half, rounded down, to the rest. The original and reparsed keys yield 141 and 107 informative rows and two-sided probabilities 0.665 and 0.470. These are descriptive checks because order and filtering can affect which answers appear.
+
+\lead{Simulation checks.} The \href{\sources/probe/protocol.md}{first design} multiplies block probability polynomials to enumerate the sign test's power. With one block per pool, power is 7.16\% for Rescue and 0.33\% for Bonus. Eight give 97.19\% and 8.72\%. The \href{\sources/probe/pooling.md}{follow-up} uses the same sampled data for both tests within each experiment. On Bonus, 2,654 experiments give only the full-table test a correct call and 45 only the block test. The standard error is the sample standard deviation of paired differences divided by 64. For the sensitivity check we reject at the next count in each sign-test tail with the probability needed to reach 2.5\% under the null. We average over these boundary decisions analytically. The main tests keep their original cutoffs.
+
+\tableart{counts}{\textbf{Outcomes in the 4,096 simulations for each selector.} The first three counts use blocks and the last three use full tables. Signs denote changes in the log odds ratio. Either sign is a false alarm for the last three rows.}

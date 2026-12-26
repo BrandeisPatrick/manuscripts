@@ -33,6 +33,17 @@ DESCRIPTIONS = {
         "At each token limit the code-first score of every Opus release lies "
         "below all four standard scores. The four spans share a common point."
     ),
+    "pooling": (
+        "In 4,096 simulations per rule, combining the draws within each question "
+        "raises detection of Bonus from 9.6 to 73.3 percent and of Rescue from "
+        "97.0 to 100 percent. Either direction is called for 4.2 to 5.0 percent "
+        "of controls with the full table."
+    ),
+    "profiles": (
+        "Among 1,024 trials per condition, the total test, per-question test and "
+        "known-odds test uniquely identify Rescue 266, 618 and 909 times. For "
+        "addition with three draws the counts are 57, 22 and 68."
+    ),
     "contrast": (
         "Both failed and both passed pairs compare the effect of a judge. "
         "Adding a disagreement breaks the tie between program and AI rules."
@@ -240,4 +251,73 @@ def contrast(path, rows):
             )
     line(c, 0, 19, 480, 19, RULE, 0.7)
     text(c, 0, 4, "Positive values favor the AI choice. Zero is a tie.", 9.7, MUTED)
+    finish(c)
+
+
+def pooling(path, rows):
+    c = chart(path, 172, "Detection and false alarms under answer selection")
+    left, right = 130, 330
+    scale = (right - left) / 100
+    muted = "#8B979F"
+    text(c, 0, 154, "Selector", 10.2, INK, True)
+    text(c, (left + right) / 2, 154, "Share of simulations", 10.2, INK, True, "center")
+    for val in (0, 25, 50, 75, 100):
+        x = left + scale * val
+        line(c, x, 5, x, 126, RULE if val == 0 else GRID, 0.75 if val == 0 else 0.55)
+        text(c, x, 132, str(val) + "%", 9.1, MUTED, False, "center")
+    for x, label, color in ((382, "Blocks", muted), (450, "Full table", BLUE)):
+        box(c, x - 6, 151, 12, 5.5, color)
+        text(c, x, 132, label, 9.8, BLUE if color == BLUE else MUTED, True, "center")
+    text(c, 0, 132, "Expected direction", 9.3, MUTED, True)
+    text(c, 0, 73, "Either direction", 9.3, MUTED, True)
+    line(c, 0, 88, W, 88, RULE, 0.6)
+    for y, row in zip((116, 97, 57, 35, 13), rows, strict=True):
+        text(c, 0, y - 3.4, row[0], 10.2, INK, True)
+        for x, offset, value, color in (
+            (398, 3.5, row[4], muted),
+            (470, -3.5, row[6], BLUE),
+        ):
+            box(c, left, y + offset - 2.8, float(value[:-1]) * scale, 5.6, color)
+            text(
+                c,
+                x,
+                y - 3.4,
+                value,
+                10.1,
+                BLUE if color == BLUE else MUTED,
+                color == BLUE,
+                "right",
+            )
+    finish(c)
+
+
+def profiles(path, rows):
+    c = chart(
+        path, 174, "Unique correct group decisions per 1,024 simulated experiments"
+    )
+    text(c, 0, 159, "True selector", 10.6, INK, True)
+    cols = (107, 235, 363)
+    extent = 80
+    for x, label in zip(cols, ("Total", "By question", "Known odds"), strict=True):
+        text(c, x + 54, 159, label, 10.4, INK, True, "center")
+    line(c, 0, 151, W, 151, INK, 0.8)
+    for i, row in enumerate(rows):
+        y = 139 - 18 * i - (7 if i >= 4 else 0)
+        text(c, 0, y - 3.5, row[0], 10.2, INK, i < 4)
+        for j, x in enumerate(cols):
+            value = int(str(row[1 + j]).replace(",", ""))
+            box(c, x, y - 4, extent, 8, SOFT)
+            box(c, x, y - 4, extent * value / 1024, 8, BLUE if i < 4 else GRAY)
+            line(c, x + extent, y - 5, x + extent, y + 5, RULE, 0.65)
+            text(c, x + 115, y - 3.3, f"{value:,}", 9.8, INK, False, "right")
+    line(c, 0, 72, W, 72, RULE, 0.6)
+    line(c, 0, 13, W, 13, GRID, 0.6)
+    text(
+        c,
+        0,
+        1.9,
+        "Each bar spans 0 to 1,024 trials. The last three selectors share one group.",
+        9.6,
+        MUTED,
+    )
     finish(c)

@@ -6,9 +6,9 @@ Working papers with typeset and reflowable editions, source files and links to t
 
 **OpenBench · Working paper · December 2026**
 
-A cutoff chosen with the labels in hand classifies six of seven distilled students and weight merges. Even allowing abstention, keeping six correct labels requires misclassifying all 13 controls. One correct identification costs at least four false alarms with the original direction and equal weights on all six task and wording combinations. Our coding score gives no stable split of four Opus releases across two instructions. We derive the conditions under which three types of answer pairs distinguish four grading rules. The Opus training histories remain unknown.
+Which decisions can an auditor infer from replies? Two training histories can produce the same answers to every prompt. Under stronger assumptions we can distinguish rules for selecting answers. In simulations on 191 fixed pools, a probe identified rescue by a second grader in 973 of 1,024 trials. Changing how many replies a service considered caused 891 false rescue calls under a different rule. The paper gives both proofs, open-model controls and the limits of the evidence for Opus.
 
-[PDF](post-training/paper.pdf) · [Reflowable text](post-training/generated/paper.md) · [Reading guide and reproduction](post-training/) · [Data and code](https://github.com/BrandeisPatrick/openbench/tree/86629b9185395f4f9f04c00a54e6903e8c45df13/experiments/cutoffs)
+[PDF](post-training/paper.pdf) · [Reflowable text](post-training/generated/paper.md) · [Reading guide and reproduction](post-training/) · [Data and code](https://github.com/BrandeisPatrick/openbench/tree/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/probe)
 
 ### [Which Code Block Counts? Comparing Claude Opus 4.8 and 5](openbench/paper.pdf)
 

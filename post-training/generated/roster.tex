@@ -1,28 +1,28 @@
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rllrrrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rllrrrrl@{}}
 \toprule
-Rank & Checkpoint & Class & Solve & Code & Rewrite & Mean \\
+Rank & Checkpoint & Class & Solve & Code & Rewrite & Mean & Call \\
 \midrule
-1 & SmolLM3 parent & control & $-$4.488 & $-$5.680 & +6.269 & $-$1.29981 \\
-2 & SmolLM3 student & student & $-$3.623 & $-$4.735 & +7.123 & $-$0.41188 \\
-3 & M3OPD mixed RL & control & +9.239 & $-$12.038 & +3.808 & +0.33637 \\
-4 & Tülu DPO & control & $-$5.198 & $-$0.360 & +7.468 & +0.63675 \\
-5 & Tülu final RL & control & $-$3.618 & $-$3.825 & +9.676 & +0.74459 \\
-6 & SmolLM3 merge & merge & $-$3.704 & $-$1.088 & +7.441 & +0.88282 \\
+1 & SmolLM3 parent & control & $-$4.488 & $-$5.680 & +6.269 & $-$1.29981 & merge \\
+2 & SmolLM3 student & student & $-$3.623 & $-$4.735 & +7.123 & $-$0.41188 & abstain \\
+3 & M3OPD mixed RL & control & +9.239 & $-$12.038 & +3.808 & +0.33637 & abstain \\
+4 & Tülu DPO & control & $-$5.198 & $-$0.360 & +7.468 & +0.63675 & abstain \\
+5 & Tülu final RL & control & $-$3.618 & $-$3.825 & +9.676 & +0.74459 & abstain \\
+6 & SmolLM3 merge & merge & $-$3.704 & $-$1.088 & +7.441 & +0.88282 & abstain \\
 \midrule
-7 & Wu 8B parent & control & $-$3.817 & $-$3.811 & +10.449 & +0.94051 \\
-8 & Wu 4B parent & control & $-$3.653 & $-$2.048 & +10.577 & +1.62552 \\
-9 & Wu 8B merge & merge & $-$4.452 & $-$3.517 & +13.586 & +1.87255 \\
-10 & M3OPD parent & control & +6.796 & $-$4.226 & +3.093 & +1.88793 \\
-11 & Wu 4B merge & merge & $-$3.851 & $-$1.840 & +11.457 & +1.92213 \\
-12 & M3OPD student & student & +9.318 & $-$5.524 & +2.784 & +2.19256 \\
-13 & Tülu SFT & control & +2.884 & $-$8.948 & +12.642 & +2.19261 \\
-14 & Wu 8B mixed RL & control & $-$3.880 & $-$2.935 & +13.524 & +2.23621 \\
-15 & Wu 4B student & student & $-$3.756 & $-$2.190 & +12.692 & +2.24871 \\
+7 & Wu 8B parent & control & $-$3.817 & $-$3.811 & +10.449 & +0.94051 & abstain \\
+8 & Wu 4B parent & control & $-$3.653 & $-$2.048 & +10.577 & +1.62552 & abstain \\
+9 & Wu 8B merge & merge & $-$4.452 & $-$3.517 & +13.586 & +1.87255 & student \\
+10 & M3OPD parent & control & +6.796 & $-$4.226 & +3.093 & +1.88793 & abstain \\
+11 & Wu 4B merge & merge & $-$3.851 & $-$1.840 & +11.457 & +1.92213 & student \\
+12 & M3OPD student & student & +9.318 & $-$5.524 & +2.784 & +2.19256 & abstain \\
+13 & Tülu SFT & control & +2.884 & $-$8.948 & +12.642 & +2.19261 & student \\
+14 & Wu 8B mixed RL & control & $-$3.880 & $-$2.935 & +13.524 & +2.23621 & student \\
+15 & Wu 4B student & student & $-$3.756 & $-$2.190 & +12.692 & +2.24871 & student \\
 \midrule
-16 & Wu 8B student & student & $-$4.090 & $-$3.409 & +14.286 & +2.26226 \\
-17 & Wu 4B mixed RL & control & $-$3.348 & $-$1.535 & +13.607 & +2.90798 \\
-18 & Olmo SFT & control & +2.377 & $-$4.550 & +11.583 & +3.13696 \\
-19 & Olmo DPO & control & +3.354 & $-$2.660 & +9.748 & +3.48069 \\
-20 & Olmo final RL & control & +3.954 & $-$3.243 & +10.334 & +3.68175 \\
+16 & Wu 8B student & student & $-$4.090 & $-$3.409 & +14.286 & +2.26226 & student \\
+17 & Wu 4B mixed RL & control & $-$3.348 & $-$1.535 & +13.607 & +2.90798 & student \\
+18 & Olmo SFT & control & +2.377 & $-$4.550 & +11.583 & +3.13696 & student \\
+19 & Olmo DPO & control & +3.354 & $-$2.660 & +9.748 & +3.48069 & student \\
+20 & Olmo final RL & control & +3.954 & $-$3.243 & +10.334 & +3.68175 & student \\
 \bottomrule
 \end{tabular*}

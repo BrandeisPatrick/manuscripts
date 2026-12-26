@@ -6,12 +6,13 @@ import json
 import os
 import subprocess
 import sys
+from fractions import Fraction
 from functools import cache
 from pathlib import Path
 
 import figures as fig
 
-REVISION = "86629b9185395f4f9f04c00a54e6903e8c45df13"
+REVISION = "c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f"
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "generated"
 EXHIBITS = {}
@@ -247,7 +248,8 @@ def held():
         for r in rows
     ]
     record("ordering", "cutoffs/scores", headings, ranking)
-    record("roster", "cutoffs/scores", headings, ranking, "rllrrrr", (6, 15))
+    calls = [a + [r["earlier_decision"]] for a, r in zip(ranking, rows, strict=True)]
+    record("roster", "cutoffs/scores", [*headings, "Call"], calls, "rllrrrrl", (6, 15))
     targets = sorted(
         (r for r in rows if r["class"] != "outside"), key=lambda r: float(r["code"])
     )
@@ -351,7 +353,7 @@ def held():
     for r in controls:
         tgt = r["comparison"]
         c = title(r["control"])
-        t = "8B and 9B students" if "|" in tgt else title(tgt)
+        t = "Mean of 8B and 9B students" if "|" in tgt else title(tgt)
         cells.append(
             [
                 *((t, c) if r["direction"] == "-1" else (c, t)),
@@ -383,7 +385,7 @@ def held():
     ]:
         sub = [r for r in rows if r["change"] == change]
 
-        def limits(k):
+        def limits(k, sub=sub):
             ns = [int(r[k]) for r in sub]
             return str(min(ns)) if min(ns) == max(ns) else f"{min(ns)}–{max(ns)}"
 
@@ -544,10 +546,375 @@ def grading():
     assert len(select("cutoffs/grade_types", type="A")) == 9
 
 
+def selector_power():
+    rows = []
+    for key, name, event in (
+        ("rescue", "Rescue", "negative"),
+        ("bonus", "Bonus", "positive"),
+        ("unchanged", "Unchanged", "either"),
+        ("program", "Program", "either"),
+        ("judge", "AI judge", "either"),
+    ):
+        r = one("probe/pooling", rule=key)
+        n = int(r["experiments"])
+        assert (n, int(r["pools"]), int(r["replies"])) == (4096, 191, 6112)
+        counts = []
+        for method in ("blocks", "pooled"):
+            a, b, c = [
+                int(r[method + "_" + field])
+                for field in ("negative", "positive", "inconclusive")
+            ]
+            assert a + b + c == n
+            counts.append({"negative": a, "positive": b, "either": a + b}[event])
+        assert abs((counts[1] - counts[0]) / n - float(r["difference"])) < 1e-8
+        rows.append(
+            [
+                name,
+                event,
+                f"{n:,}",
+                f"{counts[0]:,}",
+                pct(counts[0] / n),
+                f"{counts[1]:,}",
+                pct(counts[1] / n),
+            ]
+        )
+    assert [r[3:7:2] for r in rows] == [
+        ["3,975", "4,096"],
+        ["392", "3,001"],
+        ["133", "203"],
+        ["108", "173"],
+        ["123", "185"],
+    ]
+    fig.pooling(OUT / "pooling.pdf", rows)
+    record(
+        "pooling",
+        "probe/pooling probe/selectors",
+        [
+            "Selector",
+            "Event",
+            "Trials",
+            "Block calls",
+            "Blocks",
+            "Full calls",
+            "Full table",
+        ],
+        rows,
+    )
+    r = one("probe/pooling", rule="bonus")
+    assert [
+        r["pooled_only"],
+        r["blocks_only"],
+        r["blocks_negative"],
+        r["pooled_negative"],
+    ] == ["2654", "45", "3", "0"]
+    assert (
+        num(100 * float(r["mc_se"])) == "0.79"
+        and num(100 * float(r["difference"]), 1) == "63.7"
+    )
+    for k, event, levels in (
+        ("rescue", "negative", ["7.16%", "97.19%"]),
+        ("bonus", "positive", ["0.33%", "8.72%"]),
+    ):
+        assert [
+            pct(
+                float(
+                    one("probe/selectors", rule=k, blocks_per_pool=i)["prob_" + event]
+                ),
+                2,
+            )
+            for i in (1, 8)
+        ] == levels
+    cov = one("probe/coverage", draws="4plus")
+    assert [
+        int(cov[x]) for x in ("rows", "original", "reparsed", "both", "stable")
+    ] == [67659, 302, 250, 205, 191]
+    assert [list(map(int, list(r.values())[1:])) for r in load("probe/split")] == [
+        [9644, 14, 20, 2, 9608],
+        [9644, 10, 14, 0, 9620],
+    ]
+    assert [
+        (int(r["prompts"]), int(r["informative"]), num(r["two_sided"], 3))
+        for r in load("probe/order")
+    ] == [(367229, 141, "0.665"), (367229, 107, "0.470")]
+    rates = []
+    for rule, label in (
+        ("rescue", "Rescue"),
+        ("bonus", "Bonus"),
+        ("unchanged", "Unchanged"),
+        ("program", "Program"),
+        ("judge", "AI judge"),
+    ):
+        row = one("probe/pooling", rule=rule)
+        rates.append(
+            [
+                label,
+                *[
+                    f"{int(row[k]):,}"
+                    for k in (
+                        "blocks_negative",
+                        "blocks_positive",
+                        "blocks_inconclusive",
+                        "pooled_negative",
+                        "pooled_positive",
+                        "pooled_inconclusive",
+                    )
+                ],
+            ]
+        )
+    record(
+        "counts",
+        "probe/pooling",
+        ["Selector", "Block −", "Block +", "No call", "Full −", "Full +", "No call"],
+        rates,
+        "lrrrrrr",
+        (2,),
+    )
+    z = select("probe/opus", earlier="48", later="5")
+    assert [
+        vals(z, k)
+        for k in ("messages", "resolved", "upper_resolved", "unresolved", "upper_all")
+    ] == [384, 381, 25, 3, 26]
+
+
+def selectors():
+    a = one("probe/challenge", rule="additive")
+    assert [
+        a[k]
+        for k in (
+            "experiments",
+            "blocks_negative",
+            "pooled_negative",
+            "pooled_positive",
+        )
+    ] == ["4096", "1575", "4096", "0"]
+    h = load("probe/histograms")
+    assert len(h) == 70 and sum(int(r["rows"]) for r in h) == 191
+    assert h[0]["rows"] == "65"
+    for r in h:
+        n, x, y = int(r["k"]), int(r["n00"]), int(r["n01"]) + int(r["n10"])
+        assert (
+            Fraction(r["rescue"])
+            == Fraction(x, n + x)
+            < Fraction(r["additive"])
+            == Fraction(x * (n + x + y), (2 * x + y) ** 2)
+            < 1
+            < Fraction(r["bonus"])
+        )
+    assert [
+        one("probe/effects", rule=k)["k_median"]
+        for k in ("rescue", "additive", "bonus")
+    ] == ["1/5", "7/16", "7/5"]
+    assert (
+        pct(float(one("probe/effects", rule="bonus")["random_positive"]), 2) == "12.49%"
+    )
+    assert (
+        max(float(r["upper"]) for r in select("probe/likelihood", rival="all"))
+        < 0.000026
+    )
+    with (DATA / "probe/addresses.csv").open() as f:
+        assert (
+            sum(
+                r["stable"] == "1" and r["source"] == "olympiads"
+                for r in csv.DictReader(f)
+            )
+            == 143
+        )
+    rows = []
+    for name, k, d in (
+        ("Rescue", "rescue", 2),
+        ("Addition", "additive", 2),
+        ("Addition", "additive", 3),
+    ):
+        for label, menu in (("2", "two_only"), ("2 or 3", "allow_three")):
+            z = one("probe/magnitude", menu=menu, selector=k, draws=d)
+            assert (
+                int(z["trials"]) == 1024 and int(z["neutral"]) == int(z["bonus"]) == 0
+            )
+            assert (
+                sum(int(z[s]) for s in ("rescue", "additive", "several", "none"))
+                == 1024
+            )
+            rows.append(
+                [
+                    name,
+                    d,
+                    label,
+                    *[int(z[s]) for s in ("rescue", "additive", "several", "none")],
+                ]
+            )
+    assert [r[3:] for r in rows] == [
+        [973, 0, 0, 51],
+        [266, 25, 707, 26],
+        [0, 975, 0, 49],
+        [0, 985, 0, 39],
+        [891, 57, 72, 4],
+        [11, 57, 952, 4],
+    ]
+    record(
+        "known",
+        "probe/magnitude",
+        [
+            "Rule",
+            "Draws",
+            "Additive draws allowed",
+            "Rescue",
+            "Addition",
+            "Several",
+            "None",
+        ],
+        rows,
+        "lccrrrr",
+        (2, 4),
+    )
+
+    first = select("paths/choices", model="foreign", panel="repeat")
+    second = select("paths/tails", model="foreign", panel="repeat")
+    assert len(first) == len(second) == 20
+
+    def counts(decisions):
+        v = [0, 0, 0, 0]
+        for r in first:
+            (d,) = [
+                x
+                for x in decisions
+                if (x["group"], x["label"]) == (r["group"], r["label"])
+            ]
+            i = (
+                3
+                if d["decision"] == "abstain"
+                else 2
+                if r["expected"] == "outside"
+                else int(d["decision"] != r["expected"])
+            )
+            v[i] += 1
+        return v
+
+    assert counts(first) == [2, 2, 7, 9] and counts(second) == [3, 2, 7, 8]
+    assert (
+        one(
+            "paths/choices", model="foreign", panel="repeat", group="vl9", label="mopd"
+        )["low"]
+        == "-0.00020806"
+    )
+    assert (
+        one("paths/tails", model="foreign", panel="repeat", group="vl9", label="mopd")[
+            "low"
+        ]
+        == "0.00040230"
+    )
+
+
+def profiles():
+    spec = [
+        ("Rescue (2)", "rescue", 2),
+        ("Addition (2)", "additive", 2),
+        ("Addition (3)", "additive", 3),
+        ("Bonus (2)", "bonus", 2),
+        ("Unchanged", "unchanged", 2),
+        ("Program (2)", "program", 2),
+        ("AI judge (2)", "judge", 2),
+    ]
+    data = []
+    for panel in ("stable", "other"):
+        for label, selector, draws in spec:
+
+            def get(source, test, panel=panel, selector=selector, draws=draws):
+                return one(
+                    "probe/" + source,
+                    panel=panel,
+                    selector=selector,
+                    draws=draws,
+                    test=test,
+                )
+
+            t, p, k, w = (
+                get("profile", "total"),
+                get("profile", "profile"),
+                get("selected", "profile"),
+                get("selected", "maximum"),
+            )
+            target = t["truth"]
+            for r in (t, p, k, w):
+                assert (
+                    r["trials"] == "1024"
+                    and sum(
+                        int(r[col])
+                        for col in (
+                            "rescue",
+                            "additive",
+                            "neutral",
+                            "bonus",
+                            "several",
+                            "none",
+                        )
+                    )
+                    == 1024
+                )
+            assert int(p[target]) - int(t[target]) == int(p["gains"]) - int(p["losses"])
+            data.append(
+                [
+                    label,
+                    int(t[target]),
+                    int(p[target]),
+                    int(k[target]),
+                    int(k["several"]),
+                    1024 - int(k[target]) - int(k["several"]),
+                    1024 - int(w[target]),
+                ]
+            )
+    assert data[0][1:] == [266, 618, 909, 115, 0, 9]
+    assert data[1][1:] == [985, 987, 1021, 3, 0, 0]
+    assert data[2][1:] == [57, 22, 68, 956, 0, 215]
+    assert data[3][1:] == [714, 457, 780, 243, 1, 25]
+    assert data[7][3:] == [441, 580, 3, 65] and data[9][3:] == [24, 1000, 0, 276]
+    for method, span in (("total", (15, 51)), ("profile", (0, 3))):
+        excluded = [
+            int(r["excludes_true"])
+            for r in select("probe/profile", panel="stable", test=method)
+        ]
+        assert (min(excluded), max(excluded)) == span
+    fig.profiles(OUT / "profiles.pdf", data[:7])
+    record(
+        "profiles",
+        "probe/profile probe/selected",
+        [
+            "Selector (candidates)",
+            "Total",
+            "By question",
+            "Known odds",
+            "Known ambiguous",
+            "Known wrong",
+            "Forced errors",
+        ],
+        data[:7],
+    )
+    assert [
+        sum(
+            r["min_false"] == k
+            for r in select("cutoffs/six_calls", change="drop_problem")
+        )
+        for k in ("13", "12", "11", "10", "")
+    ] == [21, 12, 9, 5, 1]
+    higher = lower = 0
+    for r in load("probe/histograms"):
+        n, x, y = int(r["k"]), int(r["n00"]), int(r["n01"]) + int(r["n10"])
+        # Common denominator n^2 cancels from the three best-of-three multipliers.
+        z = Fraction(
+            x**2 * (n * n + n * (x + y) + (x + y) ** 2),
+            (3 * x * x + 3 * x * y + y * y) ** 2,
+        )
+        higher += int(r["rows"]) * (z > Fraction(r["rescue"]))
+        lower += int(r["rows"]) * (z < Fraction(r["rescue"]))
+    assert (higher, lower) == (151, 40)
+
+
 def render():
     held()
     deployment()
     grading()
+    selector_power()
+    selectors()
+    profiles()
     related()
 
 
@@ -577,7 +944,7 @@ def run():
     }
 
     sys.path.insert(0, str(ob))
-    for experiment in ("paths", "alignment", "graders", "cutoffs"):
+    for experiment in ("paths", "alignment", "graders", "cutoffs", "probe"):
         subprocess.run(
             [sys.executable, "-m", "experiments." + experiment],
             cwd=ob,

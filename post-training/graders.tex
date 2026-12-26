@@ -7,7 +7,7 @@ The preceding tests tried to read a method from answer style. An auditor with a 
 
 \lead{Four kinds of pairs.} Let the AI accept answer $a$ and reject $b$. The program can fail both answers, pass both, prefer the opposite answer or agree with the AI. For each rule, subtract the reward for $b$ from the reward for $a$. If the program fails both, Rescue favors $a$ while Bonus leaves the two tied. When both pass, Bonus favors $a$ and Rescue leaves them tied.
 
-\plotart{contrast}{\textbf{The same two graders give different predictions under four reward rules.} Pair counts come from DeepSeek R1 answers with recorded grades in OpenR1-Math-Raw. Entries to the right are calculated reward differences. The counts describe available examples. They give no evidence about the reward used to train DeepSeek.}
+\plotart{contrast}{\textbf{The same two graders give different predictions under four reward rules.} Counts cover 106,338 DeepSeek R1 pairs in OpenR1-Math-Raw where the AI accepted exactly one answer. Entries to the right are calculated reward differences. The counts describe available examples. They give no evidence about the reward used to train DeepSeek.}
 
 \lead{What a black-box auditor would measure.} Give the same two alternatives to a starting policy and an updated policy with the same prompt. Each policy must assign positive probability to both options. The measured actions must be the graded actions. Preferring the letter A in a new choice prompt need not reflect the reward for the original answer. When the two independent draws disagree, count how often the later policy chooses $a$. The log odds of this event among disagreements equal the change in log odds of choosing $a$. Appendix~\ref{app:direction} derives the identity.
 

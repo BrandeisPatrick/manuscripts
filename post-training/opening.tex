@@ -1,10 +1,10 @@
 \section{What would count as evidence of distillation?}
 \label{sec:opening}
 
-A score that rises after distillation might seem to reveal how a model was trained. On our test panel, all four students trained by several specialist teachers scored above their starting models. So did all three models formed by merging specialist weights without training a student on their answers (Table~\ref{tab:roster}).
+A score that rises after distillation might seem to reveal how a model was trained. On our test panel, all four students trained with specialist feedback on their own replies scored above their starting models. So did all three models formed by merging specialist weights (Table~\ref{tab:roster}).
 
-\plotart{ordering}{\textbf{Four controls stand between either end of the ranking and the first correct call.} Each point is one checkpoint, ranked by its mean score over 1,152 replies. Shading extends from each end to the first correct target. The low end also contains one student that would be mislabeled as a merge. Spacing shows rank only.}
+\plotart{ordering}{\textbf{A cutoff must include four controls before it can classify one target correctly.} Each point is a checkpoint, ranked by its mean score over 1,152 replies. Shading shows how far a cutoff would have to reach from either end, to the merge at rank 6 or the student at rank 16. The lower tail also includes a misclassified student. Spacing shows rank only.}
 
 The seven targets came from three projects. The controls included starting models and checkpoints that underwent other interventions. A false alarm assigns one of our two methods to a control.
 
-Can a score learned on one study identify the method in another? Can we apply it to a frontier service? We test the first question against documented histories. For Opus, where the answers are private, we test whether the decision survives a change of instructions. We then show what observing choices before and after training would add in a restricted grading experiment.
+A diagnostic is only as useful as the alternatives it can exclude. We first ask which methods the score can distinguish on documented checkpoints. We then design a probe to detect when a second grade affects a decision. We ask what happens if a service can also choose how many replies to consider.

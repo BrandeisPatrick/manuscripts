@@ -7,7 +7,7 @@
 
 \tableart{stability}{\textbf{Deleting a problem leaves the maximum with nonnegative weights at one.} Each row reports ranges across the indicated sets. Min. false is the least number of false alarms for any correct call at equal weights. Equal and Weighted give the maximum number of correct labels without any false alarm or wrong label. Each set may choose its own cutoffs and, in the final column, nonnegative task weights.}
 
-We omit each of five projects or each control group (parents, mixed RL, stages) in turn. Problem halves take the first or last six per topic. Dropping one problem costs three to five false alarms for the first correct call at equal weights. The second wording gives the 9B student the highest score.
+We omit each of five projects or each control group (parents, mixed RL, stages) in turn. Problem halves take the first or last six per topic. Dropping one problem costs three to five false alarms for the first correct call at equal weights. In 47 deletions six correct calls remain possible and \href{\sources/cutoffs/results/six_calls.csv}{cost 10 to 13 false alarms}. The other deletion precludes six correct calls. The second wording gives the 9B student the highest score.
 
 \lead{Stability under problem resampling.} In each of 20,000 replicates we drew twelve whole problems with replacement within each topic, retaining all paired replies. With equal weights, 19,920 replicates required a false alarm to reach one correct label. The original minimum of four occurred in 6,522. The best error-free count after changing weights was one in 13,660 replicates, two in 5,759, three in 580 and four in one. These counts condition on the checkpoints and fitted predictors. They provide no confidence guarantee across new training runs.
 

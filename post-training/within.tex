@@ -1,0 +1,32 @@
+\section{A test using repeated replies to one question}
+\label{sec:within}
+
+Suppose we can sample full answers but cannot offer two choices or assume a common reward scale across questions. We can still ask whether AI approval matters more among program failures or among passes. Allowing a separate shift for each grade makes the two single graders indistinguishable.
+
+\lead{One example.} A \href{\sources/evidence/routing/scenarios.tsv}{building} needs 89 light bulbs sold in packs of seven. Imagine that a program expects the number 13 in a box and a judge requires a justification. An unboxed explanation that twelve packs give 84 bulbs and thirteen give 91 passes only the judge. A boxed 13 alone passes only the program. A boxed 13 with that explanation passes both. A bare 12 fails both.
+
+\lead{The change we measure.} Grade each reply twice. Write 01 for a program failure and an AI pass, with the other three outcomes defined similarly. For one fixed prompt let $p_{mj}$ and $q_{mj}$ be the probabilities of outcome $mj$ before and after the change. Suppose all four have positive probability in both policies. Let $g_{mj}=q_{mj}/p_{mj}$ be the factor by which that cell grows.
+
+Assume the growth factor has three parts besides a normalizing constant $C$. One depends on the program grade, one on the AI grade and one on reward. All factors are positive. The reward multiplier $h$ is strictly increasing. They may all vary across questions.
+%alt Growth g(m,j) equals C times a(m) times b(j) times h of the reward. K equals g(00) times g(11) divided by g(01) times g(10).
+\[
+  g_{mj}=C\,a_m b_j\,h(R(m,j)),\qquad
+  K=\frac{g_{00}\,g_{11}}{g_{01}\,g_{10}} .
+\]
+Thus $K$ compares the change in the odds of AI approval among program passes with the change among failures. Each grade factor cancels. A negative log ratio can accompany a fall in AI approval in both groups. Applied to these grade cells, the contrast of Section~\ref{sec:boundary} between AI preferences on double passes and double failures is $L_P-L_F=\log K$.
+
+\lead{Proposition and proof.} Under these assumptions Rescue gives $K<1$, Bonus gives $K>1$ and either single grader gives $K=1$. Cancel the common factors and substitute the four rewards in cell order 00, 01, 10, 11.
+%alt Rescue pays (0, 1, 1, 1), giving K = h(0)/h(1). Bonus pays (0, 0, 1, 2), giving K = h(2)/h(1).
+\[
+ \begin{aligned}
+   \text{Rescue}\quad &(0,1,1,1) & K&=h(0)/h(1)<1,\\
+   \text{Bonus}\quad &(0,0,1,2) & K&=h(2)/h(1)>1 .
+ \end{aligned}
+\]
+For either single grader, each side of the fraction contains $h(0)h(1)$. With a freely chosen increasing multiplier these distinctions exhaust the information in the four grade probabilities. For $K<1$ choose $h(0)=K$ and $h(1)=1$. For $K>1$ choose $h(0)=1/2$, $h(1)=1$ and $h(2)=K$. For $K=1$ use either single grader. Dividing the growth factors by their reward multipliers leaves a positive matrix with equal diagonal products. Its rows are proportional, so the remaining factors can fit it exactly.
+
+\lead{Why all four outcomes matter.} Suppose 11 is impossible for both policies. After removing any proposed reward multipliers, fit the 00 entry, then adjust the second row to fit 10 and the second column to fit 01. There is no fourth constraint. Relabeling rows or columns gives the same conclusion for any missing cell. A cell absent from a small sample may still be possible.
+
+\lead{An example with numbers.} Suppose each unit of reward doubles a reply's relative weight. Under Rescue, the four multipliers are $(1,2,2,2)$ before normalization, so $K=1/2$. Under Bonus they are $(1,1,2,4)$, so $K=2$. Doubling the weight of every program pass for an unrelated reason leaves both ratios unchanged.
+
+\lead{The limit of the proof.} The list of rules matters. An additive reward $M+J$ gives $K=h(0)h(2)/h(1)^2$, which can fall on either side of one. A negative sign therefore cannot identify Rescue once this alternative is allowed.

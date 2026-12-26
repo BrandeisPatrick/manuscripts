@@ -1,0 +1,19 @@
+\section{What gets lost when we sum over questions?}
+\label{sec:profile}
+
+For a pool with one reply in each cell, two-draw Rescue predicts $K=0.200$. Adding the grades gives $0.438$ with two draws but $0.219$ with three. On 151 of our 191 pools, three-draw addition predicts a larger ratio than two-draw Rescue. On 40 it predicts a smaller one. A test of total double passes can miss these opposing differences.
+
+\lead{Use the prediction for each question.} Keep the five distinct patterns from Table~\ref{tab:known} when addition can use two or three draws. For each pattern, normalize the conditional probabilities in Appendix~\ref{app:conditional} separately for each question. Multiply the probabilities of the observed counts across questions. This gives a conditional likelihood. In the log likelihood ratio between two patterns each question's double-pass count now has weight equal to the log ratio of the two predictions for $K$.
+
+Assume one fixed pattern across questions. Exclude it if the average likelihood of its four rivals is at least 20 times its own. Each rival-to-true likelihood ratio has conditional expectation one, so the average does too. Markov's inequality bounds the chance of excluding that pattern by 5\%. Report a unique group only when all retained patterns belong to it.
+
+\plotart{profiles}{\textbf{By question and Total use different statistics and exclusion rules.} Bars count unique correct groups per 1,024 trials. By question excluded the true group 0--3 times per selector and Total 15--51 times. All tests allow two or three candidates for addition. Parentheses give the actual number. Total and By question use 16 baseline and 16 selected replies per pool. Known odds uses only the latter.}
+
+\lead{Using known odds.} All tests know the uniform pools. The first two condition out their initial odds ratio $D$. The third uses it directly. It discards the baseline sample and conditions on the later pass counts alone. Of $N$ later replies, let $u$ pass the program and $v$ the AI. Allocating the AI passes between the two groups gives the conditional weight for $k$ double passes
+%alt proportional to u choose k, times N minus u choose v minus k, times (D times K) to the power k.
+\[
+     w(k)=\binom{u}{k}\binom{N-u}{v-k}(D K)^k .
+\]
+Of 1,024 three-draw addition trials, 68 produced a unique correct answer and 956 remained ambiguous. Always choosing the highest likelihood made 215 errors.
+
+\lead{Scope.} The \href{\sources/probe/profile.md}{tests} reuse selected replies. On 111 other four-outcome rows where the key change affected program grades, fresh simulations gave 441 unique correct calls for Rescue and 24 for three-draw addition with known odds, each out of 1,024. The pools and sample sizes both differ.

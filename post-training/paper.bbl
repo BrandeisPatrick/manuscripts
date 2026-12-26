@@ -1,9 +1,15 @@
-\begin{thebibliography}{18}
+\begin{thebibliography}{20}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Agresti(1992)]{agresti}
+Alan Agresti.
+\newblock {A Survey of Exact Inference for Contingency Tables}.
+\newblock \href{https://alanagresti.com/articles/agresti_1992.pdf}{Statistical
+  Science 7(1), 131--153}, 1992.
 
 \bibitem[Gao et~al.(2026)Gao, Chi, Yan, et~al.]{gao}
 Huan-ang Gao, Haohan Chi, Yong Yan, et~al.
@@ -117,5 +123,11 @@ Sangyeon Yoon, Wooseok Seo, Hamish Ivison, et~al.
 \newblock {Diagnosing and Correcting Reward Hacking in Verifiable Instruction
   Following}.
 \newblock \href{https://arxiv.org/abs/2610.19525v1}{arXiv:2610.19525v1}, 2026.
+
+\bibitem[Zelen(1971)]{zelen}
+M.~Zelen.
+\newblock {The analysis of several 2 × 2 contingency tables}.
+\newblock \href{https://doi.org/10.1093/biomet/58.1.129}{Biometrika 58(1),
+  129--137}, 1971.
 
 \end{thebibliography}

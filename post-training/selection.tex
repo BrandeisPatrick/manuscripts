@@ -1,0 +1,16 @@
+\section{Can answer selection produce the signal?}
+\label{sec:selection}
+
+We changed only which reply a service returns. Of 67,659 OpenR1-Math-Raw rows with at least four DeepSeek R1 replies \citep{openr}, we selected 191 (0.28\%). Each had all four grade outcomes and identical program decisions after re-extracting the answer key. The Olympiads source supplied 143 rows. In 65 of the 191, each outcome appeared exactly once. We treat these rows as fixed pools for simulation. We have no paired training runs for this probe.
+
+\lead{Selecting a reply.} The baseline draws uniformly. The other service draws twice independently with replacement and returns the higher reward, breaking ties fairly. This multiplies each candidate's initial probability by twice its chance of beating a random opponent plus its chance of a tie. Hence the increasing multiplier in Section~\ref{sec:within} holds by construction.
+
+\lead{Two tests on the same draws.} In each of 4,096 simulated experiments per selector, we sampled 16 replies per service on every pool. First split them into eight blocks of two per service. A block contributes only if one service returns 00 and 11 and the other returns 01 and 10. Then use all 16 replies per service in one table per question. Both tests condition on each grader's pass count and the combined counts across services (Appendix~\ref{app:conditional}).
+
+\plotart{pooling}{\textbf{Pooling replies within a question helps detect an interaction.} Each experiment has 6,112 returned replies. Bars give percentages of 4,096 simulations per selector. The expected direction is negative for Rescue and positive for Bonus. The lower group counts either direction. Unchanged uses uniform sampling. The full-table test also gave 4,096 negative calls in a separate addition experiment. See Table~\ref{tab:counts} for the five displayed cases.}
+
+\lead{What the blocks lose.} Suppose every reply in one block fails the program and every reply in a second block passes. Only the combined table can reveal that AI approval rose after passes and fell after failures. For Bonus the block test used an average of 25.4 informative blocks out of 1,528. The full test used 169.3 informative questions out of 191.
+
+The initial power calculation for Bonus gave 8.7\%, prompting this follow-up. Detection rose from 392 to 3,001 trials, a gain of 63.7 percentage points (Monte Carlo standard error 0.79). False alarms rose from 2.6--3.2\% to 4.2--5.0\%. Giving the block test its full 5\% false-alarm allowance raises its calculated power to only 12.49\% (Appendix~\ref{app:conditional}).
+
+\lead{A misleading success.} The test gave 4,096 negative calls for Rescue. In the \href{\sources/probe/results/challenge.csv}{additional experiment} we gave each grade one point. The judge always mattered, yet the sign was the same every time.

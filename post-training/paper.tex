@@ -43,8 +43,8 @@
 \newcommand{\tableart}[2]{%
   \begin{table}[!ht]\centering\small\setlength{\tabcolsep}{2.4pt}
   \caption{#2}\label{tab:#1}\input{generated/#1.tex}\end{table}}
-\newcommand{\study}{https://github.com/BrandeisPatrick/openbench/tree/86629b9185395f4f9f04c00a54e6903e8c45df13/experiments}
-\newcommand{\sources}{https://github.com/BrandeisPatrick/openbench/blob/86629b9185395f4f9f04c00a54e6903e8c45df13/experiments}
+\newcommand{\study}{https://github.com/BrandeisPatrick/openbench/tree/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments}
+\newcommand{\sources}{https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments}
 \begin{document}
 \begin{center}
 \vspace*{-13pt}
@@ -57,7 +57,7 @@
 OpenBench\quad$\cdot$\quad Working paper\quad$\cdot$\quad December 2026\par\vspace{1pt}
 \small
 \href{\study/cutoffs}{Data and code}\quad$\cdot$\quad
-\href{\sources/cutoffs/protocol.md}{Study design}\quad$\cdot$\quad
+\href{\study/probe}{Grading probe}\quad$\cdot$\quad
 \href{https://github.com/BrandeisPatrick/manuscripts/blob/main/post-training/generated/paper.md}{Text and figure data}
 \end{center}
 \vspace{-5pt}
@@ -82,6 +82,14 @@ OpenBench\quad$\cdot$\quad Working paper\quad$\cdot$\quad December 2026\par\vspa
 \input{graders}
 \clearpage
 \input{boundary}
+\clearpage
+\input{within}
+\clearpage
+\input{selection}
+\clearpage
+\input{magnitude}
+\clearpage
+\input{profile}
 \clearpage
 \input{discussion}
 \clearpage
@@ -110,4 +118,6 @@ OpenBench\quad$\cdot$\quad Working paper\quad$\cdot$\quad December 2026\par\vspa
 \input{alignment}
 \clearpage
 \input{direction}
+\clearpage
+\input{conditional}
 \end{document}

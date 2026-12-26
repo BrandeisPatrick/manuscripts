@@ -111,6 +111,14 @@ def build():
                 m[1].replace(r"\min_{h\leq i}", "min(h ≤ i) ").replace(r"\min(", "min(")
             )
             for a, b in [
+                ("L_P", "L(P)"),
+                ("L_F", "L(F)"),
+                ("_{mj}", "(m,j)"),
+                ("_{00}", "₀₀"),
+                ("_{01}", "₀₁"),
+                ("_{10}", "₁₀"),
+                ("_{11}", "₁₁"),
+                ("^2", "²"),
                 (r"\varepsilon", "ε"),
                 (r"d_t", "dₜ"),
                 (r"L_t", "Lₜ"),
@@ -206,7 +214,9 @@ def build():
         + aliases["study"]
         + "/cutoffs) · [Grading experiments]("
         + aliases["study"]
-        + "/graders)",
+        + "/graders) · [Probe]("
+        + aliases["study"]
+        + "/probe)",
         "## Abstract",
     ]
     for i, lines in enumerate(pages):

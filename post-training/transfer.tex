@@ -1,9 +1,9 @@
 \section{What changes when we know the candidate methods?}
 \label{sec:closed}
 
-Keep the original scores in Figure~\ref{fig:ordering} but suppose the auditor can exclude the controls in advance. Splitting between ranks 11 and 12 correctly labels all three merges and three of four students. Only the SmolLM3 student is wrong. That same cutoff labels every control. This is the best split after seeing the answers. Using zero as the cutoff gives just three correct targets.
+Keep the original scores in Figure~\ref{fig:ordering} but suppose the auditor can exclude the controls in advance. Splitting between ranks 11 and 12 correctly labels all three merges and three of four students. Only the SmolLM3 student is wrong. That same cutoff labels every control. Using zero as the cutoff gives just three correct targets. Of the 35 ways to place three merges among seven ordered positions, seven permit at least six correct labels with a hindsight split. This count gives scale to the result. Shared lineages preclude treating it as a randomization test.
 
-\lead{Did the binary score work in its own study?} We withheld each Qwen3.5 size and averaged predictions from the other two. On Prior, a positive score meant student and a negative score meant merge, with no constraint on the number of each. The rule called all four 2B models merges, all four 4B models merges and all four 9B models students. It got two of four right at every size. The difficulty was already present before testing on other projects.
+\lead{Does the score transfer even across sizes?} On Prior we withheld each Qwen3.5 size, averaged predictions from the other two and used zero as the cutoff. We labeled every 2B and 4B checkpoint a merge and every 9B checkpoint a student, getting two of four right at each size.
 
 \lead{Which model received which training stage?} In Tülu 3 and Olmo 3 we know that each family contains one supervised checkpoint, one DPO checkpoint and one final RL checkpoint. We trained on each family and matched the other, using each label once. Two new formats offer two numbers and an insufficient-information option. Short requires just a letter. With work allows a brief explanation before the letter.
 
@@ -11,8 +11,6 @@ Keep the original scores in Figure~\ref{fig:ordering} but suppose the auditor ca
 
 On Prior, ordering by mean reply length suffices. From shortest to longest, both families follow the order supervised, RL, DPO. This ordering survives just one of four family and format combinations on Short and With work. These tests also change the questions, output limits and fitting procedure. The lexical features cannot distinguish single-letter choices (Appendix~\ref{app:calibration}).
 
-\lead{Which way were specialists combined?} On the twelve source checkpoints of Section~\ref{sec:data}, we withheld one size and predicted each of its four specific methods from the other two sizes. Training and test problems were disjoint within each fit. Per-reply accuracy was 26.0\% against a 25\% chance reference. Averaging scores gave three of twelve correct checkpoint labels. The rule chose the same label for every checkpoint at a given size.
-
-Subtracting the four anonymous checkpoints' mean score for each label gave seven correct. Requiring one of each label gave eight, with all four errors at 2B.
+\lead{Which way were specialists combined?} Predicting the four specific methods of Section~\ref{sec:data} across Qwen sizes with disjoint training and test problems gave 26.0\% per reply against 25\% chance. Averaging scores gave three of twelve correct checkpoint labels. Subtracting each label's mean score across the four anonymous checkpoints gave seven correct. Requiring one of each label gave eight, with all four errors at 2B.
 
 \lead{Which student received adaptive weights?} On published grades \citep{dn}, a rule given one Unit and one Adaptive student matched nine of nine pairs at a new size. Average accuracy differences alone gave the same matches. When we substituted a fixed weighting scheme for Adaptive, the same matching rule called that substitute Adaptive in six of six comparisons. The result depends on knowing in advance that one candidate used adaptive weights. Appendix~\ref{app:calibration} details the reference models, training seeds and prompt checks.
