@@ -14,6 +14,24 @@ print('EXACT. Making test, one new draft with the rule against one without. Smal
 for n in (40, 60, 96, 110):
     k = next(k for k in range(n + 1) if tail(n, k, .5) <= .05); print(f'   {n} pairs: {k} wins;', {p: round(tail(n, k, p), 2) for p in (.6, .62, .65, .7)})
 
+B = lambda p: [comb(20, k) * p ** k * (1 - p) ** (20 - k) for k in range(21)]
+
+
+def go_rule(owner, ai, yes=True, rules=5):
+    """Go/stop rule of NEXT.md for five rules alike. Returns: share of trials where 2+ bare verdicts (15 of 20 or not) differ, and where the real Go rule fires."""
+    bare = 0; cell = {(0, 0): 0, (0, 1): 0, (1, 0): 0, (1, 1): 0}
+    for i, a in enumerate(B(owner)):
+        for j, b in enumerate(B(ai)):
+            differ = (i >= 15) != (j >= 15); bare += a * b * differ
+            cell[int(differ and abs(i - j) >= 7), int(i <= 10 if yes else i >= 15)] += a * b
+    no_ai, no_yn, none = cell[0, 0] + cell[0, 1], cell[0, 0] + cell[1, 0], cell[0, 0]
+    return round(1 - (1 - bare) ** rules - rules * bare * (1 - bare) ** (rules - 1), 2), round(1 - no_ai ** rules - no_yn ** rules + none ** rules, 2)
+
+
+print('EXACT. Go rule for five rules. First number: 2+ bare verdicts differ. Second: the rule in NEXT.md fires.')
+print('   No real difference, owner and AI both follow every rule this often, owner said yes:', {p: go_rule(p, p) for p in (.6, .7, .75, .8, .9)})
+print('   Real difference, owner says yes to all: owner follows 50%, AI 80%:', go_rule(.5, .8), ' owner 40%, AI 80%:', go_rule(.4, .8))
+
 rng = np.random.default_rng(7); sig = lambda z: 1 / (1 + np.exp(-z))
 
 

@@ -46,6 +46,7 @@ Two switches in one monster's script, no other edits. The closed shell is wider,
 | [data/decks.json](data/decks.json) | Which deck each of the 206 monsters belongs to |
 | [PROTOCOL.md](PROTOCOL.md) | The plan as written before any judge ran, the prompts and the coding rules |
 | [NEXT.md](NEXT.md) · [RELATED.md](RELATED.md) | Proposed study and directions · closest published work |
+| [EARLIER.md](EARLIER.md) | An earlier pilot with small flat designs and why its paper plan was dropped |
 | `analyse.py` · `ratings.py` · `scorers.py` · `power.py` | See below |
 | `switch/` | The patch and four renders of the switch demo |
 
