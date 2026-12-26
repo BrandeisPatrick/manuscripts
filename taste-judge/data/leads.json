@@ -1,0 +1,52 @@
+{
+ "about": "Two patterns that were read off the owner's 31 picks, coded again by two AI agents. Each entry names the draft that the pattern favours; a pair that is missing shows no difference on it. The first coder already knew of the shell pattern. Leads, not evidence.",
+ "patterns": {
+  "a shell that opens round one light wins": [
+   {
+    "gelbit": "b",
+    "girasolde": "a",
+    "lodegar": "a",
+    "nepelikar": "b",
+    "paladrel": "b",
+    "palmagon": "b",
+    "pavisard": "a",
+    "remendra": "b",
+    "repulsar": "b",
+    "sandwyrm": "c",
+    "steinbjorn": "d",
+    "vexillor": "a"
+   },
+   {
+    "gelbit": "b",
+    "nepelikar": "b",
+    "nymphaedra": "b",
+    "palmagon": "b",
+    "pavisard": "a",
+    "repulsar": "b",
+    "sandwyrm": "c",
+    "steinbjorn": "d",
+    "vexillor": "a"
+   }
+  ],
+  "a shape that is itself the weapon beats a figure holding one": [
+   {
+    "alarin": "b",
+    "kasaguro": "a",
+    "saguardian": "a"
+   },
+   {
+    "gelbit": "a",
+    "girasolde": "a",
+    "jabberclaw": "b",
+    "kasaguro": "a",
+    "nymphaedra": "a",
+    "pavisard": "b",
+    "saguardian": "a",
+    "sandwyrm": "d",
+    "shagrune": "a",
+    "steinbjorn": "c",
+    "volanta": "b"
+   }
+  ]
+ }
+}

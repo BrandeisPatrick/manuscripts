@@ -50,4 +50,4 @@ Two fresh AI agents, who saw neither the picks nor each other, marked each of th
 | `few` | few parts; not busy, no many small props, no loose pieces. |
 | `nottoy` | it does not look like a toy, mascot, doll or cartoon. |
 
-The coders agree well (kappa 0.62 to 0.96). They are two runs of the same model, so this shows that the rules can be applied the same way twice, not that people would apply them so.
+The coders agree well (kappa 0.62 to 0.96, where 0 is chance and 1 is perfect). They are two runs of the same model, so this shows that the rules can be applied the same way twice, not that people would apply them so.

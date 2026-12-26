@@ -1,4 +1,4 @@
-"""Recompute the blind judge test, the coding check and the open scorers from data/pairs.json. Standard library only: python analyse.py"""
+"""Recompute the blind judge test, the coding check the open scorers and the leads from data/. Standard library only: python analyse.py"""
 import json
 import random
 from math import comb
@@ -69,5 +69,12 @@ def scorers():
         print(f"  {s:9} {sum(max(p['scorers'][s], key=p['scorers'][s].get) == p['owner'] for p in PAIRS)}/31")
 
 
+def leads():
+    print('LEADS read off the same picks, two codings each (owner picked the favoured draft / pairs that differ)')
+    own = {p['monster']: p['owner'] for p in PAIRS}
+    for name, codings in json.loads((Path(__file__).parent / 'data/leads.json').read_text())['patterns'].items():
+        print(f"  {name}: {' and '.join(f'{sum(own[m] == d for m, d in c.items())}/{len(c)}' for c in codings)}")
+
+
 if __name__ == '__main__':
-    judges(); coding(); scorers()
+    judges(); coding(); scorers(); leads()

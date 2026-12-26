@@ -17,20 +17,28 @@ for n in (40, 60, 96, 110):
 B = lambda p: [comb(20, k) * p ** k * (1 - p) ** (20 - k) for k in range(21)]
 
 
-def go_rule(owner, ai, yes=True, rules=5):
-    """Go/stop rule of NEXT.md for five rules alike. Returns: share of trials where 2+ bare verdicts (15 of 20 or not) differ, and where the real Go rule fires."""
-    bare = 0; cell = {(0, 0): 0, (0, 1): 0, (1, 0): 0, (1, 1): 0}
-    for i, a in enumerate(B(owner)):
-        for j, b in enumerate(B(ai)):
-            differ = (i >= 15) != (j >= 15); bare += a * b * differ
-            cell[int(differ and abs(i - j) >= 7), int(i <= 10 if yes else i >= 15)] += a * b
-    no_ai, no_yn, none = cell[0, 0] + cell[0, 1], cell[0, 0] + cell[1, 0], cell[0, 0]
-    return round(1 - (1 - bare) ** rules - rules * bare * (1 - bare) ** (rules - 1), 2), round(1 - no_ai ** rules - no_yn ** rules + none ** rules, 2)
+
+def week(rules):
+    """The deciding week of NEXT.md. rules: (how often the owner picks the predicted side, the same for the AI); the owner said yes to all.
+    Returns the share of trials in which 2+ bare verdicts differ (the earlier go rule), and in which the go rule of NEXT.md fires."""
+    seen = {(0, 0, 0): 1.}; differ = [1.]
+    for owner, ai in rules:
+        now = {}; d = 0
+        for i, a in enumerate(B(owner)):
+            for j, b in enumerate(B(ai)):
+                split = (i >= 15) != (j >= 15); d += a * b * split
+                for s, q in seen.items():
+                    t = (s[0] | (split and abs(i - j) >= 7), s[1] | (i <= 10), s[2] | (i >= 15)); now[t] = now.get(t, 0) + a * b * q
+        seen = now; differ = [x * (1 - d) + y * d for x, y in zip(differ + [0], [0] + differ)]
+    return round(1 - sum(differ[:2]), 2), round(seen.get((1, 1, 1), 0), 2)
 
 
-print('EXACT. Go rule for five rules. First number: 2+ bare verdicts differ. Second: the rule in NEXT.md fires.')
-print('   No real difference, owner and AI both follow every rule this often, owner said yes:', {p: go_rule(p, p) for p in (.6, .7, .75, .8, .9)})
-print('   Real difference, owner says yes to all: owner follows 50%, AI 80%:', go_rule(.5, .8), ' owner 40%, AI 80%:', go_rule(.4, .8))
+print('EXACT. The deciding week with five rules: (earlier rule says go, present rule says go)')
+print('   owner and AI alike, both pick the predicted side this often:', {p: week([(p, p)] * 5) for p in (.5, .6, .7, .75, .8, .9)})
+print('   owner taps at random, AI 80%:', week([(.5, .8)] * 5))
+print('   owner 80% on three rules and 40% on two, AI 80% on all:', week([(.8, .8)] * 3 + [(.4, .8)] * 2), ' 50% on two:', week([(.8, .8)] * 3 + [(.5, .8)] * 2))
+print('EXACT. Repeat test, 21 of 31 the same. Passed if the owner repeats this often:', {r: round(tail(31, 21, r), 2) for r in (.5, .6, .7, .75, .8, .9)})
+print('EXACT. Check pairs, 8 of 10 right. Passed by random tapping:', round(tail(10, 8, .5), 3), ' by an owner who is right 95% of the time:', round(tail(10, 8, .95), 2))
 
 rng = np.random.default_rng(7); sig = lambda z: 1 / (1 + np.exp(-z))
 
