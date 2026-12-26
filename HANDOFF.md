@@ -19,7 +19,7 @@ Written 26 December 2026 for someone who knows nothing about this work and has o
 | Owner | The person whose taste is studied and who decides about this repository |
 | Mythos | The owner's 3D card game, [a public repository](https://github.com/BrandeisPatrick/mythos). 206 monsters were rated, grouped into 23 decks (themes) |
 | Monster script | One Python file that Blender runs to build one monster. Changing a line changes one part |
-| General advice / taste notes | Two briefs for redesigning a monster. General advice: design rules not taken from ratings. Taste notes: what an AI wrote down from the owner's ratings, plus two remarks of the owner |
+| General advice / taste notes | Two briefs for redesigning a monster. General advice: design rules not taken from ratings. Taste notes: what an AI wrote down from the owner's ratings, plus a few remarks of the owner |
 | Draft pair | Two different designs for the same monster. The owner picked one. There are 31 |
 | Judge | An AI that sees a draft pair and predicts the owner's pick, without having seen it |
 | Rule | One short written sentence about the owner's taste, such as "a glowing light makes it cooler" |
@@ -38,10 +38,10 @@ Written 26 December 2026 for someone who knows nothing about this work and has o
 
 ## The taste study
 
-**What happened.** On 25 December 2026 the owner rated 206 monsters that an AI had built. 78 were cool, 128 were not. An AI rebuilt some of the disliked ones twice, first from general advice, later from notes on the owner's taste. The next day we tested whether an AI judge can use the same notes to predict which of two drafts the owner had picked.
+**What happened.** On 25 December 2026 the owner rated 206 monsters that an AI had built. 78 were cool, 128 were not. An AI then rebuilt monsters twice: first 38 from general advice, ten of which the owner had already called cool, and later mostly disliked ones from notes on the owner's taste. The next day we tested whether an AI judge can use the same notes to predict which of two drafts the owner had picked.
 
 **What it shows.**
-- *Making:* the owner liked 9 of 34 redesigns from general advice and 81 of 123 designs made with the taste notes.
+- *Making:* redesigns from general advice beat the old version 13 of 38 times (34%). Of the designs made with the taste notes, 78 of 119 were cool (66%). For monsters disliked before: 30% and 65%.
 - *Choosing:* a blind AI judge was right in 31 of 62 calls knowing nothing, 33 of 62 with the notes and 29 of 62 with 139 rated pictures. A coin gives 31.
 - *Why:* the notes do favour one draft in most pairs, but it was the owner's pick in only 12 of 23 pairs for one blind coder and 12 of 24 for the other.
 - Three public picture-scoring models were at chance as well.
@@ -84,12 +84,12 @@ The Blender steps and the exact Mythos commit are in [taste-judge/README.md](tas
 ## What to do next
 
 1. Clone, run `analyse.py` and `power.py`, compare with `taste-judge/README.md` and `NEXT.md`.
-2. Ask the owner decision 1 below. **Everything after this step waits for a yes.** Then ask decision 2, because it says where the plan is committed.
-3. Freeze a plan of one page: five rules, predicted sides, thresholds.
-4. First sitting: the 31 old pairs again, then yes or no to ten written rules. **If the owner repeats fewer than 21 of 31 picks, stop and report.**
+2. Ask the owner decision 1 below. **Everything after this step waits for a yes.** Then ask decision 2, because it says where the work goes.
+3. Look through the old monsters and write the plan: five rules with predicted sides, five made up rules, 20 monsters for each rule, thresholds. Lock it with a SHA-256 sum.
+4. Build the tapping page. First sitting: the 31 old pairs again, then yes or no to ten written rules. **If the owner repeats fewer than 21 of 31 picks, stop and report.**
 5. Build 100 switch pairs and ten check pairs.
 6. Let three AI agents pick on the same pairs and lock their answers.
-7. Second sitting, at least a day later: the owner taps the 110 pairs on a private page.
+7. Second sitting, at least a day later: the 110 pairs and ten repeats on a private page. With fewer than 8 of 10 check pairs right it does not count. One more try, then stop.
 8. Compare and report, whatever comes out. All thresholds and what each result means: [NEXT.md](taste-judge/NEXT.md#the-deciding-week). How to build it: [NEXT.md](taste-judge/NEXT.md#how-to-build-it).
 9. After a go: the making test, then a draft that follows AGENTS.md (at least two review rounds). After any other result: write down why, and consider the short paper on making versus choosing.
 
@@ -103,9 +103,9 @@ The Blender steps and the exact Mythos commit are in [taste-judge/README.md](tas
 
 ## Decisions waiting on the owner
 
-1. **Run the deciding week?** 141 taps and ten yes or no answers in two short sittings, roughly ten to fifteen minutes. The pairs and the page are not built. *Recommended: yes. The first sitting is cheap and can end the idea before anything is built.*
+1. **Run the deciding week?** 151 taps and ten yes or no answers in two short sittings, roughly ten to fifteen minutes. The pairs and the page are not built. *Recommended: yes. The first sitting is cheap and can end the idea before anything is built.*
 2. **Where should the study live?** AGENTS.md wants experiments in their own repository. The scripts and data are here only for this handoff. *Recommended: a new private repository after a yes to decision 1. Without an answer, use a folder `taste-judge/trial/` on this branch.*
-3. **May the raw export of the ratings be published?** Which monsters were cool is already public in Mythos, mostly as pictures. The export would let a script recompute the "making" counts. *Recommended: decide when there is a paper. The 12 "why" answers stay private.*
+3. **May the raw export of the ratings be published?** Which monsters were cool is already public in Mythos, mostly as pictures. The export would let a script recompute the "making" counts. A one-line summary of the owner's reasons is public there too. *Recommended: decide when there is a paper. The 12 "why" answers stay private.*
 4. **Merge this branch into `main`?** *Recommended: yes, it only adds notes.*
 5. **Which workshop?** [SciEval at ICLR 2027](https://science-of-eval.github.io/) is accepted and due 1 February 2027. [MMJudge](https://mmjudge-workshop.github.io/) fits the topic better, but its site still said "proposal submitted" on 26 December 2026. *Recommended: decide after the deciding week.*
 
@@ -130,9 +130,9 @@ The Blender steps and the exact Mythos commit are in [taste-judge/README.md](tas
 
 ## Not in the repository
 
-- The raw export of the owner's 379 answers (206 first ratings, 139 later, 34 old against new, with times and order) and 12 "why" answers. Ask the owner if you need it. Which monsters were cool can be seen in Mythos: [first 206](https://github.com/BrandeisPatrick/mythos/blob/8febb8408def1bd8801c7caba220e5a3fc969775/blender/decks/_taste.webp), [121 later ones](https://github.com/BrandeisPatrick/mythos/blob/8febb8408def1bd8801c7caba220e5a3fc969775/blender/decks/_round3.webp).
+- The raw export of the owner's 437 answers (206 first ratings, 139 later, 38 old against new, 42 between two drafts, 12 between two other monsters, with times and order) and 12 "why" answers. Ask the owner if you need it. Which monsters were cool can be seen in Mythos: [first 206](https://github.com/BrandeisPatrick/mythos/blob/8febb8408def1bd8801c7caba220e5a3fc969775/blender/decks/_taste.webp), [121 later ones](https://github.com/BrandeisPatrick/mythos/blob/8febb8408def1bd8801c7caba220e5a3fc969775/blender/decks/_round3.webp).
 - The single verdicts and designs of the earlier flat-design pilot.
-- Internal review notes, and the version of the AI model behind the judges and coders.
+- Internal review notes, and the exact AI model behind the judges and coders, which was not written down. Commit messages in Mythos name the one that built the monsters.
 
 ## Caution
 

@@ -17,7 +17,7 @@ Open scorers (LAION aesthetic, PickScore) on the same 31 and on the 206 first vo
 - Six fresh AI agents, two for each kind of knowledge. The second agent of a kind saw the sides swapped and the pairs in another order (`shown` in `data/pairs.json`: position and left draft for each order).
 - Sheets of up to four pairs, both pictures on the same grey ground.
 - An audit of the agents' file access showed that each opened only its own folder.
-- The taste notes were the first 72 lines of `blender/decks/_JUDGE.md` in Mythos at commit `27d2f19b9312148363b22635868aba798b88cbdc`, without the pointer to a picture in line 3. The rest of that file describes the drafts and was removed.
+- The taste notes were the first 72 lines of `blender/decks/_JUDGE.md` in Mythos at commit `27d2f19b9312148363b22635868aba798b88cbdc`, without the pointer to a picture in line 3. The rest of that file was removed: scores of earlier judges, the list of drafts, and a section on the Puppet deck with one more remark of the owner. So the judges got slightly less than the makers had.
 - "Examples" were contact sheets of the 139 later ratings, cool and not cool, without words.
 
 **Departures from the plan.** None in the judges. The plan named two open scorers; CLIP was added as a third. The coding check below was thought of after the results.

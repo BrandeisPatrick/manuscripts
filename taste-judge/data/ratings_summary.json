@@ -8,19 +8,25 @@
  "general_advice": {
   "both meh": 23,
   "old won": 2,
-  "new won": 9,
-  "total": 34
+  "new won": 13,
+  "total": 38
  },
  "taste_notes_first_showing": {
-  "cool": 81,
-  "meh": 42,
-  "total": 123,
+  "cool": 78,
+  "meh": 41,
+  "total": 119,
   "by_screen": {
-   "deck cool": 69,
+   "deck cool": 66,
    "single cool": 12,
-   "deck meh": 36,
+   "deck meh": 35,
    "single meh": 6
   }
+ },
+ "only_monsters_disliked_before": {
+  "general_advice_new_won": 8,
+  "general_advice_total": 27,
+  "taste_notes_cool": 76,
+  "taste_notes_total": 117
  },
  "failed_with_general_advice": {
   "total": 23,
@@ -28,8 +34,8 @@
   "then_cool": 14
  },
  "same_design_judged_twice": {
-  "total": 10,
-  "verdict_changed": 4
+  "total": 13,
+  "verdict_changed": 5
  },
  "draft_pairs": {
   "total": 42,

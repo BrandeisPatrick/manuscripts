@@ -1,0 +1,13 @@
+--- a/blender/forge.py
++++ b/blender/forge.py
+@@ -1208,6 +1208,10 @@
+             if a.startswith('--out='):
+                 out = a.split('=')[1]
+         t = [p for p in s.parts]
++        if os.environ.get('GREY'):          # check pairs: the same monster without paint
++            for p in t:
++                p.art = None
++                if not p.fx: p.mat = 'stone'; p.col[:, :3] = .35
+         if soft:  # rounder: every hard part but effects and cut stones
+             for p in t:
+                 if not p.fx and p.mat.split(':')[0] in ('metal', 'bone', 'skin', 'stone', 'glow') and p.sharp < 180:

@@ -18,27 +18,41 @@ B = lambda p: [comb(20, k) * p ** k * (1 - p) ** (20 - k) for k in range(21)]
 
 
 
+
 def week(rules):
-    """The deciding week of NEXT.md. rules: (how often the owner picks the predicted side, the same for the AI); the owner said yes to all.
-    Returns the share of trials in which 2+ bare verdicts differ (the earlier go rule), and in which the go rule of NEXT.md fires."""
-    seen = {(0, 0, 0): 1.}; differ = [1.]
-    for owner, ai in rules:
-        now = {}; d = 0
+    """The deciding week of NEXT.md. rules: (how often the owner picks the predicted side, the same for the AI, whether the owner said yes).
+    Returns the share of trials in which: go | only the AI fails | no rule is kept."""
+    seen = {(0, 0, 0): 1.}
+    for owner, ai, yes in rules:
+        now = {}
         for i, a in enumerate(B(owner)):
             for j, b in enumerate(B(ai)):
-                split = (i >= 15) != (j >= 15); d += a * b * split
+                one = max(i, j) >= 15 and min(i, j) <= 10 and abs(i - j) >= 7
                 for s, q in seen.items():
-                    t = (s[0] | (split and abs(i - j) >= 7), s[1] | (i <= 10), s[2] | (i >= 15)); now[t] = now.get(t, 0) + a * b * q
-        seen = now; differ = [x * (1 - d) + y * d for x, y in zip(differ + [0], [0] + differ)]
-    return round(1 - sum(differ[:2]), 2), round(seen.get((1, 1, 1), 0), 2)
+                    t = (s[0] | one, s[1] | (i <= 10 if yes else i >= 15), s[2] | (i >= 15)); now[t] = now.get(t, 0) + a * b * q
+        seen = now
+    return tuple(round(x, 2) for x in (seen.get((1, 1, 1), 0), seen.get((1, 0, 1), 0), sum(q for s, q in seen.items() if not s[2])))
 
 
-print('EXACT. The deciding week with five rules: (earlier rule says go, present rule says go)')
-print('   owner and AI alike, both pick the predicted side this often:', {p: week([(p, p)] * 5) for p in (.5, .6, .7, .75, .8, .9)})
-print('   owner taps at random, AI 80%:', week([(.5, .8)] * 5))
-print('   owner 80% on three rules and 40% on two, AI 80% on all:', week([(.8, .8)] * 3 + [(.4, .8)] * 2), ' 50% on two:', week([(.8, .8)] * 3 + [(.5, .8)] * 2))
+def earlier(owner, ai):
+    """The first version of the go rule: two or more of five verdicts (15 of 20 or not) differ."""
+    d = sum(a * b * ((i >= 15) != (j >= 15)) for i, a in enumerate(B(owner)) for j, b in enumerate(B(ai))); return round(1 - (1 - d) ** 5 - 5 * d * (1 - d) ** 4, 2)
+
+
+Y, N = True, False
+print('EXACT. The deciding week with five rules: (go, only the AI fails, no rule kept)')
+print('   no difference, owner and AI both pick the predicted side this often, yes to all:', {p: week([(p, p, Y)] * 5) for p in (.5, .6, .7, .75, .8, .9)})
+print('   the same, no to all:', {p: week([(p, p, N)] * 5) for p in (.6, .7, .8)})
+print('   same direction, but the AI is steadier (owner 75%, AI 95%):', week([(.75, .95, Y)] * 5), ' owner 70%:', week([(.7, .95, Y)] * 5))
+print('   owner taps at random, AI 80%:', week([(.5, .8, Y)] * 5))
+print('   real difference, owner 80% on three rules and 40% on two, AI 80%, yes to all:', week([(.8, .8, Y)] * 3 + [(.4, .8, Y)] * 2),
+      ' no to one of the two:', week([(.8, .8, Y)] * 3 + [(.4, .8, Y), (.4, .8, N)]))
+print('   the same with 50% on two:', week([(.8, .8, Y)] * 3 + [(.5, .8, Y)] * 2), ' no to one of them:', week([(.8, .8, Y)] * 3 + [(.5, .8, Y), (.5, .8, N)]))
+print('   four rules left, two and two at 40%:', week([(.8, .8, Y)] * 2 + [(.4, .8, Y)] * 2), ' three and one:', week([(.8, .8, Y)] * 3 + [(.4, .8, Y)]))
+print('   earlier go rule, no difference:', {p: earlier(p, p) for p in (.6, .7, .72, .75, .8)}, ' random owner:', earlier(.5, .8))
 print('EXACT. Repeat test, 21 of 31 the same. Passed if the owner repeats this often:', {r: round(tail(31, 21, r), 2) for r in (.5, .6, .7, .75, .8, .9)})
-print('EXACT. Check pairs, 8 of 10 right. Passed by random tapping:', round(tail(10, 8, .5), 3), ' by an owner who is right 95% of the time:', round(tail(10, 8, .95), 2))
+print('EXACT. Check pairs, 8 of 10 right. Random tapping passes one try in', round(tail(10, 8, .5), 3), 'and one of two tries in', round(1 - (1 - tail(10, 8, .5)) ** 2, 3))
+print('EXACT. Originals picked in 41 to 59 of 100 pairs by luck:', round(tail(100, 41, .5) - tail(100, 60, .5), 2), ' at least one of five rules kept by luck:', round(1 - (1 - tail(20, 15, .5)) ** 5, 2))
 
 rng = np.random.default_rng(7); sig = lambda z: 1 / (1 + np.exp(-z))
 

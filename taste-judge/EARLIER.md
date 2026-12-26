@@ -41,7 +41,7 @@ AI agents made 20 small designs (320 by 240 pixels, 12 of them moving), each at 
 
 | Data | What | Licence |
 |---|---|---|
-| [Human Creativity Benchmark](https://huggingface.co/datasets/contralabs/HumanCreativityBenchmark) | Professionals' votes on real web pages | CC BY 4.0. Some pages are made by Claude: testing only |
+| [Human Creativity Benchmark](https://huggingface.co/datasets/contralabs/HumanCreativityBenchmark) | Professionals' votes on AI-made ads, videos, brand designs, apps and landing pages | CC BY 4.0. Everything in it is made by AI models, some of it by Claude: testing only |
 | [TASTE](https://huggingface.co/datasets/purvanshi/TASTE) | AI posters, five designers each | MIT. Check the terms of the picture makers before training |
 | [PAMELA](https://huggingface.co/datasets/bethgelab/PAMELA) | Picture ratings that keep track of the person | CC BY 4.0 |
 | [Arena web votes](https://huggingface.co/datasets/lmarena-ai/arena-webdev-preferences) | 6,390 battles between AI web pages, one vote each | CC BY 4.0 for the prompts. Many makers, filter first |

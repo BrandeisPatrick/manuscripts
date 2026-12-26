@@ -1,6 +1,6 @@
 # Closest published work
 
-Collected on 26 December 2026 with more than 80 searches by AI assistants. Titles were checked on each arXiv page. **Most papers were read only as abstracts: read them in full before citing.** Not finding something does not prove that it does not exist.
+Collected on 26 December 2026 with more than 80 searches by AI assistants. Every link was opened. Some titles are shortened here; the links lead to the full ones. **Most papers were read only as abstracts: read them in full before citing.** Not finding something does not prove that it does not exist.
 
 ## Closest rivals to the confirmed-rules judge
 
@@ -9,7 +9,7 @@ Collected on 26 December 2026 with more than 80 searches by AI assistants. Title
 | [Rubrics on Trial](https://arxiv.org/abs/2607.15092) | Keeps a written criterion only if it wins on edited text pairs, in both directions | A model picks, not the person. Text only |
 | [Learning Design Taste through Verifiable Synthetic Environments](https://arxiv.org/abs/2611.20612) | Admits a scoring signal for web pages only after code edits show it reacts to the right cause | Taste means a few experts agreeing, not one owner |
 | [RubricShift](https://arxiv.org/abs/2612.14003) | Criteria added after seeing outputs help to break ties; a small held-out study is included | Pooled raters, nothing fed back to the maker |
-| [Causal Confusion in Preference-Based Reward Learning](https://arxiv.org/abs/2204.06601) | Shows that preferences can latch on to the wrong cause and fail once optimised | The motivation of our idea, already stated |
+| [Causal Confusion and Reward Misidentification in Preference-Based Reward Learning](https://arxiv.org/abs/2204.06601) | Shows that preferences can latch on to the wrong cause and fail once optimised | The motivation of our idea, already stated |
 | [Predicting a Creator's Preferences in Generative Art](https://arxiv.org/abs/2003.01274) | The same person compares a default with altered versions of code-made art, 311 people | Settings fixed in advance, no written rules |
 | [Form + Function](https://arxiv.org/abs/1912.05047) | Learns one person's taste over adjustable 3D product shapes | Fixed shape parameters for one product |
 | [Generative AI for conjoint analysis](https://arxiv.org/abs/2606.12972) | Choice studies with AI-made pictures | Reviewers will ask why this is not conjoint analysis |
