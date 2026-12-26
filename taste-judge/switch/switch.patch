@@ -1,0 +1,35 @@
+--- a/blender/decks/trooper_draft3.py
++++ b/blender/decks/switch.py
+@@ -43,11 +43,12 @@
+ 
+ 
+ def pavisard_a():
++    CLOSED, DARK = "shut" in NAME, "dark" in NAME
+     """Three shields round a burning core: tall blades of armour, open just enough to see the fire."""
+     m = start('27', 3.4); W = sm([(0, .03), (.12, .24), (.40, .66), (.68, .86), (.84, .66), (1, .03)]); R = sm([(0, .55), (.25, 1.24), (.55, 1.50), (.8, 1.50), (1, 1.30)])
+ 
+     def P(u, v):
+-        a = W(v) * u / 1.30; r = R(v) + .15 * (1 - abs(u)) - .02; return r * sin(a), -r * cos(a), .05 + 4.1 * v
++        a = W(v) * (1.62 if CLOSED else 1.) * u / 1.30; r = R(v) + .15 * (1 - abs(u)) - .02; return r * sin(a), -r * cos(a), .05 + 4.1 * v
+ 
+     def paint(t):
+         v, F = t.z / 4.1, t.y > 0; w = np.interp(v, np.linspace(0, 1, 40), [W(q) for q in np.linspace(0, 1, 40)]); e = w - np.abs(t.x)
+@@ -59,10 +60,10 @@
+     for i, a in enumerate((59, -70, 175)):
+         g = sheet(P, 25, 29, lambda u, v: .03 + .15 * (1 - abs(u) ** 3) * min(1, 5 * v, 5 * (1 - v)), 1, 4.1); q = g.p0; q[:, 0] *= np.interp(q[:, 2] / 4.1, np.linspace(0, 1, 40), [W(k) for k in np.linspace(0, 1, 40)]); g = g.rot(z=a); m.add(turned(g).use('stone').brush(paint), 'hull')
+     C = A(0, 0, 2.30)
+-    m.lit(lathe([(0, 1.10), (.12, 1.32), (.62, 2.16), (.68, 2.36), (.60, 2.56), (.12, 3.3), (0, 3.5)], 8, 1, 20), 'hull', '#fff3c8', '#f08a14', lambda t: np.clip(np.abs(t.wz - 2.36) / .8, 0, 1))
++    m.lit(lathe([(0, 1.10), (.12, 1.32), (.62, 2.16), (.68, 2.36), (.60, 2.56), (.12, 3.3), (0, 3.5)], 8, 1, 20), 'hull', *(('#4a5055', '#2c3134') if DARK else ('#fff3c8', '#f08a14')), lambda t: np.clip(np.abs(t.wz - 2.36) / .8, 0, 1))
+     m.add(lathe([(0, .05), (.05, .35), (.20, 1.05), (.26, 1.28), (.16, 1.52), (0, 1.60)], 24, 1, 35).use('metal').brush(lambda t: (dark(t), t.paint('#e0a020', t.band(t.wz, 1.20, .05)))), 'hull')
+     m.add(lathe([(0, 2.96), (.14, 3.00), (.26, 3.14), (.18, 3.36), (.05, 4.0), (0, 4.4)], 24, 1, 35).use('metal').brush(lambda t: (dark(t), t.paint('#e0a020', t.band(t.wz, 3.16, .05)))), 'hull')
+-    for r, al in ((.80, .20), (1.02, .10)): g = ball((r, r, r * 1.35), 24, 16).move(*C).paint('#ff9a2a').use('fx'); g.col[:, 3] = al; m.add(g, 'hull', fx=True)
++    for r, al in ((.80, .20), (1.02, .10)): g = ball((r, r, r * 1.35), 24, 16).move(*C).paint('#ff9a2a').use('fx'); g.col[:, 3] = 0 if DARK else al; m.add(g, 'hull', fx=True)
+     still(m, yaw=26, pitch=-3, zoom=1.05)
+ 
+ 
+@@ -206,4 +207,4 @@
+ 
+ from forge import _stitch
+ from human import spline as _sp
+-globals()[NAME]()
++globals()["pavisard_a"]()

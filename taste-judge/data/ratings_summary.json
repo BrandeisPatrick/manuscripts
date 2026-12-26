@@ -1,0 +1,46 @@
+{
+ "first_ratings": {
+  "meh": 126,
+  "cool": 78,
+  "creepy": 2
+ },
+ "median_seconds_per_first_rating": 1.35,
+ "general_advice": {
+  "both meh": 23,
+  "old won": 2,
+  "new won": 9,
+  "total": 34
+ },
+ "taste_notes_first_showing": {
+  "cool": 81,
+  "meh": 42,
+  "total": 123,
+  "by_screen": {
+   "deck cool": 69,
+   "single cool": 12,
+   "deck meh": 36,
+   "single meh": 6
+  }
+ },
+ "failed_with_general_advice": {
+  "total": 23,
+  "remade_with_notes": 18,
+  "then_cool": 14
+ },
+ "same_design_judged_twice": {
+  "total": 10,
+  "verdict_changed": 4
+ },
+ "draft_pairs": {
+  "total": 42,
+  "one_picked": 31,
+  "both_meh": 8,
+  "both_cool": 3
+ },
+ "deck_explains": {
+  "share_of_variation": 0.431,
+  "expected_by_chance": 0.107,
+  "permutation_p": 0.0002,
+  "decks": 23
+ }
+}
