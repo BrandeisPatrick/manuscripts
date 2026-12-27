@@ -1,0 +1,13 @@
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{\textbf{Original checker}} & \multicolumn{3}{c}{\textbf{Relaxed checker}} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+\textbf{Wording} & \textbf{Seed} & \textbf{Program} & \textbf{Rescue} & \textbf{E} & \textbf{Program} & \textbf{Rescue} & \textbf{E} \\
+\midrule
+Original & 1 & 7 & 108 & 2,249 & 1 & 2 & 0.59 \\
+Original & 2 & 5 & 180 & 13,648,975,849 & 0 & 9 & 3.33 \\
+\midrule
+Reworded & 1 & 10 & 47 & 0.44 & 5 & 17 & 0.35 \\
+Reworded & 2 & 10 & 41 & 0.33 & 5 & 12 & 0.27 \\
+\bottomrule
+\end{tabular*}

@@ -1,0 +1,21 @@
+\section{When training cannot distinguish grading rules}
+\label{app:loss}
+
+\lead{Equivalence on the candidate bank.} Consider one fixed set of prompts and candidate answers. Fix the initializer, optimizer state, sequence of batches and random draws used by the learner. Assume the grade enters the update only through the loss described in Section~\ref{sec:training}. Two different sources of feedback can then lead to identical updates for every step.
+
+For weighted SFT, the ratio of weights on candidates $i$ and $j$ is four raised to their reward difference. Equality of normalized weights for a prompt is equivalent to equality of all reward differences on that prompt. The common additive offset may depend on the prompt. For DPO, the set of strictly ordered pairs is unchanged by any transformation preserving order and ties within a prompt. The reference probabilities do not depend on the reward. If the relevant inputs coincide at every prompt, the two loss functions are identical. Starting from the same parameters, the gradients and updates coincide at the first step. Induction gives identical parameters at every subsequent step in exact arithmetic.
+
+\lead{Exact opportunity conditions.} Write 01 for an AI-only pass and 10 for a program-only pass. Relative to Program, Rescue adds one only to 01. Bonus subtracts half only from 10. Each change alters normalized SFT weights if and only if a prompt has a candidate in the affected cell and another outside it.
+
+For DPO, Rescue makes 01 beat 00 and tie both types of program pass. Any other type alongside 01 thus changes a preference. Bonus preserves every comparison except between 10 and 11. It changes the input to DPO if and only if those two cells occur together. These are conditions on labels supplied to the loss. Even a change in labels can leave test behavior indistinguishable.
+
+\lead{Fewer candidates.} For a uniform subset of $k$ slots from a question with $n$ candidates, write $C(a)$ for the number of subsets of size $k$ among $a$ slots, or zero if $a<k$. A cell of size $a$ co-occurs with at least one other type with probability $1-[C(a)+C(n-a)]/C(n)$. For two distinct cells of sizes $a,b$, the probability both occur follows by inclusion and exclusion.
+%alt The probability that both types appear is 1 − [C(n − a) + C(n − b) − C(n − a − b)] / C(n).
+\[
+     1-\frac{C(n-a)+C(n-b)-C(n-a-b)}{C(n)} .
+\]
+Summing over questions gives the expected number with a changed input. We checked the formulas by enumerating all 247 subsets of size two through eight for each of the 165 eight-slot grade compositions. This is a calculation on a fixed bank. Only the eight-candidate configuration was trained.
+
+\lead{Consequence for an auditor.} Suppose both models are served under the same policy. For any first query they induce identical reply distributions. If the transcript so far has the same distribution under both histories, an adaptive auditor uses the same distribution of follow-up queries and again sees the same conditional law of replies. This proves equality of transcript distributions by induction. Under equal prior odds, even an unlimited number of finite queries cannot raise the probability of a correct forced choice above one half. The result concerns histories with identical training inputs. It does not bound accuracy on our three distinct interventions.
+
+\lead{Implementation.} The trainable parameters are rank-16 adapters on the query and value projections with scale parameter 32 and no dropout. The frozen backbone uses bfloat16 and adapter parameters use float32. We take 128 AdamW steps in one epoch, using four prompts per step with equal prompt weights, a learning rate of 0.00005, no weight decay and gradient norms clipped at one. The training seeds are 20261226 and 20261227. We sum log probabilities of the generated tokens, including any emitted stop token. For DPO we multiply the change in the preferred-minus-dispreferred log probability gap by 0.1 and minimize its negative log sigmoid. At the end of training we measure this gap change before scaling, over strict pairs from every sixteenth prompt in the original order.

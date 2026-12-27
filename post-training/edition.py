@@ -107,72 +107,33 @@ def build():
         s = re.sub(r"\\emph\{([^}]+)\}", r"*\1*", s)
 
         def formula(m):
-            expr = (
-                m[1].replace(r"\min_{h\leq i}", "min(h ≤ i) ").replace(r"\min(", "min(")
-            )
-            for a, b in [
-                ("L_P", "L(P)"),
-                ("L_F", "L(F)"),
+            expr = m[1]
+            for latex, text in (
+                (r"\lambda", "λ"),
+                ("^{1-B}", "^(1−B)"),
+                ("^4", "⁴"),
+                (r"\max(", "max("),
+                (r"\leq", "≤"),
+                (r"\geq", "≥"),
+                (r"\times", "×"),
+                (r"\log", "log"),
+                (r"\approx", "≈"),
+                ("4^R", "4 to the power R"),
                 ("_{mj}", "(m,j)"),
                 ("_{00}", "₀₀"),
                 ("_{01}", "₀₁"),
                 ("_{10}", "₁₀"),
                 ("_{11}", "₁₁"),
                 ("^2", "²"),
-                (r"\varepsilon", "ε"),
-                (r"d_t", "dₜ"),
-                (r"L_t", "Lₜ"),
-                (r"\pi", "π"),
-                (r"\boxed{19}", "19 inside a box"),
-                ("10^{-10}", "10⁻¹⁰"),
-                ("2^k", "2ᵏ"),
-                ("t^3", "t³"),
-                ("t^2", "t²"),
-                ("t^6", "t⁶"),
-                (r"\log", " log"),
-                ("1.9^4", "1.9⁴"),
-                (r"\lambda", "λ"),
-                (r"\beta", "β"),
-                (r"\max", "max"),
-                (r"\exp", "exp"),
-                (r"\mid", " | "),
-                (r"\pm", "±"),
-                (r"\approx", "≈"),
-                (r"\propto", " ∝ "),
-                (r"\Gamma", "Γ"),
-                ("_0", "₀"),
-                (r"\to", "→"),
-                (r"\times", "×"),
-                (r"\cdot", "·"),
-                (r"\Delta", "Δ"),
-                (r"\geq", "≥"),
-                (r"\leq", "≤"),
-                (r"\delta", "δ"),
-                (r"\mid ", " | "),
-                (r"\Pr", "Pr"),
-                (r"\varepsilon_*", "ε*"),
-                (r"\sum_j", "Σⱼ "),
-                (r"\min_{h\le i}", "min(h ≤ i) "),
-                (r"\ldots", "…"),
-            ]:
-                expr = expr.replace(a, b)
-            expr = expr.replace(r"\varepsilon_*", "εₘᵢₙ").replace("ε*", "εₘᵢₙ")
-            expr = expr.replace("_{ts}", "ₜₛ")
-            expr = re.sub(
-                r"_\{([ihj]+)\}",
-                lambda z: z[1].translate(str.maketrans("ihj", "ᵢₕⱼ")),
-                expr,
-            )
-            return (
-                expr.strip()
-                .replace("-", "−")
-                .replace("_i", "ᵢ")
-                .replace("_j", "ⱼ")
-                .replace("_b", "(b)")
-                .replace("_1", "₁")
-                .replace("_2", "₂")
-                .replace("_3", "₃")
-            )
+                ("p_i", "pᵢ"),
+                ("q_i", "qᵢ"),
+                ("p_R", "p(R)"),
+                ("-", "−"),
+                ("<", " < "),
+                (">", " > "),
+            ):
+                expr = expr.replace(latex, text)
+            return re.sub(r"\s*([≥≤])\s*", r" \1 ", expr).strip()
 
         s = re.sub(r"\$([^$]+)\$", formula, s)
         if any(c in s for c in ("\\", "{", "}", "$")):
@@ -188,21 +149,15 @@ def build():
         result = [row(table["header"]), row(["---"] * len(table["header"]))]
         for values in table["rows"]:
             cells = values.copy()
+            if ident == "ranks":
+                for start in [1, 4]:
+                    winner = max(range(start, start + 3), key=lambda j: float(cells[j]))
+                    cells[winner] = "**" + cells[winner] + "**"
             result.append(row(cells))
 
         def link(file):
-            f = file if file.endswith(".gz") else file + ".csv"
-            folder, name = f.split("/")
             return (
-                "["
-                + name
-                + "]("
-                + aliases["sources"]
-                + "/"
-                + folder
-                + "/results/"
-                + name
-                + ")"
+                "[" + file.split("/")[-1] + "](" + aliases["sources"] + "/" + file + ")"
             )
 
         result.extend(["", "Source data · " + " · ".join(map(link, table["source"]))])
@@ -212,11 +167,9 @@ def build():
         "# " + title,
         "OpenBench · Working paper · December 2026 · [PDF](../paper.pdf) · [Data and code]("
         + aliases["study"]
-        + "/cutoffs) · [Grading experiments]("
+        + "/grading_results) · [Training protocol]("
         + aliases["study"]
-        + "/graders) · [Probe]("
-        + aliases["study"]
-        + "/probe)",
+        + "/factorial)",
         "## Abstract",
     ]
     for i, lines in enumerate(pages):
@@ -241,7 +194,13 @@ def build():
                 body.append(clean(headers[i, j]))
             elif (i, j) in tables:
                 kind, no, key, c = tables[i, j]
-                label = f"**{kind} {no}.** " + clean(c)
+                alternatives = {
+                    "distances": "The nearest example always matched the learner but often missed the grading rule. Each row is one hidden fit. Only distance-to-radius ratios below one admit a decision. SFT denotes reward-weighted supervised fine-tuning and DPO denotes direct preference optimization.",
+                    "rates": "The procedures separate within each grading rule. Each trained policy contributes 2,304 replies. Percentages give equal weight to both wordings of each problem. The last row gives the parent rates.",
+                    "units": "The two DPO Rescue fits exceed all other fits on the unit marker. A program choosing a reply by checking the last numeric box lands inside their range on both wordings. Counts are out of 576 and 288 replies per setting. Rescue seed two has the higher original rate and the lower reworded rate. The eleven prespecified controls reuse some draws. The last two rows are additional selectors.",
+                    "rescue": "An upper cutoff catching all four Rescue fits flags at least five controls. The minimum Rescue rate is 5.86%. Each row gives raw AI-only pass counts and their equally weighted rate. Rows for twelve trained fits and eleven controls are expanded to include each observed setting.",
+                }
+                label = f"**{kind} {no}.** " + alternatives.get(key, clean(c))
                 body.append(label)
                 body.append(exhibit(key))
             else:

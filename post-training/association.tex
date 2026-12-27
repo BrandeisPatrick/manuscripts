@@ -1,0 +1,26 @@
+\section{What the change in grade association identifies}
+\label{app:association}
+
+\lead{A prediction under a restricted model.} For one fixed prompt let $p_{mj}$ and $q_{mj}$ be the probabilities of grades $M=m$ and $J=j$ before and after a change. Assume all four cells are positive. The earlier odds ratio is $p_{11}p_{00}/(p_{10}p_{01})$. Write $K$ for the later odds ratio divided by the earlier one. This is a standard selection identity \citep{jiang}. Suppose the change multiplies cell probabilities by arbitrary positive factors depending on each separate grade, and by an exponential reward term.
+%alt If q(m,j) is proportional to p(m,j) a(m) b(j) exp(λ R(m,j)), then log K = λ [R(1,1) + R(0,0) − R(1,0) − R(0,1)].
+\[
+ q_{mj}\propto p_{mj} a_m b_j\exp(\lambda R_{mj}),\qquad
+ \log K=\lambda(R_{11}+R_{00}-R_{10}-R_{01}).
+\]
+The normalizer and separate factors cancel in the cross product. At a positive scale $\lambda$, the log ratio is zero for Program, negative for Rescue and positive for Bonus. This prediction concerns a change in probabilities. Neither learning procedure imposes that form on the distribution of answers to new questions.
+
+\lead{A control that changes no weights.} Consider a service that returns the better of two independent draws under a binary pass rule and breaks ties uniformly. If the parent has pass probability $s$, the service returns a pass with probability $1-(1-s)^2$. Every pass cell is multiplied by $2-s$ and every failure cell by $1-s$. Under Rescue the only failing cell is 00. The later odds ratio is therefore the original odds ratio times $(1-s)/(2-s)$. This produces the predicted negative change without training. A detector that relies on this sign alone cannot infer the stage at which the grader was used.
+
+\lead{Exact conditional diagnostic.} For each prompt, condition on the four pooled counts $n$, the number $N$ of later draws and the later totals $u$ and $v$ of program and AI passes. If $k$ later replies pass both checks, the remaining counts are fixed. Under $K=1$, the pooled counts give the conditional weights.
+%alt In order 00, 01, 10, 11, the later counts are (N − u − v + k, v − k, u − k, k). The null weight is the product over cells of the binomial coefficient choosing the later count from the pooled count.
+\[
+ z=(N-u-v+k,\ v-k,\ u-k,\ k),\qquad
+ w(k)=\prod_{c}\binom{n_c}{z_c}.
+\]
+This follows from the two multinomial likelihoods conditional on the two-way margins \citep{zelen,agresti}. We convolve the weights across prompts under independent sampling. The two-sided probability is twice the smaller inclusive tail for the total double passes, capped at one. A prompt with a single feasible count carries no information. We use a threshold of $0.05/14$ across twelve fits, the unchanged model and a temperature change. The second wording and the selectors are descriptive checks.
+
+\lead{Sensitivity to rare outcomes.} To see how this one diagnostic behaves under its own assumptions, we simulated independent samples of 32 replies per side for each of the 48 development prompts. We used the observed cell frequencies or added half a count per cell before normalizing. The modified policy multiplies each probability by the full-credit weight raised to the reward and renormalizes. This calculation followed development and preceded inspection of the trained models.
+
+\tableart{sensitivity}{\textbf{Unobserved cells matter.} Each entry counts directional calls in 2,048 simulated panels per rule. Rescue and Bonus count calls in the predicted direction. Program counts either direction as a false alarm. The largest Monte Carlo standard error for any one rate is 1.11 percentage points.}
+
+Without smoothing, reweighting cannot introduce an absent outcome. All four cells must appear across the two samples for $k$ to vary, so at most seven prompts can contribute. With a weight of four, adding half a count raises detection from 25.8\% to 98.6\% for Rescue and from 1.8\% to 21.2\% for Bonus. Neither scenario estimates the power of the six-group detector or the true distribution after fitting.

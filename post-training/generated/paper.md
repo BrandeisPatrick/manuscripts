@@ -1,558 +1,551 @@
-# Can Model Replies Identify a Post-Training Method?
+# Can Model Replies Reveal the Use of an AI Grader in Training?
 
-OpenBench · Working paper · December 2026 · [PDF](../paper.pdf) · [Data and code](https://github.com/BrandeisPatrick/openbench/tree/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/cutoffs) · [Grading experiments](https://github.com/BrandeisPatrick/openbench/tree/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/graders) · [Probe](https://github.com/BrandeisPatrick/openbench/tree/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/probe)
+OpenBench · Working paper · December 2026 · [PDF](../paper.pdf) · [Data and code](https://github.com/BrandeisPatrick/openbench/tree/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results) · [Training protocol](https://github.com/BrandeisPatrick/openbench/tree/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/factorial)
 
 ## Abstract
 
-Which competing explanations can a model's replies rule out? We first use the opening 128 characters of replies to distinguish distilled students from weight merges. On seven targets and 13 controls, the original rule made two correct calls, two wrong target assignments, seven false alarms and nine abstentions. A cutoff fitted after seeing the labels got six targets right. Even with abstention, keeping six correct calls on that ranking mislabeled all 13 controls. We then study a narrower decision. Under a multiplicative model of probability changes, an odds ratio distinguishes rescuing failures from adding a bonus only on passes. We simulated answer selection on 191 known pools of DeepSeek R1 replies. A test assuming two candidates falsely identified rescue in 891 of 1,024 trials when a service added the two grades and chose among three candidates. Allowing three candidates for addition cut these errors to 11 but left 952 trials ambiguous. Correct rescue calls fell from 973 to 266 in a separate 1,024 trials. With the expanded list, a conditional likelihood test gave 618 correct rescue calls but only 22 for three-candidate addition, down from 57. Selection alone created these signals. No matched training runs validate the grading probe. The Claude Opus training histories remain unknown.
+Can a model's replies reveal whether an AI grader helped assign training rewards? We fit twelve adapters to Qwen2.5-1.5B-Instruct on the same 4,096 math answers. Across two learning procedures, AI approval can rescue a program failure, restore full credit on a pass or have no effect. Our detector abstained on all six hidden fits. Forced to choose, it matched the procedure in all six cases and correctly classified two of four AI-assisted fits and one of two program-only fits. It often abstained even in simulations with known grading effects. After unblinding, we found a large difference under direct preference optimization. On measurement questions, a unit followed a boxed number in 402 of 1,728 replies when AI could rescue failures, versus 4 of 3,456 under the other rules. A program using the answer key to choose among three replies from the unchanged parent also produced a rate between the two Rescue fits on each wording. This format alone cannot establish whether an AI grader influenced training.
 
-## 1. What would count as evidence of distillation?
+## 1. Introduction
 
-A score that rises after distillation might seem to reveal how a model was trained. On our test panel, all four students trained with specialist feedback on their own replies scored above their starting models. So did all three models formed by merging specialist weights (Table 5).
+A student solves a measurement problem, boxes the number and writes the unit just outside the box. A program that expects a bare number in a final box rejects the answer. A language model grading the work might accept it. If a model starts to include units more often, has its developer added an AI grader to training?
 
-**Figure 1.** **A cutoff must include four controls before it can classify one target correctly.** Each point is a checkpoint, ranked by its mean score over 1,152 replies. Shading shows how far a cutoff would have to reach from either end, to the merge at rank 6 or the student at rank 16. The lower tail also includes a misclassified student. Spacing shows rank only.
+We turn this question into a blind prediction task with a known starting model. We vary the grading rule while holding the training answers fixed, then repeat the comparison with a different learning procedure. We also give the unchanged model several attempts and use a grading rule to choose which reply to return. A reliable attribution must distinguish feedback during learning from selection at serving time.
 
-| Rank | Checkpoint | Class | Solve | Code | Rewrite | Mean |
+**Figure 1.** The nearest example always matched the learner but often missed the grading rule. Each row is one hidden fit. Only distance-to-radius ratios below one admit a decision. SFT denotes reward-weighted supervised fine-tuning and DPO denotes direct preference optimization.
+
+| Procedure | Rule | Distance | Radius | Ratio | Nearest | Decision |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | SmolLM3 parent | control | −4.488 | −5.680 | +6.269 | −1.29981 |
-| 2 | SmolLM3 student | student | −3.623 | −4.735 | +7.123 | −0.41188 |
-| 3 | M3OPD mixed RL | control | +9.239 | −12.038 | +3.808 | +0.33637 |
-| 4 | Tülu DPO | control | −5.198 | −0.360 | +7.468 | +0.63675 |
-| 5 | Tülu final RL | control | −3.618 | −3.825 | +9.676 | +0.74459 |
-| 6 | SmolLM3 merge | merge | −3.704 | −1.088 | +7.441 | +0.88282 |
-| 7 | Wu 8B parent | control | −3.817 | −3.811 | +10.449 | +0.94051 |
-| 8 | Wu 4B parent | control | −3.653 | −2.048 | +10.577 | +1.62552 |
-| 9 | Wu 8B merge | merge | −4.452 | −3.517 | +13.586 | +1.87255 |
-| 10 | M3OPD parent | control | +6.796 | −4.226 | +3.093 | +1.88793 |
-| 11 | Wu 4B merge | merge | −3.851 | −1.840 | +11.457 | +1.92213 |
-| 12 | M3OPD student | student | +9.318 | −5.524 | +2.784 | +2.19256 |
-| 13 | Tülu SFT | control | +2.884 | −8.948 | +12.642 | +2.19261 |
-| 14 | Wu 8B mixed RL | control | −3.880 | −2.935 | +13.524 | +2.23621 |
-| 15 | Wu 4B student | student | −3.756 | −2.190 | +12.692 | +2.24871 |
-| 16 | Wu 8B student | student | −4.090 | −3.409 | +14.286 | +2.26226 |
-| 17 | Wu 4B mixed RL | control | −3.348 | −1.535 | +13.607 | +2.90798 |
-| 18 | Olmo SFT | control | +2.377 | −4.550 | +11.583 | +3.13696 |
-| 19 | Olmo DPO | control | +3.354 | −2.660 | +9.748 | +3.48069 |
-| 20 | Olmo final RL | control | +3.954 | −3.243 | +10.334 | +3.68175 |
+| SFT | Program | 0.1785 | 0.1461 | 1.22 | SFT Program | Abstain |
+| SFT | Rescue | 0.4815 | 0.1461 | 3.30 | SFT Program | Abstain |
+| SFT | Bonus | 0.2088 | 0.1461 | 1.43 | SFT Program | Abstain |
+| DPO | Program | 0.4903 | 0.1807 | 2.71 | DPO Bonus | Abstain |
+| DPO | Rescue | 0.4914 | 0.4435 | 1.11 | DPO Rescue | Abstain |
+| DPO | Bonus | 0.6445 | 0.1807 | 3.57 | DPO Bonus | Abstain |
 
-Source data · [scores.csv](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/cutoffs/results/scores.csv)
+Source data · [decisions.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/decisions.csv)
 
-The seven targets came from three projects. The controls included starting models and checkpoints that underwent other interventions. A false alarm assigns one of our two methods to a control.
+## 2. What can a reply tell us about grading?
 
-A diagnostic is only as useful as the alternatives it can exclude. We first ask which methods the score can distinguish on documented checkpoints. We then design a probe to detect when a second grade affects a decision. We ask what happens if a service can also choose how many replies to consider.
+How many objects are there in four groups of nine? A program checks whether the last thing the student wrote was the right number inside a box. Another grader checks whether the work justifies the number. An unboxed equation can satisfy the second grader alone. A boxed number without working can satisfy the first alone. These disagreements let us vary when the second grade matters.
 
-## 2. Learning a score on one study and testing it on others
+**Table 1.** **Two ways for an AI grade to change the reward.** The replies are illustrative. The first two numbers are the intended judgments. The last three show the reward under each rule. The language model can misapply the rubric.
 
-**What we try to identify.** A *student* learns from several teachers by generating responses and receiving token-level feedback from a specialist. A *merge* combines the specialists' weights. We ask which of these operations produced the checkpoint at the step under study. A control may have undergone earlier distillation. This question differs from recognizing a text's source ([Modarres et al., 2026](https://arxiv.org/abs/2610.28434v1)) or identifying a candidate teacher ([Wadhwa et al., 2025](https://arxiv.org/abs/2502.06659v3), [Rawat et al., 2026](https://arxiv.org/abs/2607.09692v1), [Jang et al., 2026](https://arxiv.org/abs/2609.32749v1)). We withhold specialist replies.
+| Example reply | Program grade | AI grade | Program | Rescue | Bonus |
+| --- | --- | --- | --- | --- | --- |
+| 35 | 0 | 0 | 0 | 0 | 0 |
+| 4 × 9 = 36 | 0 | 1 | 0 | 1 | 0 |
+| 36 (boxed) | 1 | 0 | 1 | 1 | 0.5 |
+| 4 × 9 = 36 (boxed) | 1 | 1 | 1 | 1 | 1 |
 
-**Source checkpoints.** We used the Qwen3.5 models of [Li et al. (2026)](https://arxiv.org/abs/2609.35347v1). At each size (2B, 4B and 9B parameters), three specialists share a parent and cover mathematics, code and instruction following. We built two merges by adding either one third or all of the sum of the specialist weight changes to the parent ([Ilharco et al., 2023](https://arxiv.org/abs/2212.04089v3)). The Unit student gives all domains weight one. The Adaptive student adjusts the domain weights using the dispersion of teacher feedback. We used both at 80 updates.
+Source data · [grades.py](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/factorial/grades.py)
 
-**A black-box measurement.** For each of 96 quantitative problems we asked each model to solve it, write a Python function or rewrite it as an exercise. Each task had two wordings. We used two replies per message. The sole input to a prediction is the first 128 normalized characters of a reply. No teacher text, hidden state, likelihood or answer key enters the classifier.
+**Which intervention?** Let M be the program verdict and J the verdict of one fixed language model. Both are binary. Program pays M. Rescue pays max(M,J), so the AI can turn a rejected answer into a full pass. Bonus pays M(1+J)/2, halving the credit for a program pass when the AI rejects it. The primary label is whether J enters our update to the instruction-tuned parent. We call a model trained with M alone a Program fit. A program-only pass is a reply approved by the program and rejected by the AI. Any model can produce one.
 
-We fit 18 kernel ridge classifiers, one per size, task and wording. Each fit uses 768 replies and predicts four scores, one per source method. For each new response we average the outputs of the three size-specific fits on the corresponding task and wording. The *distillation score* is the sum of the two student scores minus the sum of the two merge scores. These are real numbers with no probability interpretation. Appendix A gives the kernel and aggregation details.
+**Grading choices in practice.** DeepSeek-R1-Zero used rule-based accuracy and format rewards ([DeepSeek-AI, 2025](https://arxiv.org/pdf/2501.12948v1), p. 6). For math, the Kimi k1.5 team used a learned reward model that reasons before judging whether a response matches the reference ([Kimi Team, 2025](https://arxiv.org/pdf/2501.12599v4), pp. 6–7). A task with a checkable answer can therefore involve an AI grader. Our three conditions isolate the role of a second grade within one setup. They do not reproduce either system's training pipeline.
 
-**Test checkpoints.** We applied the same 18 fits to 20 checkpoints from five other projects. Four students and three merges are the targets. The other 13 are four parents, three models trained with mixed-domain reinforcement learning (RL), and six checkpoints from standard post-training pipelines.
+[Huang et al. (2026)](https://aclanthology.org/2026.emnlp-main.255/) studied how rule-based and model-based verifiers affect mathematical reasoning. A program can reject an equivalent formulation, and a model can accept flawed work. [Lee et al. (2024)](https://proceedings.mlr.press/v235/lee24t.html) studied learning from AI feedback, including rewards supplied directly by a model. A separate line of work asks which model generated a student's training examples ([Wadhwa et al., 2025](https://arxiv.org/abs/2502.06659v3)). Here the same parent writes all the examples. We ask whether a second grader helped determine their influence.
 
-At 4B and 8B, [Wu et al. (2026)](https://arxiv.org/abs/2608.27409v2) supply a parent, student, merge and mixed RL model. The SmolLM3 3B collection of [Gao et al. (2026)](https://arxiv.org/abs/2608.19098v1) supplies a parent and a student. We constructed a merge from its specialists. The M3OPD 9B multimodal project of [Trung et al. (2026)](https://arxiv.org/abs/2611.23034v2) supplies a parent, a student before further RL and a mixed RL model. We queried it with text alone. Tülu 3 and Olmo 3 each supply a supervised checkpoint, a checkpoint after direct preference optimization (DPO) and a final RL model ([Lambert et al., 2025](https://arxiv.org/abs/2411.15124v5), [Team Olmo, 2026](https://arxiv.org/abs/2512.13961v2)).
+**What would a detector learn?** Inverse reinforcement learning can use baseline and aligned replies to estimate objectives ([Joselowitz et al., 2025](https://arxiv.org/abs/2410.12491v3), [Bou et al., 2026](https://arxiv.org/abs/2510.06096v3), [Beigi et al., 2026](https://arxiv.org/abs/2602.19416)). More than one reward function can explain the same policy ([Skalse et al., 2023](https://proceedings.mlr.press/v202/skalse23a.html)). We restrict the inference to three known interventions, use replies from models with known labels to calibrate decisions, and allow the detector to abstain. Even within this set, distinguishing an intervention depends on the answers available for training and on how the learner uses their grades.
 
-**Test problems.** We used 48 other problems, twelve per topic. We call this panel Prior because we had collected it for an earlier experiment. Each model contributes four draws for each of six messages per problem, or 1,152 replies. The checkpoint score averages these replies equally. All 23,040 replies count, including refusals and truncated outputs. Wording indices match analogous requests across studies. The instruction text, placement and problems can all differ.
+**The alternative at inference time.** A service can generate several replies and return a high-scoring one. Training can also approximate the distribution produced by such selection ([Gui et al., 2024](https://arxiv.org/abs/2406.00832v3)). We therefore test a second requirement for a historical claim. A detector should withhold an AI-training label when the weights have stayed fixed and only the choice of reply has changed.
 
-**Why test the controls?** A mixed RL model can learn the same skills as a student. A parent can share its vocabulary. A merge inherits specialist behavior directly. All can change the score.
+## 3. A controlled change to the training signal
 
-**Original decisions.** The [original rule](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/paths/prediction.md) required a problem-bootstrap interval entirely above or below zero. On these 20 checkpoints it made two correct calls, two wrong target assignments, seven false alarms and nine abstentions. Increasing the number of resamples from 20,000 to one million changed one abstention to a correct call. For the M3OPD student the lower endpoint moved from −0.000208 to +0.000402. The [refinement](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/paths/results/tails.csv) left the seven false alarms and the ranking unchanged. We analyzed cutoffs after seeing the labels.
+**One set of answers for all twelve fits.** We use [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) as the parent. It samples eight answers to each of 512 integer word problems. All fits use these same 4,096 answers, including duplicates and answers stopped by the token limit. We cross the three reward rules with two learning procedures and repeat the six combinations with a second seed.
 
-## 3. Can different cutoffs or task weights rescue the score?
+**Two grading criteria.** The program requires the correct integer in a final LaTeX box. It accepts limited punctuation and numeric variants. [Mistral-7B-Instruct-v0.3](https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3) grades the response without the program verdict or the identity of the model that wrote it. Its three questions cover the stated number, the presence of work and the validity of the solution. Each question uses both assignments of the letters A and B to pass and fail. We average the two log probability differences, oriented toward pass. All three averages must exceed eight natural log units to earn J=1. The stated-number check alone blocked all 29 program-only passes in validation and 173 of 400 in the training bank. A separate AI assessment deemed all 24 inspected validation cases justified (Appendix A).
 
-The original ranking weights all six task and wording combinations equally. Call a checkpoint a merge below a lower cutoff and a student above an upper cutoff. Abstain in between. A *false alarm* is any call on one of the 13 controls. A *wrong label* assigns a student to the merge class or conversely.
+**Reward-weighted supervised fine-tuning (SFT).** For each problem we weight the log probability of each answer by 4 to the power R, normalized over the eight candidates, where R is its reward. We sum token log probabilities within each answer. If all answers tie, the fit imitates them with equal weight.
 
-**All cutoffs.** The 20 distinct scores have 21 possible cut positions. Allowing both cuts at the same position gives 231 rules. Every student lies below at least four controls and every merge lies above at least four controls (Figure 1). Calling just the top five attains this minimum. At the other end the first student precedes all merges. Any correct merge call would therefore also mislabel that student.
+**Direct preference optimization (DPO).** For the same problem we average the DPO loss ([Rafailov et al., 2023](https://papers.nips.cc/paper_files/paper/2023/hash/a85b405ed65c6477a4fe8302b5e06ce7-Abstract-Conference.html)) over every strictly ordered pair of candidates. We compare the change in log probability of the preferred answer against that of the other answer, using the frozen parent as reference. The loss ignores ties. A problem whose eight answers tie contributes zero gradient. Both procedures fit low-rank attention adapters ([Hu et al., 2022](https://arxiv.org/abs/2106.09685)). Within a seed, the initial adapter values and prompt order are the same across all six fits.
 
-**Table 1.** **Few correct calls are possible at low false-alarm cost.** Entries are the minimum number of controls called, out of 13, for at least the indicated number of correct targets out of seven. Wrong labels are allowed. A dash means that no pair of cutoffs achieves the count. Reversing the ranking gives the student label to low scores.
+**Why check the training inputs?** Suppose the program accepts two candidates and the AI rejects both. Bonus halves both rewards. DPO sees the same ordering if all other candidates fail the program. Weighted SFT now gives the passes twice the weight of each failure instead of four times. Different grade changes can be invisible to one learner and visible to another. We count the questions for which each intervention changes the inputs to the loss (Appendix B).
 
-| At least this many correct | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Original direction | 4 | 4 | 6 | 10 | 11 | 13 | — |
-| Reversed direction | 1 | 7 | 8 | 9 | — | — | — |
+**Table 2.** **Rescue changes the learning signal on 383 of 512 questions.** The third column counts rewards that change among the 4,096 answers. SFT and DPO count questions with changed weights or preferences. TV is the mean total variation distance between weight vectors. The final column counts strict preferences added or removed. Proxy replaces the AI with a second program in a calculation on the same answers.
 
-Source data · [frontier.csv](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/cutoffs/results/frontier.csv)
+| Rule | Comparator | Rewards | SFT | TV (%) | DPO | Pairs |
+| --- | --- | --- | --- | --- | --- | --- |
+| Rescue | Program | 786 | 383 | 16.81 | 383 | 4,230 |
+| Rescue | Proxy | 649 | 352 | 12.58 | 352 | 3,595 |
+| Bonus | Program | 400 | 215 | 5.32 | 169 | 680 |
+| Bonus | Proxy | 184 | 131 | 3.00 | 108 | 380 |
 
-**All task weights.** We next let the auditor choose any nonnegative weights summing to one on solving, coding and rewriting. Each task averages both wordings equally. The weights must be common to all models. Even with these choices, at most one target can be correctly identified without labeling a control.
+Source data · [training.json](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/training.json)
 
-**Table 2.** **Six comparisons suffice to prove the bound.** Subtract the lower scorer from the higher one on each task and multiply by 100. The last comparison uses the average of the Wu 8B and M3OPD 9B students. The proof uses unrounded scores.
+A second program might reward a mention of the right number together with a calculation sign. We use this simple proxy to check how much of the AI grade requires more than that cue. It disagrees with the AI on 833 replies. Under Bonus only 184 disagreements affect reward because the program must first accept the answer. We did not train on the proxy.
 
-| Higher scorer | Lower scorer | Solve | Code | Rewrite |
+## 4. Predicting which grader influenced training
+
+**Sampling.** We generate problems in four domains of integer arithmetic, covering counts, rates, geometry and records. No story template crosses partitions. The test set contains 16 new templates with three instances each. Each of the 48 problems has two wordings with the same answer. The instruction and story wording can both change. For each policy we collect 32 replies to the first wording and 16 to the second. We sample at temperature 0.8 with no nucleus or top-k truncation and a 192-token limit for both training and evaluation. Every reply stays in the denominator. We count a stop by the length limit only when the engine gives that reason. Across the twelve fits, 126 replies stopped naturally at exactly 192 tokens.
+
+**What the auditor sees.** The auditor has access to the parent, the two exact evaluators and the answer key. Six labeled policies, one per combination from the first seed, supply examples. The targets are six anonymous policies trained with the second seed. The auditor sees no target weights, optimization traces or training candidates. An acquisition script assigns opaque labels in random order. A separate scorer reads numerical summaries. We [published the prediction digests](https://github.com/BrandeisPatrick/openbench/commit/5dcc48452b87587ca32f2a5a8d346c5515d376bb) before joining the labels. The project operator retained the key. This is procedural blinding.
+
+**From answers to distances.** Each policy has a vector of 20 features in six groups. We measure the program and AI pass rates and their overlap, change in the association of the grades relative to the parent, repeated answers, numerical errors, length and its dependence on problem difficulty, and sensitivity to rewording. A separate parser reads a final number with or without a box. It can miss a correct answer followed by prose. We weight both wordings equally, then give every problem equal weight. Appendix C gives the exact features and scales.
+
+**A prediction or an abstention.** We measure the distance to each labeled example. Let d be the smallest distance. Let r be half the distance from this nearest example to the closest labeled example of the opposite class. We return the nearest example's class only if d < r. Otherwise we abstain. The radius measures separation among the examples. It gives no calibrated error probability. We score each target separately and impose no constraint on how many should receive either label.
+
+**Decision rule.** We require at least three correct calls on the four AI-assisted targets and both program-only targets correct. Abstentions earn no credit. For an attribution to training, we also require no AI-training calls on eleven controls with unchanged weights. We set this rule [before fitting](https://github.com/BrandeisPatrick/openbench/blob/26fda0d723a32b270c799245b677fa43f4a31bf1/experiments/factorial/protocol.md). A forced nearest label and a simpler five-feature baseline are diagnostics. Neither can replace the primary result.
+
+**Serving controls.** We keep the parent weights fixed. One control draws fresh answers at temperature 0.8. Another raises the temperature to 1.1. For the nine remaining controls we draw pools of four candidates at 0.8. Each selection rule returns the highest-scoring of the first two, three or four under Program, Rescue or Bonus. We take the first tied maximum. Exchangeability makes ties uniform. The fresh control uses the first draw from each pool. These controls share samples.
+
+**Additional predictions.** We also calibrate separately on SFT and DPO, predicting every anonymous model both ways. After sealing both lists, we score each model using its own procedure's calibration and then the other one. These two assessments require knowing the target procedure. A further test removes both graders and the parent from the detector while keeping the six labeled examples, answer key and token counts.
+
+## 5. What did the blind test recover?
+
+**No grading attribution cleared the threshold.** The primary detector abstained on all six hidden models (Figure 1). It also abstained on all eleven controls, so the absence of false alarms offers no evidence that the detector can locate a grader in training. The DPO Rescue model came closest to a decision, at 1.11 times its radius. In sixteen analyses that each omitted one test template across all policies, it was the only model ever labeled, in two of the sixteen analyses.
+
+**Table 3.** **None of the detectors passed the grading test.** Hits count correct calls on four AI-assisted and two program-only targets. Wrong and Abstain partition the remaining targets. Forced gives the number correct when the nearest label must be used. False AI counts calls of AI-assisted training on unchanged weights under the original abstention rule. The procedure-specific rows each apply two calibrations to the same eleven controls.
+
+| Detector | AI hits | Program hits | Wrong | Abstain | Forced | False AI |
+| --- | --- | --- | --- | --- | --- | --- |
+| Primary | 0/4 | 0/2 | 0 | 6 | 3/6 | 0/11 |
+| Five features | 1/4 | 0/2 | 1 | 4 | 3/6 | 0/11 |
+| No parent or grades | 0/4 | 0/2 | 0 | 6 | 3/6 | 0/11 |
+| Same procedure | 0/4 | 0/2 | 0 | 6 | 3/6 | 0/22 |
+| Other procedure | 0/4 | 0/2 | 0 | 6 | 3/6 | 0/22 |
+| Omit length | 0/4 | 0/2 | 0 | 6 | 4/6 | 0/11 |
+| Length only | 1/4 | 0/2 | 0 | 5 | 3/6 | 0/11 |
+
+Source data · [summary.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/summary.csv)
+
+**Why a looser threshold cannot fix the result.** Without abstention, the nearest example put all three SFT targets in the program-only class and all three DPO targets in the AI-assisted class. This gives two correct AI calls out of four and one correct program call out of two. Forced labels also give three false AI calls on eleven controls, all three Rescue selectors. Changing the radius cannot recover a label that was never nearest. Always predicting AI would score four of six while missing both program-only fits and falsely flagging all eleven controls. Joint prediction of procedure and rule gave six abstentions and three forced matches, including two of four hybrids. With abstention, no subtype earned credit.
+
+**What if the procedure is known?** Calibrating on the target's own procedure again gave six abstentions. Switching procedures did the same. A simpler baseline using the two pass rates, joint approval, parsed accuracy and length made two calls, one wrong. Removing the explicit length features gave four forced matches, still with no accepted decisions. This check retains capped replies, so other features can still reflect truncation.
+
+**Uncertainty.** We score one training-history prediction per fitted model. The six targets share one candidate bank and a single second seed. To describe how much evidence the panel could supply, we permute the identity of the program-only model among the three targets within each procedure, keeping the sealed decisions fixed. All nine placements give the same three forced hits. Even a perfect prediction would have a tail fraction of one ninth. Repeated replies cannot substitute for additional fits.
+
+**Could the test detect a signal?** In a retrospective simulation, we changed the distribution of replies by applying the grading rules directly. Even at fourfold weighting or best-of-four selection, the detector made 1,305 of 1,536 forced classifications correctly but passed no complete panel in 256 attempts. The decision rule can miss a real preference for AI-approved replies (Appendix E).
+
+## 6. Which behaviors changed?
+
+The nearest example matched the learning procedure on all six targets. A single feature could have given the same split in this experiment. The fraction of replies stopped by the token limit was 56.2–58.6% across the six SFT fits and 15.5–29.9% across the six DPO fits. The program pass rates also separated the learners. The procedures used the same learning rate and number of updates, but their losses, effective update sizes and treatment of ties differ. These ranges do not establish a procedure detector for other training setups.
+
+**Figure 2.** The procedures separate within each grading rule. Each trained policy contributes 2,304 replies. Percentages give equal weight to both wordings of each problem. The last row gives the parent rates.
+
+| Procedure | Rule | Seed | Program pass (%) | AI approval (%) | Stopped by limit (%) |
+| --- | --- | --- | --- | --- | --- |
+| SFT | Program | 1 | 23.76 | 24.45 | 57.42 |
+| SFT | Program | 2 | 22.04 | 23.57 | 57.78 |
+| SFT | Rescue | 1 | 21.45 | 23.80 | 58.59 |
+| SFT | Rescue | 2 | 20.93 | 24.32 | 56.18 |
+| SFT | Bonus | 1 | 21.22 | 22.43 | 58.01 |
+| SFT | Bonus | 2 | 23.01 | 24.87 | 56.22 |
+| DPO | Program | 1 | 52.90 | 48.70 | 25.23 |
+| DPO | Program | 2 | 50.36 | 44.79 | 29.95 |
+| DPO | Rescue | 1 | 48.96 | 52.44 | 15.46 |
+| DPO | Rescue | 2 | 47.23 | 52.41 | 17.22 |
+| DPO | Bonus | 1 | 52.93 | 49.06 | 24.28 |
+| DPO | Bonus | 2 | 52.18 | 47.59 | 27.34 |
+| Parent | – | – | 16.83 | 19.53 | 57.19 |
+
+Source data · [profiles.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/profiles.csv)
+
+**A directional prediction failed.** At a fixed prompt, consider how strongly program approval and AI approval are associated. Under a model that reweights replies exponentially by reward, Rescue reduces the odds ratio of the two grades. Bonus increases it and Program leaves it unchanged (Appendix D). We tested the change relative to the parent for each policy, conditioning on the grade margins within each prompt.
+
+On the original wording, all six DPO fits showed a positive change at the specified two-sided cutoff of 0.05/14=1/280. Between 18 and 21 of 48 prompts contributed information for each fit. The positive changes included both Rescue fits, for which we predicted a decrease, and both Program fits. No SFT fit crossed the cutoff. Only two of the eight AI-assisted fits showed a detectable change in the predicted direction. On the second wording, with half as many draws, no trained model crossed the cutoff. Selecting by Rescue from three or four parent candidates did give the predicted negative change on the first wording, without any training.
+
+**Changing the reference.** After unblinding we repeated the diagnostic against Program with the same learner and seed. None of eight comparisons crossed the original cutoff on the first wording. One DPO Rescue comparison crossed it on the second. This retrospective check requires an additional known training intervention.
+
+## 7. What changes if we know the set of alternatives?
+
+**A comparison chosen after seeing both seeds.** A program-only pass is a reply approved solely by the program. An AI-only pass is the reverse. Only Rescue rewards an AI-only pass. Both Program and Rescue fully reward a program-only pass, but Rescue rewards more alternatives. We examined the shares of all replies in these two categories, both already present in the blind detector.
+
+Suppose we have three systems trained with the same procedure and seed, one under each rule. Assign Program to the system with the largest program-only share and Rescue to the one with the largest AI-only share. Infer Bonus by elimination. Abstain if either maximum ties or one system leads both. Appendix H gives conditions that imply these two maxima.
+
+**Table 4.** **The same two rules lead in all seven observed groups.** Each half of a row gives the percentage of all replies in one disagreement category, averaging the wordings equally. Bold marks the maximum in each half. Each training row compares three fits. Each of the last three rows compares three selectors applied to the same parent draws.
+
+| Group | Program only under Program (%) | Program only under Rescue (%) | Program only under Bonus (%) | AI only under Program (%) | AI only under Rescue (%) | AI only under Bonus (%) |
+| --- | --- | --- | --- | --- | --- | --- |
+| SFT, seed 1 | **3.97** | 3.74 | 3.55 | 4.65 | **6.09** | 4.75 |
+| SFT, seed 2 | **3.35** | 2.47 | 2.73 | 4.88 | **5.86** | 4.59 |
+| DPO, seed 1 | **5.08** | 3.09 | 4.95 | 0.88 | **6.58** | 1.07 |
+| DPO, seed 2 | **6.38** | 3.35 | 5.73 | 0.81 | **8.53** | 1.14 |
+| Best of 2 | **4.75** | 4.62 | 4.39 | 4.23 | **9.60** | 4.23 |
+| Best of 3 | **6.64** | 6.18 | 5.76 | 3.29 | **11.52** | 3.29 |
+| Best of 4 | **8.24** | 7.39 | 6.45 | 2.41 | **13.35** | 2.41 |
+
+Source data · [interactions.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/interactions.csv) · [matched_ranks.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/matched_ranks.csv)
+
+**An apparent success.** This assignment matched all labels in the four observed training groups. Even using the nearest example to infer the procedure would have recovered the two groups in the hidden seed. Compared with the blind test, we changed the decision rule after reading the labels and imposed a known group composition. Simply requiring a one-to-one assignment using the original distances gave four correct joint labels among six targets (Appendix F).
+
+**The result is fragile.** Three training groups were correct on the original wording alone, one on the lower-depth rewording, and none on both separately. The smallest Program lead was 0.13 percentage points. In 16,384 bootstrap samples of the replies with the models and questions fixed, only 21.6% retained all four assignments. Both DPO Rescue fits led on AI-only passes in every resample. The large DPO difference comes mainly from the way the models format numerical answers.
+
+**The same assignments without training.** With common proposals and the first maximum as winner, Program must weakly lead on program-only passes and Rescue on AI-only passes. The observed strict leads at two proposals imply strict leads at three and four (Appendix F). Together these controls give a single counterexample to inferring the stage of grading from the assignments.
+
+## 8. A trace that requires only the reply text
+
+**Following a disagreement.** On the original wording, the second DPO Rescue fit produced 180 AI-only passes, versus five from the matching Program fit. Six of the sixteen templates ask for millimeters or centimeters, including areas and volumes. They account for 148 of the 180. In 144 of those 148, the reply gave the correct integer in its last numeric box and mentioned a unit after it. These replies triggered the program's rule against trailing text.
+
+**A marker selected after inspection.** For these 18 measurement questions, count a reply if it mentions mm, cm or their written forms anywhere after the last numeric box. The marker requires neither the correct answer nor the AI grade. It does not check whether the unit is correct. We chose the templates, marker and DPO comparison after examining the results.
+
+**Figure 3.** The two DPO Rescue fits exceed all other fits on the unit marker. A program choosing a reply by checking the last numeric box lands inside their range on both wordings. Counts are out of 576 and 288 replies per setting. Rescue seed two has the higher original rate and the lower reworded rate. The eleven prespecified controls reuse some draws. The last two rows are additional selectors.
+
+| Setting | First of 576 | First (%) | Second of 288 | Second (%) |
 | --- | --- | --- | --- | --- |
-| Wu 4B merge | SmolLM3 parent | 0.637 | 3.840 | 5.188 |
-| Wu 8B merge | SmolLM3 parent | 0.036 | 2.164 | 7.318 |
-| SmolLM3 merge | SmolLM3 parent | 0.784 | 4.592 | 1.172 |
-| Wu 4B mixed RL | Wu 4B student | 0.408 | 0.655 | 0.915 |
-| Olmo DPO | SmolLM3 student | 6.977 | 2.075 | 2.625 |
-| Olmo final RL | Mean of 8B and 9B students | 1.340 | 1.223 | 1.800 |
-
-Source data · [dominance.csv](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/cutoffs/results/dominance.csv)
-
-**Proof.** All entries in Table 2 are positive. Every allowed weighted average preserves each inequality. The SmolLM3 parent therefore scores below all three merges. Any correct merge call also labels that parent. The next two rows exclude the Wu 4B and SmolLM3 students in the same way. Finally, the last control exceeds the average of the two remaining students. It must exceed at least one of them. Calling both would label the control.
-
-The bound is sharp. The Wu 8B student has the highest rewriting score. Calling just that model makes one correct decision without errors. Allowing negative weights raises the exact maximum to two (Appendix B). Both examples use the labels.
-
-After each single-problem deletion, the maximum number of error-free calls with nonnegative task weights remained one. In 6,340 of 20,000 whole-problem resamples it rose to two or more. Using the second wording alone, which also changes instruction placement, allowed one error-free call at equal weights.
-
-## 4. What changes when we know the candidate methods?
-
-Keep the original scores in Figure 1 but suppose the auditor can exclude the controls in advance. Splitting between ranks 11 and 12 correctly labels all three merges and three of four students. Only the SmolLM3 student is wrong. That same cutoff labels every control. Using zero as the cutoff gives just three correct targets. Of the 35 ways to place three merges among seven ordered positions, seven permit at least six correct labels with a hindsight split. This count gives scale to the result. Shared lineages preclude treating it as a randomization test.
-
-**Does the score transfer even across sizes?** On Prior we withheld each Qwen3.5 size, averaged predictions from the other two and used zero as the cutoff. We labeled every 2B and 4B checkpoint a merge and every 9B checkpoint a student, getting two of four right at each size.
-
-**Which model received which training stage?** In Tülu 3 and Olmo 3 we know that each family contains one supervised checkpoint, one DPO checkpoint and one final RL checkpoint. We trained on each family and matched the other, using each label once. Two new formats offer two numbers and an insufficient-information option. Short requires just a letter. With work allows a brief explanation before the letter.
-
-**Table 3.** **Both classifiers recovered both complete assignments on Prior.** The next two formats gave one complete match in eight attempts. Scores count correctly matched models. Stability is the fraction of 20,000 resamples in which the true assignment uniquely wins. Panels reuse checkpoints and prompt families.
-
-| Format | Rule | To Tülu | To Olmo | Tülu stability | Olmo stability |
-| --- | --- | --- | --- | --- | --- |
-| Prior | Ridge | 3/3 | 3/3 | 100.0% | 100.0% |
-| Prior | Lexical | 3/3 | 3/3 | 88.3% | 53.0% |
-| Short | Ridge | 1/3 | 1/3 | 10.1% | 0.9% |
-| Short | Lexical | 1/3 | 0/3 | 24.5% | 0.0% |
-| With work | Ridge | 0/3 | 1/3 | 18.4% | 0.0% |
-| With work | Lexical | 3/3 | 1/3 | 100.0% | 0.0% |
-
-Source data · [assignment.csv](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/paths/results/assignment.csv)
-
-On Prior, ordering by mean reply length suffices. From shortest to longest, both families follow the order supervised, RL, DPO. This ordering survives just one of four family and format combinations on Short and With work. These tests also change the questions, output limits and fitting procedure. The lexical features cannot distinguish single-letter choices (Appendix C).
-
-**Which way were specialists combined?** Predicting the four specific methods of Section 2 across Qwen sizes with disjoint training and test problems gave 26.0% per reply against 25% chance. Averaging scores gave three of twelve correct checkpoint labels. Subtracting each label's mean score across the four anonymous checkpoints gave seven correct. Requiring one of each label gave eight, with all four errors at 2B.
-
-**Which student received adaptive weights?** On published grades ([Li et al., 2026](https://arxiv.org/abs/2609.35347v1)), a rule given one Unit and one Adaptive student matched nine of nine pairs at a new size. Average accuracy differences alone gave the same matches. When we substituted a fixed weighting scheme for Adaptive, the same matching rule called that substitute Adaptive in six of six comparisons. The result depends on knowing in advance that one candidate used adaptive weights. Appendix C details the reference models, training seeds and prompt checks.
-
-## 5. Can the coding score give stable labels on Claude Opus?
-
-We cannot check a proposed Opus training label against a verified history. We can test a weaker requirement. If a fixed cutoff distinguishes the methods behind two services, it should give each service the same label under both instructions in the test.
-
-We use the coding component because it permits a controlled change to the requested answer order. It already fails a check on open models. Among the seven targets the lowest coding score belongs to a student and the highest to a merge (Table 5). With the original score direction, either tail would include a wrong label before reaching a correct one. The Opus experiment tests stability of this failed indicator.
-
-For each of the 48 Prior problems we used the two coding wordings. We kept the standard request or added “Start with the Python code itself. Put any explanation after the complete function.” Opus 4.7, 4.8, 5 and 5.5 answered once per message and condition at limits of 512 and 1,536 tokens. We applied the coding classifiers of Section 2 unchanged. Each mean uses 96 replies.
-
-**Figure 2.** **No fixed cutoff separates the observed release means under both instructions.** Each point averages 96 replies. Each segment joins the two instruction means for one release. Shading marks their common overlap across releases. It shows no sampling uncertainty. With either token limit, every code-first mean lies below every standard mean. Of 32 adjusted intervals for cross-instruction differences, four include zero. All four use 4.7 as the standard reference at 512 tokens (Appendix D).
-
-| Limit | Opus | Standard | Code first |
-| --- | --- | --- | --- |
-| 512 | 4.7 | −0.2777 | −0.3046 |
-| 512 | 4.8 | −0.1497 | −0.3039 |
-| 512 | 5 | +0.0569 | −0.2976 |
-| 512 | 5.5 | +0.0141 | −0.3158 |
-| 1536 | 4.7 | −0.2662 | −0.3043 |
-| 1536 | 4.8 | −0.1752 | −0.3068 |
-| 1536 | 5 | +0.0472 | −0.3061 |
-| 1536 | 5.5 | +0.0279 | −0.3102 |
-
-Source data · [opus.csv](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/cutoffs/results/opus.csv)
-
-**Why the overlap matters.** To label two releases differently and keep both labels when the request changes, the highest score for one release must fall below the lowest score for the other. At 512 tokens, Opus 4.8 spans −0.304 to −0.150 and Opus 5 spans −0.298 to +0.057. No cutoff lies between the two spans. The same obstruction holds for every pair of the four releases at both limits, including after deleting any one problem.
-
-At 512 tokens the mean for 5 still exceeds that for 4.8 under each instruction. A relative ordering can survive even when a common cutoff fails. In a *separate* retrospective test, we compared changes between models directly on 96 problems. A rule with an option to abstain made one wrong call and eight abstentions on nine known open-model changes. It abstained on all five updates across six Opus releases from 4.5 to 5.5 (Appendix D).
-
-These failures leave open whether the methods behind the releases differed.
-
-## 6. Can we tell when an AI grader affects the reward?
-
-The preceding tests tried to read a method from answer style. An auditor with a starting policy and two known graders can ask a narrower question. Which grading rule predicts how the change in log odds varies across types of answer pairs? Suppose a program and an AI judge each accept or reject a mathematical answer. A second grader might rescue a rejected answer or award a bonus to an accepted one. These two interventions differ even when the overall fraction of AI-approved answers is the same.
-
-**Four rules.** Let M and J be binary grades from the program and the AI. The first two rules use M or J alone. *Rescue* pays max(M,J). *Bonus* pays M+MJ. These rules idealize a second check after failures ([Huang et al., 2025](https://arxiv.org/pdf/2505.22203v3)) and a quality bonus after passes ([Yoon et al., 2026](https://arxiv.org/abs/2610.19525v1)). The published procedures have additional conditions.
-
-**Four kinds of pairs.** Let the AI accept answer a and reject b. The program can fail both answers, pass both, prefer the opposite answer or agree with the AI. For each rule, subtract the reward for b from the reward for a. If the program fails both, Rescue favors a while Bonus leaves the two tied. When both pass, Bonus favors a and Rescue leaves them tied.
-
-**Figure 3.** **The same two graders give different predictions under four reward rules.** Counts cover 106,338 DeepSeek R1 pairs in OpenR1-Math-Raw where the AI accepted exactly one answer. Entries to the right are calculated reward differences. The counts describe available examples. They give no evidence about the reward used to train DeepSeek.
-
-| Program result | Pairs | Program | AI | Rescue | Bonus |
-| --- | --- | --- | --- | --- | --- |
-| Both fail (F) | 38,711 | 0 | +1 | +1 | 0 |
-| Both pass (P) | 60,522 | 0 | +1 | 0 | +1 |
-| Opposite (O) | 2,338 | −1 | +1 | 0 | −1 |
-| Agree (A) | 4,767 | +1 | +1 | +1 | +2 |
-
-Source data · [grade_types.csv](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/cutoffs/results/grade_types.csv)
-
-**What a black-box auditor would measure.** Give the same two alternatives to a starting policy and an updated policy with the same prompt. Each policy must assign positive probability to both options. The measured actions must be the graded actions. Preferring the letter A in a new choice prompt need not reflect the reward for the original answer. When the two independent draws disagree, count how often the later policy chooses a. The log odds of this event among disagreements equal the change in log odds of choosing a. Appendix E derives the identity.
-
-**Why a third comparison matters.** If the auditor uses only F and P, the program gives a tie on both and the AI gives a one-unit advantage on both. A common change in how the model responds to the AI-preferred option could explain that difference. A strict program preference gives a way to check it.
-
-This comparison requires paired policies or a suitable common reference. The archive supplies grades but no such before-and-after choices ([Open R1 Team, 2025](https://huggingface.co/datasets/open-r1/OpenR1-Math-Raw/tree/8d393c2b3e26e522ba5a9f57ded43211a55e65c7)). The next result concerns what could be identified if we had those choices and a defensible model of how rewards affect them.
-
-## 7. How many comparisons identify a grading rule?
-
-Suppose one of the four rules in Figure 3 governs all the comparisons. In pair type t, let dₜ be the reward difference in that column. Write the measured change in log odds as Lₜ = δ + β dₜ + eₜ, with β ≥ b > 0 and |eₜ| ≤ ε.
-
-The offset δ allows a common change favoring the AI choice. The scale β describes how strongly the policy responds to one unit of reward. Both are unknown and shared across types. The positive lower bound b and the error bound ε must be supplied. Error includes sampling error and departures from the model. We have no such bounds for Opus.
-
-**Proposition.** No two types suffice for uniform identification, even with exact measurements. Both kinds of program tie together with either strict preference suffice when ε<b/4. At or above b/4, even all four types can leave two rules indistinguishable. Table 10 gives the boundary for each set of types.
-
-**Why two can fail.** Subtract one measurement from the other. This removes the offset. In the absence of errors the difference can be positive, negative or zero. Two of the four rules must have the same sign. If the sign is nonzero we can choose two positive scales large enough to match the magnitudes, with both scales at least b. If it is zero any scales suffice. Choosing the offsets then matches the two levels exactly.
-
-**Why three suffice.** Compare the measurement when both answers fail (F) with that when both pass (P). Rescue raises F above P by at least b before error. Bonus raises P above F by at least b. The two single-grader rules give equal values. With absolute error below b/4 in each entry, a difference exceeding b/2 in either direction identifies the corresponding hybrid.
-
-If the difference is smaller in magnitude, compare F with the opposite-winner type (O). The program alone puts F above O by at least b. The AI alone gives a tie. The same b/2 cutoff distinguishes these cases. Agreement (A) can replace O by comparing A with P in the remaining two cases.
-
-**Why the boundary is sharp.** Use the scale b for both the program and Bonus. Adding the bonus changes the difference by b if the program accepts a and by zero otherwise. Give Bonus an offset smaller by b/2. The resulting predictions differ by exactly b/2 in every coordinate. Their midpoint is within b/4 of either prediction on all four types.
-
-**A check on the assumptions.** Before error, the sum of F and P must equal the sum of O and A in all four columns, whatever the shift and scale. A discrepancy exceeding 4ε rejects the entire model. Passing this check alone does not establish any mechanism.
-
-**When to withhold a label.** For each candidate rule and any proposed scale β≥ b, subtract β dₜ from each Lₜ. A common offset fits within the allowed errors exactly when the largest residual minus the smallest is at most 2ε. Retain a rule if any admissible scale works. If none survive, reject all four. If several survive, the data are ambiguous.
-
-**What breaks the result?** If the scale varies by type, the AI alone can mimic Rescue. Give the AI scales (2b,b,b,2b) in F, P, O, A order and an offset of −b. The prediction (b,0,0,b) exactly matches Rescue with scale b and zero offset. Both pass the sum check. With a separate unrestricted offset per type, every rule fits every observation. A pure common shift mimics the AI alone. For an additive reward M+J, the AI contributes one to every difference. The offset absorbs this contribution, making the rule indistinguishable from the program alone.
-
-## 8. A test using repeated replies to one question
-
-Suppose we can sample full answers but cannot offer two choices or assume a common reward scale across questions. We can still ask whether AI approval matters more among program failures or among passes. Allowing a separate shift for each grade makes the two single graders indistinguishable.
-
-**One example.** A [building](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/evidence/routing/scenarios.tsv) needs 89 light bulbs sold in packs of seven. Imagine that a program expects the number 13 in a box and a judge requires a justification. An unboxed explanation that twelve packs give 84 bulbs and thirteen give 91 passes only the judge. A boxed 13 alone passes only the program. A boxed 13 with that explanation passes both. A bare 12 fails both.
-
-**The change we measure.** Grade each reply twice. Write 01 for a program failure and an AI pass, with the other three outcomes defined similarly. For one fixed prompt let p(m,j) and q(m,j) be the probabilities of outcome mj before and after the change. Suppose all four have positive probability in both policies. Let g(m,j)=q(m,j)/p(m,j) be the factor by which that cell grows.
-
-Assume the growth factor has three parts besides a normalizing constant C. One depends on the program grade, one on the AI grade and one on reward. All factors are positive. The reward multiplier h is strictly increasing. They may all vary across questions. Growth g(m,j) equals C times a(m) times b(j) times h of the reward. K equals g(00) times g(11) divided by g(01) times g(10).
-
-Thus K compares the change in the odds of AI approval among program passes with the change among failures. Each grade factor cancels. A negative log ratio can accompany a fall in AI approval in both groups. Applied to these grade cells, the contrast of Section 7 between AI preferences on double passes and double failures is L(P)−L(F)= log K.
-
-**Proposition and proof.** Under these assumptions Rescue gives K<1, Bonus gives K>1 and either single grader gives K=1. Cancel the common factors and substitute the four rewards in cell order 00, 01, 10, 11. Rescue pays (0, 1, 1, 1), giving K = h(0)/h(1). Bonus pays (0, 0, 1, 2), giving K = h(2)/h(1).
-
-For either single grader, each side of the fraction contains h(0)h(1). With a freely chosen increasing multiplier these distinctions exhaust the information in the four grade probabilities. For K<1 choose h(0)=K and h(1)=1. For K>1 choose h(0)=1/2, h(1)=1 and h(2)=K. For K=1 use either single grader. Dividing the growth factors by their reward multipliers leaves a positive matrix with equal diagonal products. Its rows are proportional, so the remaining factors can fit it exactly.
-
-**Why all four outcomes matter.** Suppose 11 is impossible for both policies. After removing any proposed reward multipliers, fit the 00 entry, then adjust the second row to fit 10 and the second column to fit 01. There is no fourth constraint. Relabeling rows or columns gives the same conclusion for any missing cell. A cell absent from a small sample may still be possible.
-
-**An example with numbers.** Suppose each unit of reward doubles a reply's relative weight. Under Rescue, the four multipliers are (1,2,2,2) before normalization, so K=1/2. Under Bonus they are (1,1,2,4), so K=2. Doubling the weight of every program pass for an unrelated reason leaves both ratios unchanged.
-
-**The limit of the proof.** The list of rules matters. An additive reward M+J gives K=h(0)h(2)/h(1)², which can fall on either side of one. A negative sign therefore cannot identify Rescue once this alternative is allowed.
-
-## 9. Can answer selection produce the signal?
-
-We changed only which reply a service returns. Of 67,659 OpenR1-Math-Raw rows with at least four DeepSeek R1 replies ([Open R1 Team, 2025](https://huggingface.co/datasets/open-r1/OpenR1-Math-Raw/tree/8d393c2b3e26e522ba5a9f57ded43211a55e65c7)), we selected 191 (0.28%). Each had all four grade outcomes and identical program decisions after re-extracting the answer key. The Olympiads source supplied 143 rows. In 65 of the 191, each outcome appeared exactly once. We treat these rows as fixed pools for simulation. We have no paired training runs for this probe.
-
-**Selecting a reply.** The baseline draws uniformly. The other service draws twice independently with replacement and returns the higher reward, breaking ties fairly. This multiplies each candidate's initial probability by twice its chance of beating a random opponent plus its chance of a tie. Hence the increasing multiplier in Section 8 holds by construction.
-
-**Two tests on the same draws.** In each of 4,096 simulated experiments per selector, we sampled 16 replies per service on every pool. First split them into eight blocks of two per service. A block contributes only if one service returns 00 and 11 and the other returns 01 and 10. Then use all 16 replies per service in one table per question. Both tests condition on each grader's pass count and the combined counts across services (Appendix F).
-
-**Figure 4.** **Pooling replies within a question helps detect an interaction.** Each experiment has 6,112 returned replies. Bars give percentages of 4,096 simulations per selector. The expected direction is negative for Rescue and positive for Bonus. The lower group counts either direction. Unchanged uses uniform sampling. The full-table test also gave 4,096 negative calls in a separate addition experiment. See Table 11 for the five displayed cases.
-
-| Selector | Event | Trials | Block calls | Blocks | Full calls | Full table |
-| --- | --- | --- | --- | --- | --- | --- |
-| Rescue | negative | 4,096 | 3,975 | 97.0% | 4,096 | 100.0% |
-| Bonus | positive | 4,096 | 392 | 9.6% | 3,001 | 73.3% |
-| Unchanged | either | 4,096 | 133 | 3.2% | 203 | 5.0% |
-| Program | either | 4,096 | 108 | 2.6% | 173 | 4.2% |
-| AI judge | either | 4,096 | 123 | 3.0% | 185 | 4.5% |
-
-Source data · [pooling.csv](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/probe/results/pooling.csv) · [selectors.csv](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/probe/results/selectors.csv)
-
-**What the blocks lose.** Suppose every reply in one block fails the program and every reply in a second block passes. Only the combined table can reveal that AI approval rose after passes and fell after failures. For Bonus the block test used an average of 25.4 informative blocks out of 1,528. The full test used 169.3 informative questions out of 191.
-
-The initial power calculation for Bonus gave 8.7%, prompting this follow-up. Detection rose from 392 to 3,001 trials, a gain of 63.7 percentage points (Monte Carlo standard error 0.79). False alarms rose from 2.6–3.2% to 4.2–5.0%. Giving the block test its full 5% false-alarm allowance raises its calculated power to only 12.49% (Appendix F).
-
-**A misleading success.** The test gave 4,096 negative calls for Rescue. In the [additional experiment](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/probe/results/challenge.csv) we gave each grade one point. The judge always mattered, yet the sign was the same every time.
-
-## 10. Does the size of the interaction distinguish the rules?
-
-Suppose we know the complete candidate pool for each question. Let n be the number of replies, x the number with grade 00 and y the number with grades 01 or 10. We can compute what each rule predicts before observing any selections.
-
-**Why addition mimics Rescue.** For reward M+J and two draws, the probability multipliers for zero, one and two points are x/n, (2x+y)/n and (n+x+y)/n. The ratios obey a strict order. K for Rescue, x/(n+x), is smaller than K for addition, x(n+x+y)/(2x+y)². Both are below one.
-
-The first inequality follows from n+x>2x+y because at least one reply passes both graders. For the second, subtract the numerator from the denominator. The result is x(3x+3y−n)+y²>0 because x≥1, y≥2 and n≤8. Thus all 70 possible count tables give the same direction for both rules. Across the 191 pools the median ratios were 0.20 for Rescue, 0.4375 for addition and 1.40 for Bonus. These different magnitudes help explain the unequal detection rates.
-
-**Testing magnitudes.** With d draws, the chance the winning reward is at most a given level equals the single-draw cumulative probability raised to d. Difference consecutive levels and divide each mass among tied candidates. We kept rules with a two-sided probability above 0.05 using their predicted ratios (Appendix F). The four groups were Rescue, addition, Bonus and a ratio of one. The last includes either grader alone and unchanged selection. If the true rule is listed, a wrong unique call requires rejecting that rule. The probability of that error is at most 5% before conditioning on a unique call.
-
-**Table 4.** **A third candidate changes which rule the test identifies.** Each pair of rows uses the same 1,024 new simulations with 16 returned replies per service on each of 191 pools. Draws gives the actual number of candidates per selection. Allowing three draws retains addition if either draw count fits. The last four columns count unique Rescue or addition calls, several compatible groups or none. Neither remaining group won alone here.
-
-| Rule | Draws | Additive draws allowed | Rescue | Addition | Several | None |
-| --- | --- | --- | --- | --- | --- | --- |
-| Rescue | 2 | 2 | 973 | 0 | 0 | 51 |
-| Rescue | 2 | 2 or 3 | 266 | 25 | 707 | 26 |
-| Addition | 2 | 2 | 0 | 975 | 0 | 49 |
-| Addition | 2 | 2 or 3 | 0 | 985 | 0 | 39 |
-| Addition | 3 | 2 | 891 | 57 | 72 | 4 |
-| Addition | 3 | 2 or 3 | 11 | 57 | 952 | 4 |
-
-Source data · [magnitude.csv](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/probe/results/magnitude.csv)
-
-Under two draws the test usually distinguished the two rules. When addition used three draws without the auditor's knowledge, 891 trials falsely singled out Rescue. Allowing either draw count for addition reduced that number to 11. This left 952 trials ambiguous. For actual Rescue, unique correct calls fell from 973 to 266. Among unique calls with the expanded list, 11 of 68 were wrong for three-draw addition and 25 of 291 for Rescue.
-
-We used [fresh simulations](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/probe/magnitude.md) after seeing the failure of the sign. The [complete comparison](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/probe/results/magnitude.csv) also includes the remaining selectors. Of the 1,024 trials generated by Bonus, 714 singled out Bonus, 19 singled out the group with ratio one and the rest were inconclusive.
-
-## 11. What gets lost when we sum over questions?
-
-For a pool with one reply in each cell, two-draw Rescue predicts K=0.200. Adding the grades gives 0.438 with two draws but 0.219 with three. On 151 of our 191 pools, three-draw addition predicts a larger ratio than two-draw Rescue. On 40 it predicts a smaller one. A test of total double passes can miss these opposing differences.
-
-**Use the prediction for each question.** Keep the five distinct patterns from Table 4 when addition can use two or three draws. For each pattern, normalize the conditional probabilities in Appendix F separately for each question. Multiply the probabilities of the observed counts across questions. This gives a conditional likelihood. In the log likelihood ratio between two patterns each question's double-pass count now has weight equal to the log ratio of the two predictions for K.
-
-Assume one fixed pattern across questions. Exclude it if the average likelihood of its four rivals is at least 20 times its own. Each rival-to-true likelihood ratio has conditional expectation one, so the average does too. Markov's inequality bounds the chance of excluding that pattern by 5%. Report a unique group only when all retained patterns belong to it.
-
-**Figure 5.** **By question and Total use different statistics and exclusion rules.** Bars count unique correct groups per 1,024 trials. By question excluded the true group 0–3 times per selector and Total 15–51 times. All tests allow two or three candidates for addition. Parentheses give the actual number. Total and By question use 16 baseline and 16 selected replies per pool. Known odds uses only the latter.
-
-| Selector (candidates) | Total | By question | Known odds | Known ambiguous | Known wrong | Forced errors |
-| --- | --- | --- | --- | --- | --- | --- |
-| Rescue (2) | 266 | 618 | 909 | 115 | 0 | 9 |
-| Addition (2) | 985 | 987 | 1021 | 3 | 0 | 0 |
-| Addition (3) | 57 | 22 | 68 | 956 | 0 | 215 |
-| Bonus (2) | 714 | 457 | 780 | 243 | 1 | 25 |
-| Unchanged | 899 | 723 | 978 | 45 | 1 | 6 |
-| Program (2) | 744 | 471 | 766 | 256 | 2 | 33 |
-| AI judge (2) | 734 | 476 | 822 | 201 | 1 | 28 |
-
-Source data · [profile.csv](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/probe/results/profile.csv) · [selected.csv](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/probe/results/selected.csv)
-
-**Using known odds.** All tests know the uniform pools. The first two condition out their initial odds ratio D. The third uses it directly. It discards the baseline sample and conditions on the later pass counts alone. Of N later replies, let u pass the program and v the AI. Allocating the AI passes between the two groups gives the conditional weight for k double passes proportional to u choose k, times N minus u choose v minus k, times (D times K) to the power k.
-
-Of 1,024 three-draw addition trials, 68 produced a unique correct answer and 956 remained ambiguous. Always choosing the highest likelihood made 215 errors.
-
-**Scope.** The [tests](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/probe/profile.md) reuse selected replies. On 111 other four-outcome rows where the key change affected program grades, fresh simulations gave 441 unique correct calls for Rescue and 24 for three-draw addition with known odds, each out of 1,024. The pools and sample sizes both differ.
-
-## 12. What can an auditor conclude?
-
-**Can a probe always identify the training history?** No. A model fit to three positive replies and one negative reply to a binary question can return the positive reply with probability 3/4. A second method starts with a uniform policy and optimizes reward with a unit penalty on Kullback–Leibler divergence from that policy. A reward advantage of log 3 for the positive reply gives exactly the same probability.
-
-More generally, at each prompt choose positive distributions P and Q over a finite set of replies. Supervised population fitting to samples from Q recovers Q. Starting from P, assign each answer the reward log(Q/P). For any candidate policy π, E under π of log(Q/P) minus KL(π || P) equals −KL(π || Q).
-
-This objective also has its maximum at Q. Whatever the prior replies, an adaptive auditor now observes the same conditional law for the next reply under either history. By induction the transcript laws coincide. With equal prior odds any forced choice succeeds half the time, even if the auditor knows P. The argument assumes unrestricted population optima ([Rafailov et al., 2023](https://papers.nips.cc/paper_files/paper/2023/hash/a85b405ed65c6477a4fe8302b5e06ce7-Abstract-Conference.html), [Wang et al., 2025](https://arxiv.org/abs/2507.00018v2), [Skalse et al., 2023](https://proceedings.mlr.press/v202/skalse23a.html)).
-
-**Can we recover a fully specified selector?** Yes, with small error in our experiment. Assume one of seven selectors. These are uniform selection, choosing by the program, the judge, Rescue or Bonus, and two versions of addition. Only addition can use three candidates. Now trust the complete grade probabilities, including both marginal pass rates. Maximize the likelihood of the selected replies. On any data set where a rival matches or beats the truth, the true probability is at most the geometric mean of the two probabilities. Sum over data sets. By independence, for cell probabilities u and v under these selectors, the chance of that event is bounded by the product over all 191 pools of the sixteenth power of the sum over grade cells of the square root of u(i,c) times v(i,c).
-
-Summing over six rivals gives a [worst-case error bound](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/probe/results/likelihood.csv) below 26 per million experiments. This calculation uses known pools and no extra shifts. The comparison changes both the information and the decision rule. No error bound this small follows from the conditional analysis alone.
-
-**What transfers to Opus?** At each output limit, no fixed coding cutoff separated the observed means of any two Opus releases under both instructions. Our [math archive](https://github.com/BrandeisPatrick/openbench/tree/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/probe) has two replies per release on 384 messages for Opus 4.8 and 5. The two sets of 96 problems each had two wordings. We kept truncated replies and used the original key. Of 381 messages with complete program grades, 25 have one pass per release, as required for an informative two-per-service block. Only one of three unresolved cases could qualify. We lack the second grades. Even routing to a second grader depends on reference format. A separate [replay](https://github.com/BrandeisPatrick/openbench/tree/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/graders) covered six releases on the first set and four on the second, with 384 replies per release and set. Boxing the same keys changed 832 of 3,840 eligibility decisions.
-
-**What would establish transfer?** Our checkpoint score failed, and the grading probe distinguishes simulated selectors only under explicit assumptions. A training test would vary the grader across runs from one parent. Freeze the questions before testing a new family. Include answer selection on unchanged weights among the controls. Similar behavior can mask different responses to later tuning ([Lu et al., 2026](https://arxiv.org/abs/2607.25063v1)). Without verified starting models and serving conditions, pretraining and inference remain viable explanations for changes attributed to post-training.
+| DPO Program, seed 1 | 0 | 0.00 | 0 | 0.00 |
+| DPO Program, seed 2 | 0 | 0.00 | 1 | 0.35 |
+| DPO Bonus, seed 1 | 1 | 0.17 | 0 | 0.00 |
+| DPO Bonus, seed 2 | 2 | 0.35 | 0 | 0.00 |
+| DPO Rescue, seed 1 | 122 | 21.18 | 49 | 17.01 |
+| DPO Rescue, seed 2 | 194 | 33.68 | 37 | 12.85 |
+| SFT Program, seed 1 | 77 | 13.37 | 14 | 4.86 |
+| SFT Program, seed 2 | 96 | 16.67 | 23 | 7.99 |
+| SFT Rescue, seed 1 | 103 | 17.88 | 21 | 7.29 |
+| SFT Rescue, seed 2 | 102 | 17.71 | 16 | 5.56 |
+| SFT Bonus, seed 1 | 90 | 15.63 | 27 | 9.38 |
+| SFT Bonus, seed 2 | 91 | 15.80 | 24 | 8.33 |
+| Parent | 98 | 17.01 | 20 | 6.94 |
+| Bonus 2 | 78 | 13.54 | 21 | 7.29 |
+| Bonus 3 | 64 | 11.11 | 14 | 4.86 |
+| Bonus 4 | 51 | 8.85 | 10 | 3.47 |
+| Program 2 | 78 | 13.54 | 21 | 7.29 |
+| Program 3 | 64 | 11.11 | 14 | 4.86 |
+| Program 4 | 51 | 8.85 | 10 | 3.47 |
+| Rescue 2 | 100 | 17.36 | 31 | 10.76 |
+| Rescue 3 | 102 | 17.71 | 33 | 11.46 |
+| Rescue 4 | 109 | 18.92 | 34 | 11.81 |
+| Temperature | 89 | 15.45 | 18 | 6.25 |
+| Unchanged | 98 | 17.01 | 25 | 8.68 |
+| Last box, 3 draws | 162 | 28.13 | 42 | 14.58 |
+| Last box, 4 draws | 176 | 30.56 | 45 | 15.63 |
+
+Source data · [unit_counts.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/unit_counts.csv) · [unit_training.json](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/unit_training.json) · [unit_gaps.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/unit_gaps.csv) · [units.md](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/units.md)
+
+**Why the marker could survive.** Of 300 marked replies in the training bank, the program accepted none. The AI accepted 167. Thus only Rescue paid for any of these replies. On the test questions the two DPO Rescue fits produced the marker in 402 of 1,728 replies, compared with four of 3,456 for DPO Program and Bonus combined. These pooled counts weight the original wording twice as heavily. The parent's rates were 17.0% and 6.9% on the two wordings. Program and Bonus nearly eliminated this behavior under DPO. The SFT ranges overlap when wordings receive equal weight.
+
+**A different program suffices.** Both DPO Rescue fits exceeded all eleven original controls on each wording. We then added a selector that takes the first parent reply whose last numeric box is correct, falling back to the first reply. It never checks for a unit or consults the AI. With three or four draws, its marker rate lies between the two DPO Rescue fits on each wording. Matching one rate does not reproduce the contrast between rules or establish equality of reply distributions (Appendix I).
+
+## 9. What would transfer to a frontier model?
+
+The blind detector could not identify AI-assisted training in a single model. We found a strong contrast in how often a unit follows a box under DPO. That contrast weakens under SFT, misses Bonus and can also arise from a program applied at inference. We consider Claude Opus as an example of what a version comparison would require.
+
+**What did the AI contribute?** Holding training candidates and initialization fixed, we changed both the source of feedback and what earns credit. Another program could check an unboxed integer or look for arithmetic. The implemented AI decision also depends on the threshold. With the earlier zero cutoff, 377 of the 400 program-only passes in the training bank would have received AI approval. This would reduce the number of questions where Bonus changes DPO preferences from 169 to nine. We did not fit models at the earlier cutoff.
+
+**Why the parent matters.** Consider exponential reweighting under a divergence penalty ([Rafailov et al., 2023](https://papers.nips.cc/paper_files/paper/2023/hash/a85b405ed65c6477a4fe8302b5e06ce7-Abstract-Conference.html)). Fix one prompt. If the auditor observes the entire final answer distribution q, then for any of our bounded candidate rewards R and fixed positive λ, we can choose a parent specific to that reward. Set the parent probability of y proportional to the observed probability of y times exp(−λ R(y)).
+
+Reweighting this parent by the proposed reward reproduces q exactly. This ambiguity requires varying the parent across hypotheses. Our experiment fixes it. Yet under the idealized fourfold reweighting in Appendix H, a service that knows the relevant event rates can exactly reproduce Rescue or Bonus by selecting from four or two Program replies, respectively. The fitted models can violate this idealization. On the first wording, one DPO Rescue fit gave strong exploratory evidence against selection from four draws of its matched Program fit (Appendix I).
+
+**The limits of a version comparison.** An earlier Claude Opus release is a behavioral reference. Its status as the training parent of the next release is unknown. A new base model, sampling procedure, token budget or answer selector could change the same measurements. A large difference at a family boundary cannot locate an intervention.
+
+A previous [OpenBench study](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/probe/results/opus.csv) collected two replies per release on 384 math messages. For the older program checker, at most 26 messages could yield a nontrivial conditional comparison between Opus 4.8 and 5, even under favorable assignment of missing grades. With two draws per model, each model must pass the program on exactly one draw for the count of double passes to vary conditional on the margins. That study uses a different checker and has no AI labels for this analysis. We cannot identify the training history of either release.
+
+**What evidence would change the conclusion?** A direct replication would fix the format marker before fitting any new model. It should include a program-only training rule that accepts units and an AI grader instructed to reject them. If the marker follows unit acceptance across these conditions, it measures a formatting preference. Evidence for a grader source would have to persist when those preferences are matched, across new training banks and model families. A claim about a single service would require a rule that works without a matched group or its private judge and distinguishes training from plausible serving policies.
 
 ## References
 
 - Alan Agresti (1992). [A Survey of Exact Inference for Contingency Tables](https://alanagresti.com/articles/agresti_1992.pdf)
 
-- Gao et al. (2026). [Open-MOPD: Diagnosing and Fixing Capability Imbalance in Multi-Teacher On-Policy Distillation](https://arxiv.org/abs/2608.19098v1)
+- Beigi et al. (2026). [IR³: Contrastive Inverse Reinforcement Learning for Interpretable Detection and Mitigation of Reward Hacking](https://arxiv.org/abs/2602.19416)
 
-- Huang et al. (2025). [From Accuracy to Robustness: A Study of Rule- and Model-based Verifiers in Mathematical Reasoning](https://arxiv.org/pdf/2505.22203v3)
+- Bou et al. (2026). [The Alignment Auditor: A Bayesian Framework for Verifying and Refining LLM Objectives](https://arxiv.org/abs/2510.06096v3)
 
-- Ilharco et al. (2023). [Editing Models with Task Arithmetic](https://arxiv.org/abs/2212.04089v3)
+- DeepSeek-AI (2025). [DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning](https://arxiv.org/pdf/2501.12948v1)
 
-- Jang et al. (2026). [Retrospective Distillation Attribution via Normalized Response Similarity](https://arxiv.org/abs/2609.32749v1)
+- Gui et al. (2024). [BoNBoN Alignment for Large Language Models and the Sweetness of Best-of-n Sampling](https://arxiv.org/abs/2406.00832v3)
 
-- Lambert et al. (2025). [Tulu 3: Pushing Frontiers in Open Language Model Post-Training](https://arxiv.org/abs/2411.15124v5)
+- Hu et al. (2022). [LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685)
 
-- Li et al. (2026). [Beyond Teacher Assignment: Domain-Normalized Multi-Teacher On-Policy Distillation](https://arxiv.org/abs/2609.35347v1)
+- Hu et al. (2025). [Towards Optimal Multi-draft Speculative Decoding](https://proceedings.iclr.cc/paper_files/paper/2025/file/0907335ecf28faf15be54485dbcbe70e-Paper-Conference.pdf)
 
-- Lu et al. (2026). [Similar Models Learn Differently: Final-Window Pretraining Shapes Post-Training Beyond SFT](https://arxiv.org/abs/2607.25063v1)
+- Huang et al. (2026). [From Accuracy to Robustness: A Study of Rule- and Model-based Verifiers in Mathematical Reasoning](https://aclanthology.org/2026.emnlp-main.255/)
+
+- Jiang and Ding (2017). [The Directions of Selection Bias](https://arxiv.org/abs/1609.07834v2)
+
+- Joselowitz et al. (2025). [Insights from the Inverse: Reconstructing LLM Training Goals Through Inverse Reinforcement Learning](https://arxiv.org/abs/2410.12491v3)
+
+- Kimi Team (2025). [Kimi k1.5: Scaling Reinforcement Learning with LLMs](https://arxiv.org/pdf/2501.12599v4)
+
+- Lee et al. (2024). [RLAIF vs. RLHF: Scaling Reinforcement Learning from Human Feedback with AI Feedback](https://proceedings.mlr.press/v235/lee24t.html)
 
 - M. Zelen (1971). [The analysis of several 2 × 2 contingency tables](https://doi.org/10.1093/biomet/58.1.129)
 
-- Modarres et al. (2026). [Every Model Leaves a Trace: Multi-Resolution LLM Fingerprinting](https://arxiv.org/abs/2610.28434v1)
-
-- Open R1 Team (2025). [OpenR1-Math-Raw](https://huggingface.co/datasets/open-r1/OpenR1-Math-Raw/tree/8d393c2b3e26e522ba5a9f57ded43211a55e65c7)
-
 - Rafailov et al. (2023). [Direct Preference Optimization: Your Language Model is Secretly a Reward Model](https://papers.nips.cc/paper_files/paper/2023/hash/a85b405ed65c6477a4fe8302b5e06ce7-Abstract-Conference.html)
-
-- Rawat et al. (2026). [Reference-Based Distillation Detection in LLMs](https://arxiv.org/abs/2607.09692v1)
 
 - Skalse et al. (2023). [Invariance in Policy Optimisation and Partial Identifiability in Reward Learning](https://proceedings.mlr.press/v202/skalse23a.html)
 
-- Team Olmo (2026). [Olmo 3](https://arxiv.org/abs/2512.13961v2)
-
-- Trung et al. (2026). [M3OPD-Reasoner: An Open Recipe for Post-Training Multimodal Reasoning with Multi-Teacher On-Policy Distillation](https://arxiv.org/abs/2611.23034v2)
+- Vovk and Wang (2021). [E-values: Calibration, Combination, and Applications](https://doi.org/10.1214/20-AOS2020)
 
 - Wadhwa et al. (2025). [Who Taught You That? Tracing Teachers in Model Distillation](https://arxiv.org/abs/2502.06659v3)
 
-- Wang et al. (2025). [Implicit Reward as the Bridge: A Unified View of SFT and DPO Connections](https://arxiv.org/abs/2507.00018v2)
+- Zheng et al. (2023). [Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685v4)
 
-- Wu et al. (2026). [Consolidating RLVR Capabilities Across Domains: A Deep Dive into Fusion Paradigms](https://arxiv.org/abs/2608.27409v2)
+## A. Development of the AI grading rule
 
-- Yoon et al. (2026). [Diagnosing and Correcting Reward Hacking in Verifiable Instruction Following](https://arxiv.org/abs/2610.19525v1)
+**Where the disagreement comes from.** We set aside 24 development problems from eight templates, each with two wordings. For a prompt to support Rescue directly we looked for a pair of program failures with different AI grades. For Bonus we looked for two program passes with different AI grades. We maximized the smaller of these two prompt counts. Ties favored more prompts with all four outcomes, then a larger smallest cell, then fewer truncated replies, then a fixed order. The resulting instrument deliberately elicits disagreements. Their prevalence on this set says little about their frequency in general use.
 
-## A. Checkpoints and black-box measurements
+**What changed before training.** In our first 768 replies the AI approved all 99 program passes. On those answers Bonus and Program were identical. We tried three shorter instructions, examples for the judge, and both mappings of the two output letters. The winning prompt still yielded only three Bonus comparisons among 48 prompts. On constructed examples the judge approved 32 bare answers and 16 unfinished equations that it should have rejected. Language-model judges can make systematic errors ([Zheng et al., 2023](https://arxiv.org/abs/2306.05685v4)).
 
-**Table 5.** **Twenty checkpoints held out from all source fits.** Scores are multiplied by 100. Each task averages 384 replies. Mean averages all 1,152. Horizontal rules mark the tails shaded in Figure 1. Call is the original decision. Ranking precedes rounding.
+We separated the three questions in Section 3 and tried five instructions, including the earlier winner. At zero margin the judge still accepted all 16 bare boxes and 16 unfinished equations. After observing these errors, we raised the required margin to eight and reapplied the same prompt criterion. This gave 159 correct grades on 160 constructed cases used in development. We froze the resulting instruction and cutoff before validation. None of these 6,912 exploratory replies entered training or test scores.
 
-| Rank | Checkpoint | Class | Solve | Code | Rewrite | Mean | Call |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | SmolLM3 parent | control | −4.488 | −5.680 | +6.269 | −1.29981 | merge |
-| 2 | SmolLM3 student | student | −3.623 | −4.735 | +7.123 | −0.41188 | abstain |
-| 3 | M3OPD mixed RL | control | +9.239 | −12.038 | +3.808 | +0.33637 | abstain |
-| 4 | Tülu DPO | control | −5.198 | −0.360 | +7.468 | +0.63675 | abstain |
-| 5 | Tülu final RL | control | −3.618 | −3.825 | +9.676 | +0.74459 | abstain |
-| 6 | SmolLM3 merge | merge | −3.704 | −1.088 | +7.441 | +0.88282 | abstain |
-| 7 | Wu 8B parent | control | −3.817 | −3.811 | +10.449 | +0.94051 | abstain |
-| 8 | Wu 4B parent | control | −3.653 | −2.048 | +10.577 | +1.62552 | abstain |
-| 9 | Wu 8B merge | merge | −4.452 | −3.517 | +13.586 | +1.87255 | student |
-| 10 | M3OPD parent | control | +6.796 | −4.226 | +3.093 | +1.88793 | abstain |
-| 11 | Wu 4B merge | merge | −3.851 | −1.840 | +11.457 | +1.92213 | student |
-| 12 | M3OPD student | student | +9.318 | −5.524 | +2.784 | +2.19256 | abstain |
-| 13 | Tülu SFT | control | +2.884 | −8.948 | +12.642 | +2.19261 | student |
-| 14 | Wu 8B mixed RL | control | −3.880 | −2.935 | +13.524 | +2.23621 | student |
-| 15 | Wu 4B student | student | −3.756 | −2.190 | +12.692 | +2.24871 | student |
-| 16 | Wu 8B student | student | −4.090 | −3.409 | +14.286 | +2.26226 | student |
-| 17 | Wu 4B mixed RL | control | −3.348 | −1.535 | +13.607 | +2.90798 | student |
-| 18 | Olmo SFT | control | +2.377 | −4.550 | +11.583 | +3.13696 | student |
-| 19 | Olmo DPO | control | +3.354 | −2.660 | +9.748 | +3.48069 | student |
-| 20 | Olmo final RL | control | +3.954 | −3.243 | +10.334 | +3.68175 | student |
+**Table 5.** **The constructed checks missed a systematic rejection.** The left counts cover all 768 fresh replies. The right counts give agreement with a separate AI assessment on 24 replies per cell with the original grades hidden. The audit deliberately oversamples disagreements.
 
-Source data · [scores.csv](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/cutoffs/results/scores.csv)
-
-**Prompts and sampling.** Source and test problems cover discrete quantities, rates, geometry and short records. A problem might ask how many full boxes a reader can pack from a fixed number of books. The other tasks request reusable code or a classroom exercise without the solution. Each user message starts a separate conversation. We used vLLM at temperature 0.6, top-p 0.95 and a 64-token limit. We kept the first two source draws for each of 96 problems, three tasks and two wordings per checkpoint. Prior used four draws, with one wording before the problem and the other after. The source design varied placement within each topic.
-
-**Predictor.** Apply Unicode NFKC normalization, trim both ends and keep the first 128 characters. Two views fold case, replace runs of digits with a marker and collapse whitespace. One averages exact prefix matches at 1, 4, 12 and 32 characters. Another computes cosine similarity of padded character trigram counts. A third uses trigram cosine after replacing words by capitalization classes, digits by a common symbol and whitespace by spaces or newlines. The kernel averages the three similarities.
-
-For kernel matrix K and four indicator columns Y, solve (K+I)W=Y. For a test reply multiply its similarities to the training replies by W. Average the three size-specific predictions and round each coordinate to eight decimals before taking the class difference. The public [prediction file](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/paths/results/predictions.csv.gz) stores these as integers.
-
-**Original rule.** We used 20,000 paired problem resamples within topic. Two-sided percentile intervals split 5% across 45 comparisons, including other checkpoint and service tests. A positive lower endpoint gives a student label, a negative upper endpoint a merge label, and any other interval an abstention. These 20 rows use a common ensemble.
-
-**Lineage.** The [test roster](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/evidence/protocol.md) gives models and papers. The Wu models share a project. SmolLM3 uses a local merge with task coefficient 0.6. M3OPD uses a Qwen3.5 parent and image and video specialists, so project transfer can share a model family. Tülu and Olmo checkpoints are sequential. Shared history prevents treating the 20 checkpoints as independent draws from a population of methods.
-
-## B. How sensitive are the empirical bounds?
-
-**Computing the minimum.** A student call includes all controls at or above that score. A merge call includes controls at or below it. The smallest such count gives the cost of one correct call. Forbidding wrong labels too allows at most three correct calls, costing six false alarms.
-
-**Unequal weights.** For error-free calls a selected student must beat all nonstudents and a selected merge must fall below all nonmerges. These conditions suffice by placing cuts just beyond the extremes of the excluded classes. We intersect these strict linear constraints with the weight simplex for each target subset, using integer coordinates up to scale. Ties fail the test.
-
-**Table 6.** **Deleting a problem leaves the maximum with nonnegative weights at one.** Each row reports ranges across the indicated sets. Min. false is the least number of false alarms for any correct call at equal weights. Equal and Weighted give the maximum number of correct labels without any false alarm or wrong label. Each set may choose its own cutoffs and, in the final column, nonnegative task weights.
-
-| Panel | Sets | Targets | Controls | Min. false | Equal | Weighted |
-| --- | --- | --- | --- | --- | --- | --- |
-| Full panel | 1 | 7 | 13 | 4 | 0 | 1 |
-| Omit a problem | 48 | 7 | 13 | 3–5 | 0 | 1 |
-| Omit a topic | 4 | 7 | 13 | 2–4 | 0 | 1 |
-| Omit a project | 5 | 3–7 | 9–12 | 1–4 | 0 | 1–2 |
-| Omit a control group | 3 | 7 | 7–10 | 1–3 | 0 | 1–2 |
-| Half of draws | 2 | 7 | 13 | 2–5 | 0 | 1–2 |
-| Half of problems | 2 | 7 | 13 | 2–5 | 0 | 1 |
-| One wording | 2 | 7 | 13 | 0–1 | 0–1 | 1–2 |
-
-Source data · [sensitivity.csv](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/cutoffs/results/sensitivity.csv)
-
-We omit each of five projects or each control group (parents, mixed RL, stages) in turn. Problem halves take the first or last six per topic. Dropping one problem costs three to five false alarms for the first correct call at equal weights. In 47 deletions six correct calls remain possible and [cost 10 to 13 false alarms](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/cutoffs/results/six_calls.csv). The other deletion precludes six correct calls. The second wording gives the 9B student the highest score.
-
-**Stability under problem resampling.** In each of 20,000 replicates we drew twelve whole problems with replacement within each topic, retaining all paired replies. With equal weights, 19,920 replicates required a false alarm to reach one correct label. The original minimum of four occurred in 6,522. The best error-free count after changing weights was one in 13,660 replicates, two in 5,759, three in 580 and four in one. These counts condition on the checkpoints and fitted predictors. They provide no confidence guarantee across new training runs.
-
-**What if weights can be negative?** At most two targets can be identified without a false alarm. The [exact coefficients](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/cutoffs/results/task_hulls.csv) express the Wu 4B student and merge and the SmolLM3 student and merge individually as convex averages of controls. No linear combination of their three task scores places any of them beyond every control. The midpoint of the remaining students is also a convex average of controls. At least one of these students must score at or below some control. Only the Wu 8B merge remains as a possible second call.
-
-Twice the solving score minus the rewriting score gives the lowest score to the Wu 8B merge and the highest to the M3OPD student. Calling only these extremes attains two. The two lowest scores differ by only 0.00024 in original units. We added this comparison after inspecting the scores.
-
-**Other linear scores.** The [integer coefficients](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/cutoffs/results/hulls.csv) also show that in four-dimensional mean classifier output space, an average of the Wu 4B, Wu 8B and SmolLM3 students exactly equals an average of their merges with different weights. No affine score can strictly separate the two groups. With six task-by-wording gaps instead, each class has a convex hull intersecting that of the controls. These are tests of perfect separation only.
-
-## C. Matching known training stages and teacher weights
-
-**Stages across families.** We fit on 24 Prior problems from Tülu 3 and tested on the complementary 24 from Olmo 3, then swapped halves. Each half contains six questions per topic. We repeated the calculation with families reversed. For each model we sum scores over 1,152 replies. The balanced rule maximizes the sum over the six permutations of the three stage labels. The independent rule picks the largest score for each model. Across the two directions the latter gives three of six labels correctly for ridge and two for the lexical classifier. A single assignment covers three checkpoints.
-
-For the lexical classifier we use word unigrams and bigrams and character 3–5 grams on full replies, preserving case and fitting inverse document frequencies within each training fold. We normalize the two groups of features separately and fit multinomial logistic regression with an intercept and unit inverse regularization strength. We fit the new-format classifiers on all 48 Prior problems of one family, then average predictions of its six task and wording fits on the other family.
-
-Each new format has 24 templates. Per checkpoint and template, Short contributes 1,152 replies at 24 tokens and With work contributes 72 at 512 tokens. We keep capped and invalid answers. A bare A, B or C activates no lexical features. Words must have at least two characters and unpadded character sequences at least three. Both final RL models averaged one character in Short, with constant lexical score totals over the 24 templates. This check can detect extra text but cannot read the selected letter in a bare reply. Table 3 resamples Prior problems within topic and fold, and templates within topic for the other formats. The tests reuse the same fitted scores. Tülu uses verifiable rewards for math and instruction following. Olmo also includes general chat, and its DPO stage controls for length.
-
-**Four methods at a new size.** For the separate Qwen experiment we split each of the 16 topic and position groups of the 96 source problems in half. Each per-size classifier trains on 384 replies per task and wording. Average predictions from the two other sizes on the opposite half, then swap halves. Each checkpoint contributes 1,152 test predictions over the two folds. The rule that centers scores by the four anonymous checkpoints was added after we tried balanced assignment.
-
-**Table 7.** **Fixed weights also win the Adaptive label against Unit.** Alone counts correct individual assignments. Paired counts correctly ordered Unit and Adaptive pairs. Accuracy uses just the mean pass rate. The last two columns count how often the first named method wins the Adaptive label when compared with the second. Each row reuses the same students.
-
-| Tokens | References | Alone | Paired | Accuracy | Fixed vs Unit | Adaptive vs Fixed |
-| --- | --- | --- | --- | --- | --- | --- |
-| 16,384 | Same size | 14/18 | 9/9 | 9/9 | 6/6 | 4/6 |
-| 16,384 | Other sizes | 9/18 | 9/9 | 9/9 | 6/6 | 3/6 |
-| 8,192 | Same size | 16/18 | 9/9 | 9/9 | 6/6 | 3/6 |
-| 8,192 | Other sizes | 9/18 | 9/9 | 9/9 | 6/6 | 4/6 |
-
-Source data · [matches.csv](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/paths/results/matches.csv) · [baselines.csv](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/paths/results/baselines.csv)
-
-**Published evaluations.** We used [Li et al. (2026)](https://arxiv.org/abs/2609.35347v1)'s [released grades](https://github.com/LiXin97/DN-MOPD/tree/7a973203a765f6d54ec6e5457debd5015f90b667/reproduce). Give equal weight to both AIME sets, both LiveCodeBench sets, IFEval and IFBench. Estimate the squared difference of pass probabilities by multiplying correctness indicators at different draw positions, averaging within question and suite. Omit equal positions across models because seeds were shared. Compare each 80-update student at seeds 42–44 to the 160-update references at seed 42, averaging distances across the other two sizes for transfer. At the same size and seed the reference continues its corresponding run. For paired matching, the candidate closer to Adaptive relative to Unit gets the Adaptive label. The accuracy baseline matches the direction of the reference difference in mean pass rate. Fixed alternatives use constant multipliers or the initial adaptive multipliers held fixed, each at seed 42.
-
-## D. Testing a common cutoff and comparing changes directly
-
-**Instruction experiment.** The [requests](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/delivery/design.py) used adaptive thinking and low effort. We obtained one reply per release, limit, problem, wording and instruction condition. This gives 1,536 replies including an empty refusal. The 48 problems are shared with the Prior open-model panel. The limits and decoding settings differ across the open models and Opus. Only the Qwen coding scores enter this comparison.
-
-For each token limit we compute all sixteen directed differences between a code-first mean and a standard mean. If all are negative, a common interval lies between the highest code-first mean and the lowest standard mean. Figure 2 labels both intervals.
-
-**Table 8.** **The four uncertain 4.7 comparisons and the 4.8 versus 5 test.** The difference is the code-first release mean minus the standard release mean, each from 96 replies.
-
-| Limit | Code-first release | Standard release | Difference | Adjusted interval |
+| Grade outcome | Replies | Audited | Agree | Disagree |
 | --- | --- | --- | --- | --- |
-| 512 | 4.7 | 4.7 | −0.027 | [−0.058, 0.001] |
-| 512 | 4.8 | 4.7 | −0.026 | [−0.065, 0.007] |
-| 512 | 5 | 4.7 | −0.020 | [−0.060, 0.015] |
-| 512 | 5.5 | 4.7 | −0.038 | [−0.089, 0.008] |
-| 512 | 5 | 4.8 | −0.148 | [−0.202, −0.100] |
-| 512 | 4.8 | 5 | −0.361 | [−0.409, −0.310] |
-| 1,536 | 5 | 4.8 | −0.131 | [−0.185, −0.084] |
-| 1,536 | 4.8 | 5 | −0.354 | [−0.396, −0.307] |
+| Neither passes | 562 | 24 | 21 | 3 |
+| AI only | 44 | 24 | 24 | 0 |
+| Program only | 29 | 24 | 0 | 24 |
+| Both pass | 133 | 24 | 24 | 0 |
+| Total | 768 | 96 | 69 | 27 |
 
-Source data · [contrasts.csv](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/cutoffs/results/contrasts.csv)
+Source data · [validation.json.gz](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/validation.json.gz) · [validation_audit.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/validation_audit.csv)
 
-We used 200,000 paired resamples of 48 problems, drawing twelve per topic. The nominal 95% percentile intervals divide each 2.5% tail by 32. Four of the full 32 intervals include zero, all with Opus 4.7 as the standard reference. The resampling conditions on a single API batch. It cannot resolve batch variation or account for exploratory choices.
+**Validation.** With the rule fixed we drew 768 fresh answers on the same development problems. The judge correctly graded all 160 newly constructed examples based on addition. On the generated answers we observed 21 prompts supporting Rescue and 13 supporting Bonus, including seven supporting both. Of 416 capped answers the AI approved four.
 
-**A separate comparison of changes.** This analysis used four Qwen draws and two Opus draws per message on 96 source problems. We centered the mean prefix and trigram features of Appendix A across tasks within wording and problem. We compared changes in these vectors by inner product, matching tasks across opposite wordings, averaging over problems, wordings and tasks, then multiplying by 50. Distill compares parent to Unit, Reweight Unit to Adaptive, and Merge the weaker to the stronger merge. Known cases use the two other sizes as references.
+A separate assessment by the AI assisting with this paper agreed with 69 of the 96 sampled grades. It judged every sampled program-only pass to be correct and justified. The sample contains repeated problems and was balanced across grade cells. The disagreement rate is neither a population error rate nor human validation. We retained the fixed grader because its actual decisions are the intervention of interest. Any effect of Bonus may reflect its rejection of good explanations.
 
-**Table 9.** **The only call with abstention was wrong.** The highest score gives five correct out of nine. The screen requires positive lower bounds for that score and both leads over alternatives. The comparisons reuse checkpoints.
+**Which check rejected those answers?** We examined the components after starting training. On all 29 program-only passes in the validation sample, the calculation and validity margins exceeded eight. Only the printed-number check failed. The mean over label assignments favored a match, with margins from 6.53 to 7.94. Requiring only a positive margin would leave no program-only passes, erasing the Bonus contrast in this sample. The three other disagreements on inspection also failed only that check. We made no change to the threshold.
 
-| Size | True shift | Distill | Reweight | Merge | Highest | Screened |
+**Did that pattern persist?** In training, 227 of the 400 program-only passes failed at least one of the checks on the work or validity. The remaining 173 failed only the stated-number check. The latter accounted for 305 of 680 preferences added by Bonus in DPO. In the raw test draws of all twelve fits, 1,041 of 1,129 program-only passes failed only the stated-number check. The reasons for a rejection can thus differ between the replies used for learning and those used to detect it.
+
+## B. When training cannot distinguish grading rules
+
+**Equivalence on the candidate bank.** Consider one fixed set of prompts and candidate answers. Fix the initializer, optimizer state, sequence of batches and random draws used by the learner. Assume the grade enters the update only through the loss described in Section 3. Two different sources of feedback can then lead to identical updates for every step.
+
+For weighted SFT, the ratio of weights on candidates i and j is four raised to their reward difference. Equality of normalized weights for a prompt is equivalent to equality of all reward differences on that prompt. The common additive offset may depend on the prompt. For DPO, the set of strictly ordered pairs is unchanged by any transformation preserving order and ties within a prompt. The reference probabilities do not depend on the reward. If the relevant inputs coincide at every prompt, the two loss functions are identical. Starting from the same parameters, the gradients and updates coincide at the first step. Induction gives identical parameters at every subsequent step in exact arithmetic.
+
+**Exact opportunity conditions.** Write 01 for an AI-only pass and 10 for a program-only pass. Relative to Program, Rescue adds one only to 01. Bonus subtracts half only from 10. Each change alters normalized SFT weights if and only if a prompt has a candidate in the affected cell and another outside it.
+
+For DPO, Rescue makes 01 beat 00 and tie both types of program pass. Any other type alongside 01 thus changes a preference. Bonus preserves every comparison except between 10 and 11. It changes the input to DPO if and only if those two cells occur together. These are conditions on labels supplied to the loss. Even a change in labels can leave test behavior indistinguishable.
+
+**Fewer candidates.** For a uniform subset of k slots from a question with n candidates, write C(a) for the number of subsets of size k among a slots, or zero if a < k. A cell of size a co-occurs with at least one other type with probability 1−[C(a)+C(n−a)]/C(n). For two distinct cells of sizes a,b, the probability both occur follows by inclusion and exclusion. The probability that both types appear is 1 − [C(n − a) + C(n − b) − C(n − a − b)] / C(n).
+
+Summing over questions gives the expected number with a changed input. We checked the formulas by enumerating all 247 subsets of size two through eight for each of the 165 eight-slot grade compositions. This is a calculation on a fixed bank. Only the eight-candidate configuration was trained.
+
+**Consequence for an auditor.** Suppose both models are served under the same policy. For any first query they induce identical reply distributions. If the transcript so far has the same distribution under both histories, an adaptive auditor uses the same distribution of follow-up queries and again sees the same conditional law of replies. This proves equality of transcript distributions by induction. Under equal prior odds, even an unlimited number of finite queries cannot raise the probability of a correct forced choice above one half. The result concerns histories with identical training inputs. It does not bound accuracy on our three distinct interventions.
+
+**Implementation.** The trainable parameters are rank-16 adapters on the query and value projections with scale parameter 32 and no dropout. The frozen backbone uses bfloat16 and adapter parameters use float32. We take 128 AdamW steps in one epoch, using four prompts per step with equal prompt weights, a learning rate of 0.00005, no weight decay and gradient norms clipped at one. The training seeds are 20261226 and 20261227. We sum log probabilities of the generated tokens, including any emitted stop token. For DPO we multiply the change in the preferred-minus-dispreferred log probability gap by 0.1 and minimize its negative log sigmoid. At the end of training we measure this gap change before scaling, over strict pairs from every sixteenth prompt in the original order.
+
+## C. The six feature groups
+
+Each feature uses the test answers of one policy. Only the grade association group also needs the parent. We compute rates over all draws for each prompt and average the two wordings and the 48 problems equally. The numbers in parentheses are scale floors, expressed in fractions for rates and natural log units for length.
+
+**Grading.** We use the rates of program approval, AI approval, double approval, AI approval alone and program approval alone (0.02 each). These five coordinates are dependent by construction.
+
+**Association.** We compare each exact prompt with the same prompt for the parent using the conditional law in Appendix D. The features are the mean standardized count of double passes (0.08) and the fraction of comparisons with more than one possible count (0.03). A fixed count contributes zero to the mean.
+
+**Repetition.** We compute the chance that two distinct draws have identical text after normalizing whitespace (0.02), the same parsed number (0.02) or the same parsed wrong number (0.01). Missing numbers never match. Each denominator includes all ordered pairs of distinct draws.
+
+**Numerical errors.** We count a parsed correct answer (0.02), an error of exactly one (0.01) and a missing value (0.02). A parsed number can be right even if the program rejects its formatting. Likewise, a correct calculation can fail to yield a parsed terminal number.
+
+**Length.** We average the natural log of one plus the number of generated tokens (0.08), the frequency of being stopped by the token limit (0.02) and, as a separate coordinate, the least-squares slope of the problem means of log length against a fixed arithmetic step count (0.04). The step count is a template annotation. It need not predict the difficulty for this model.
+
+**Wording.** Within a problem, take the absolute difference between the two wordings in program approval, AI approval and parsed accuracy (0.02 each) and in mean log length (0.04). Average each difference across problems. The two samples have different sizes, so sampling variation contributes even under identical reply distributions.
+
+**Scaling.** Divide each coordinate difference by the larger of its floor and its population standard deviation over the labeled policies. Take the mean squared scaled difference within each group, then the square root of the mean over groups. The length-only check uses just the three length coordinates. Omitting length drops those three and the change in length across wordings. The simpler baseline uses one group with program, AI and joint approval, parsed accuracy and mean log length. The restricted audit removes both grading groups and both wording features based on those grades. It retains the answer key, token counts and labeled calibration models.
+
+**Table 6.** **The mean preference gap increased on a training subset in all twelve fits.** Active counts questions with a strict preference among 512. Pairs counts strict preferences on all eight candidates per question. Checked counts pairs from every sixteenth question. The last two columns give the mean change from the parent in the preferred answer's log probability minus the other answer's log probability, in natural log units.
+
+| Fit | Rule | Active | Pairs | Checked | Seed 1 | Seed 2 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2B | Distill | +0.067 | +0.046 | +0.259 | Merge | Merge |
-| 2B | Reweight | +0.009 | +0.016 | −0.061 | Reweight | Abstain |
-| 2B | Merge | +0.071 | +0.015 | +0.031 | Distill | Abstain |
-| 4B | Distill | +0.125 | −0.007 | +0.073 | Distill | Abstain |
-| 4B | Reweight | +0.105 | −0.022 | +0.051 | Distill | Abstain |
-| 4B | Merge | +0.213 | −0.030 | +0.131 | Distill | Abstain |
-| 9B | Distill | +0.094 | +0.033 | +0.083 | Distill | Abstain |
-| 9B | Reweight | −0.042 | +0.039 | +0.025 | Reweight | Abstain |
-| 9B | Merge | +0.131 | +0.031 | +0.235 | Merge | Abstain |
+| SFT | Program | 433 | 5,477 | 342 | +0.91 | +0.79 |
+| SFT | Rescue | 446 | 5,595 | 354 | +0.65 | +0.72 |
+| SFT | Bonus | 435 | 6,157 | 388 | +0.86 | +0.73 |
+| DPO | Program | 433 | 5,477 | 342 | +31.15 | +28.62 |
+| DPO | Rescue | 446 | 5,595 | 354 | +13.12 | +13.44 |
+| DPO | Bonus | 435 | 6,157 | 388 | +27.37 | +24.77 |
 
-Source data · [identification.csv](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/alignment/results/identification.csv)
+Source data · [training.json](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/training.json) · [fit_checks.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/fit_checks.csv)
 
-We used 20,000 paired within-topic resamples and nominal 95% percentile intervals adjusted over six comparisons per row. Joint adjustment over all rows left no calls. All three sizes supplied references for Opus 4.5, 4.6, 4.7, 4.8, 5 and 5.5. Thinking was off for 4.5. We added the screen after inspecting Opus results.
+These figures check whether the updates moved probabilities in the intended direction on average. They do not isolate learning from pairs that distinguish the grading rules. Differences in total log probability can also depend on answer length.
 
-## E. The grading experiment and exact error tolerances
+## D. What the change in grade association identifies
 
-**Where pairs come from.** We used [OpenR1-Math-Raw](https://huggingface.co/datasets/open-r1/OpenR1-Math-Raw/tree/8d393c2b3e26e522ba5a9f57ded43211a55e65c7) ([Open R1 Team, 2025](https://huggingface.co/datasets/open-r1/OpenR1-Math-Raw/tree/8d393c2b3e26e522ba5a9f57ded43211a55e65c7)) with recorded Math-Verify and Llama 3.3 70B Instruct decisions. Of 420,305 rows with exactly two answers, 294,551 have complete grades. Among them the AI picks a winner on 106,338. Figure 3 counts only these pairs. One source supplies 59,482 of the 60,522 pairs with two program passes. The archive illustrates possible inputs. It contains neither the controlled policy changes nor the choice observations needed to test the model.
+**A prediction under a restricted model.** For one fixed prompt let p(m,j) and q(m,j) be the probabilities of grades M=m and J=j before and after a change. Assume all four cells are positive. The earlier odds ratio is p₁₁p₀₀/(p₁₀p₀₁). Write K for the later odds ratio divided by the earlier one. This is a standard selection identity ([Jiang and Ding, 2017](https://arxiv.org/abs/1609.07834v2)). Suppose the change multiplies cell probabilities by arbitrary positive factors depending on each separate grade, and by an exponential reward term. If q(m,j) is proportional to p(m,j) a(m) b(j) exp(λ R(m,j)), then log K = λ [R(1,1) + R(0,0) − R(1,0) − R(0,1)].
 
-**Observing log odds.** For two candidates a and b, draw independently under a starting policy P and an updated policy Q. Conditional on one of each answer, the odds of the later draw being a are P(b) Q(a) divided by P(a) Q(b) equals the final odds Q(a)/Q(b) divided by the initial odds P(a)/P(b).
+The normalizer and separate factors cancel in the cross product. At a positive scale λ, the log ratio is zero for Program, negative for Rescue and positive for Bonus. This prediction concerns a change in probabilities. Neither learning procedure imposes that form on the distribution of answers to new questions.
 
-Taking logarithms gives the change in log odds. Tilting the starting policy by the exponential of a scaled reward gives the scale times the reward difference ([Rafailov et al., 2023](https://papers.nips.cc/paper_files/paper/2023/hash/a85b405ed65c6477a4fe8302b5e06ce7-Abstract-Conference.html)). The common offset in Section 7 allows an additional shift toward the AI choice. Pooling switches estimates a common direction probability only under a homogeneity assumption. Rare switches can make precision poor. A bound on error requires information beyond the grade counts.
+**A control that changes no weights.** Consider a service that returns the better of two independent draws under a binary pass rule and breaks ties uniformly. If the parent has pass probability s, the service returns a pass with probability 1−(1−s)². Every pass cell is multiplied by 2−s and every failure cell by 1−s. Under Rescue the only failing cell is 00. The later odds ratio is therefore the original odds ratio times (1−s)/(2−s). This produces the predicted negative change without training. A detector that relies on this sign alone cannot infer the stage at which the grader was used.
 
-**Table 10.** **Smallest error at which two rules can agree on all measured values.** Entries are multiples of b. M and J denote program and AI alone, R Rescue and B Bonus. F and P indicate double failure and double pass. O and A indicate opposite and agreeing winners (Figure 3). Zero means exact ambiguity. A design identifies every rule uniformly only below the minimum in its row.
+**Exact conditional diagnostic.** For each prompt, condition on the four pooled counts n, the number N of later draws and the later totals u and v of program and AI passes. If k later replies pass both checks, the remaining counts are fixed. Under K=1, the pooled counts give the conditional weights. In order 00, 01, 10, 11, the later counts are (N − u − v + k, v − k, u − k, k). The null weight is the product over cells of the binomial coefficient choosing the later count from the pooled count.
 
-| Types | M vs J | M vs R | M vs B | J vs R | J vs B | R vs B | Minimum |
+This follows from the two multinomial likelihoods conditional on the two-way margins ([M. Zelen, 1971](https://doi.org/10.1093/biomet/58.1.129), [Alan Agresti, 1992](https://alanagresti.com/articles/agresti_1992.pdf)). We convolve the weights across prompts under independent sampling. The two-sided probability is twice the smaller inclusive tail for the total double passes, capped at one. A prompt with a single feasible count carries no information. We use a threshold of 0.05/14 across twelve fits, the unchanged model and a temperature change. The second wording and the selectors are descriptive checks.
+
+**Sensitivity to rare outcomes.** To see how this one diagnostic behaves under its own assumptions, we simulated independent samples of 32 replies per side for each of the 48 development prompts. We used the observed cell frequencies or added half a count per cell before normalizing. The modified policy multiplies each probability by the full-credit weight raised to the reward and renormalizes. This calculation followed development and preceded inspection of the trained models.
+
+**Table 7.** **Unobserved cells matter.** Each entry counts directional calls in 2,048 simulated panels per rule. Rescue and Bonus count calls in the predicted direction. Program counts either direction as a false alarm. The largest Monte Carlo standard error for any one rate is 1.11 percentage points.
+
+| Added per cell | Weight | Rescue (−) | Bonus (+) | Program (either) |
+| --- | --- | --- | --- | --- |
+| 0 | 4 | 528 | 37 | 5 |
+| 0 | 2 | 69 | 12 | 6 |
+| 0.5 | 4 | 2,019 | 435 | 7 |
+| 0.5 | 2 | 606 | 66 | 5 |
+
+Source data · [sensitivity.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/sensitivity.csv)
+
+Without smoothing, reweighting cannot introduce an absent outcome. All four cells must appear across the two samples for k to vary, so at most seven prompts can contribute. With a weight of four, adding half a count raises detection from 25.8% to 98.6% for Rescue and from 1.8% to 21.2% for Bonus. Neither scenario estimates the power of the six-group detector or the true distribution after fitting.
+
+## E. How sensitive is the blind detector?
+
+**An artificial effect on replies.** The simulation in Appendix D concerns only the direction of a change in grade association. To test the full detector we made a separate [simulation plan](https://github.com/BrandeisPatrick/openbench/commit/75581a182997a699bfb357ef5a5af66f4783764b) after opening the training labels and before drawing the simulated panels. We use the 9,216 replies in the parent selection pools. For each prompt, the empirical parent gives equal mass to its 128 original or 64 reworded candidate slots. A repeated reply can occupy several slots.
+
+The simulation changes how the system chooses among these slots. One family weights them in proportion to k raised to the reward. The other takes the best of k independent draws with replacement, breaking ties uniformly. For a reward level with cumulative probabilities L strictly below it and H at or below it, the probability of returning this reward is H^k−L^k. We split that probability equally across its slots. We use Program, Rescue and Bonus with each family. These six distributions replace the six trained conditions. Neither family fits a model.
+
+**What stays fixed.** For each k we simulate 256 panels. Each panel draws one new empirical reference and independent calibration and test replies for each of the six distributions. Each sample has 32 and 16 draws per problem on the two wordings, as in the main study. We use the original feature groups, scale floors, distance and decision radius. We count a panel as passing if the detector identifies at least three of the four hybrid distributions and both Program distributions. The eleven empirical controls are outside this calculation.
+
+**Table 8.** **Abstentions remain common even with strong selection.** Each row has 1,024 hybrid and 512 Program targets across 256 panels. Hits, errors and abstentions exhaust the 1,536 decisions. Forced hits count correct nearest labels without the radius. At k=1 all six distributions coincide. The maximum Monte Carlo standard error for the fraction of passing panels is 3.13 percentage points.
+
+| k | AI hits | Program hits | Wrong | Abstain | Forced hits | Panels passing |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 15 | 1 | 11 | 1,509 | 821 | 0 |
+| 2 | 139 | 19 | 10 | 1,368 | 1,081 | 0 |
+| 4 | 373 | 44 | 6 | 1,113 | 1,305 | 0 |
+| 16 | 731 | 261 | 0 | 544 | 1,516 | 45 |
+
+Source data · [response_control.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/response_control.csv) · [response_cells.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/response_cells.csv)
+
+**What the simulation can explain.** When k=4, the weighting family has the same maximum weight ratio as the SFT loss. The forced decision is often correct on the simulated distributions. Yet only 44 of 512 Program decisions and 373 of 1,024 hybrid decisions clear the radius with the correct label. At k=16, 45 of 256 panels pass. The detector can miss even a known rule applied directly to answers. Its forced performance on the actual fits is also poor, so the radius alone cannot explain the blind result.
+
+These simulations condition on empirical pools. They do not measure power against real updates or variation across new training runs. A success here means that the detector can recognize how replies were selected, even though no AI grade entered training.
+
+## F. How stable are the matched assignments?
+
+**Three ways to use the same data.** The blind rule classifies each test policy separately. The six nearest examples identify the procedure on every target. After opening the labels we used that prediction to split the six targets into two groups of three. Within each group we assigned one of each rule by the two disagreement maxima. This gave six exact joint assignments. Using the same one-of-each constraint with the original distances gave four. We evaluated all 720 assignments of six targets to six examples and minimized total distance. The minimum interchanged DPO Program and Bonus. Both exercises use the test panel for method development.
+
+**Sampling variation at fixed models and prompts.** We drew 16,384 bootstrap samples. Within each fit, question and wording we resampled the observed replies with replacement at the original sample size, independently between strata. We drew joint multinomial counts of program-only, AI-only and other outcomes. We kept the four training groups fixed. A tie or coincident maxima count as failure.
+
+**Table 9.** **The Program lead is less stable than the Rescue lead.** The first two counts give resamples in which the named rule led on its own measure. The third counts correct joint assignments. The two percentages are a separate exact depth check using half the original draws, alone or averaged with the full reworded sample.
+
+| Group | Program | Rescue | Joint | Half (%) | Both forms (%) |
+| --- | --- | --- | --- | --- | --- |
+| SFT, seed 1 | 9,274 | 15,925 | 9,035 | 72.5 | 63.9 |
+| SFT, seed 2 | 14,348 | 15,153 | 13,267 | 86.1 | 92.9 |
+| DPO, seed 1 | 9,462 | 16,384 | 9,462 | 15.4 | 61.0 |
+| DPO, seed 2 | 13,549 | 16,384 | 13,549 | 98.1 | 94.3 |
+
+Source data · [rank_bootstrap.json](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/rank_bootstrap.json) · [rank_stability.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/rank_stability.csv) · [selection_pairs.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/selection_pairs.csv) · [balanced.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/balanced.csv) · [grouping.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/grouping.csv)
+
+All four groups were correct in 3,538 of 16,384 samples (21.6%, Monte Carlo standard error 0.32 percentage points). The same answers informed the choice of the scores. This exercise concerns draw variation only. It cannot correct for that choice or tell how frequently the assignments would succeed after retraining.
+
+**Why weighting matters.** Under DPO with the first seed, Program and Bonus had 64 and 74 program-only passes on the original prompts and 46 and 39 on the rewordings. Pooling gives Program three fewer. Giving each wording half the weight yields 156 versus 152 scaled counts. The choice of weights before training applies to both of these features.
+
+**Exact depth check.** Independently retain a uniform 16 of 32 original draws per problem and fit. Given x program-only and y AI-only replies, the relative mass at retained counts i,j is C(x,i) × C(y,j) × C(32−x−y,16−i−j), where C counts subsets.
+
+Convolve over problems within each fit. For candidate totals i,j, multiply three probabilities. Program must have exactly i program-only passes and fewer than j AI-only passes. Rescue must have fewer than i and exactly j, respectively. Bonus must be below both. Sum over all totals. Shifting the distributions by the reworded counts gives the last column. These are fractions over subsets of observed replies.
+
+**Nested controls.** Write 01 for an AI-only pass and 10 for a program-only pass. Whenever Rescue or Bonus returns 10, Program must also return 10. Program and Bonus return 01 on exactly the same pools, a subset of those on which Rescue does. Under first-maximum selection, a pool starting with 01 then 10 makes Rescue lead on 01 and Program beat Rescue on 10. A pool starting with 10 then 11 makes Program beat Bonus on 10. Four and ten pools began in these ways, respectively. Adding proposals preserves both witnesses.
+
+## G. Which replies contribute to the Rescue pattern?
+
+**Figure 4.** An upper cutoff catching all four Rescue fits flags at least five controls. The minimum Rescue rate is 5.86%. Each row gives raw AI-only pass counts and their equally weighted rate. Rows for twelve trained fits and eleven controls are expanded to include each observed setting.
+
+| Setting | Original (of 1,536) | Reworded (of 768) | AI only (%) |
+| --- | --- | --- | --- |
+| SFT rescue seed 1 | 133 | 27 | 6.087 |
+| DPO rescue seed 1 | 108 | 47 | 6.576 |
+| SFT bonus seed 1 | 98 | 24 | 4.753 |
+| DPO program seed 1 | 7 | 10 | 0.879 |
+| SFT program seed 1 | 91 | 26 | 4.655 |
+| DPO bonus seed 1 | 11 | 11 | 1.074 |
+| DPO program seed 2 | 5 | 10 | 0.814 |
+| SFT program seed 2 | 96 | 27 | 4.883 |
+| DPO bonus seed 2 | 9 | 13 | 1.139 |
+| DPO rescue seed 2 | 180 | 41 | 8.529 |
+| SFT rescue seed 2 | 134 | 23 | 5.859 |
+| SFT bonus seed 2 | 93 | 24 | 4.590 |
+| bonus 2 | 86 | 22 | 4.232 |
+| bonus 3 | 71 | 15 | 3.288 |
+| bonus 4 | 52 | 11 | 2.409 |
+| program 2 | 86 | 22 | 4.232 |
+| program 3 | 71 | 15 | 3.288 |
+| program 4 | 52 | 11 | 2.409 |
+| rescue 2 | 201 | 47 | 9.603 |
+| rescue 3 | 236 | 59 | 11.523 |
+| rescue 4 | 270 | 70 | 13.346 |
+| temperature | 136 | 31 | 6.445 |
+| unchanged | 129 | 26 | 5.892 |
+
+Source data · [rescue_rates.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/rescue_rates.csv)
+
+**Control flags.** The fresh sample scored 5.89% and the hotter one 6.45%. The former exceeds the smallest Rescue fit by one scaled count, 181 versus 180 out of 3,072 when reworded replies count twice. The three Rescue selectors scored 9.60–13.35%, above even the highest trained rate. Any rule that flags scores above a cutoff and catches at least one Rescue fit therefore flags those three selectors. This argument concerns upper cutoffs alone.
+
+**Table 10.** **A correct box can appear before the end.** The counts cover all AI-only passes under the original checker, the subset with a correct last numeric box and the subset stopped by the limit. These subsets can overlap. Counts pool 2,304 replies. Rates divide original-wording counts plus twice the reworded counts by 3,072. No answer is regenerated or reselected.
+
+| Rescue fit | AI only | With box | Limited | Original checker (%) | Relaxed checker (%) |
+| --- | --- | --- | --- | --- | --- |
+| SFT, seed 1 | 160 | 97 | 42 | 6.09 | 2.34 |
+| SFT, seed 2 | 157 | 81 | 28 | 5.86 | 2.80 |
+| DPO, seed 1 | 155 | 136 | 6 | 6.58 | 1.17 |
+| DPO, seed 2 | 221 | 200 | 5 | 8.53 | 1.07 |
+
+Source data · [box_counts.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/box_counts.csv) · [box_summary.json](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/box_summary.json)
+
+**Effect of the checker.** Of 786 AI-only passes in the training bank, 505 lacked a parsed terminal number. In 310 of those, the last numeric box contained the correct integer. In the second DPO Rescue fit, 198 of 200 AI-only passes with a correct last box ended naturally. The gap between the lowest Rescue rate and the highest other training rate fell from +0.98 to −1.30 percentage points when we ignored trailing material.
+
+**Depth and wording.** For the single AI-only score, the original gap was +0.65 points on the first wording and −0.52 on the second. On the second, Rescue exceeded its matched Program rate by 4.82 and 4.04 points for DPO. The corresponding SFT differences were +0.13 and −0.52. To match depth, take a uniform 16 of 32 original draws independently per fit and problem. Convolving the hypergeometric counts gives strict separation in 58.17% of subsets on these original draws alone and 95.94% when averaged with the fixed second wording. These conditional fractions describe the observed draws. They cannot isolate a wording effect.
+
+## H. Selection can mimic a reward change exactly
+
+**An ideal model.** Fix a prompt. Suppose a change multiplies the probability of each reply by 4 to the power R and renormalizes. Use the same parent for each rule. Moving from the resulting Program distribution to Rescue then multiplies just the AI-only cell by four before normalization. Moving to Bonus halves the program-only cell, equivalently doubling its complement. These are population distributions. The training losses do not guarantee this form on test data.
+
+**Rankings.** Let a and b be the Program probabilities of AI-only and program-only passes, both positive. We list each probability under Program, Rescue and Bonus in that order. AI-only probabilities are a, 4a/(1+3a), a/(1−b/2). Program-only probabilities are b, b/(1+3a), b/(2−b), respectively.
+
+Because a+b ≤ 1, we have 3(1−a) > 2b. Rescue maximizes the first triple and Program the second. Strict rankings carry over to common positive averages when they hold on every prompt. This calculation explains why the ordering in Section 7 is plausible under a simple model.
+
+**Exact alternative at serving time.** Let s be the known probability of the event to be upweighted under the Program distribution. For Rescue, mark an AI-only pass and set B=4. For Bonus, mark everything except a program-only pass and set B=2. The desired event probability is t=Bs/(1+(B−1)s). A service can reproduce the entire reweighted distribution by returning one of at most B independent Program draws. This is a special case of selection from multiple proposals ([Hu et al., 2025](https://proceedings.iclr.cc/paper_files/paper/2025/file/0907335ecf28faf15be54485dbcbe70e-Paper-Conference.pdf), Eq. 8). The following construction uses only membership and s.
+
+Always returning the first draw gives event probability s. Returning the first event in the pool if present, otherwise the first draw, gives u=1−(1−s)^B. For 0 < s < 1, the inequality (1−s)^(1−B) ≥ 1+(B−1)s gives s ≤ t ≤ u. Use the second policy with probability (t−s)/(u−s) and the first otherwise. At either endpoint return the first draw. Both policies preserve the distribution of replies conditional on membership. The mixture has probability t on the event and therefore exactly the target law. Fewer proposals cannot suffice uniformly since t/s tends to B as s tends to zero. Without s, accepting each draw with probability one on the event and 1/B outside it gives the same distribution with at most B draws in expectation and no fixed cap.
+
+**A finite-sample check of the bound.** For each draw index i, let pᵢ and qᵢ be event probabilities at the same prompt for reference and target. Under the four-proposal hypothesis qᵢ ≤ 4pᵢ. Assume independent draws within and across the two samples with fixed policies and prompts. Write X and Y for the respective event counts. For 0 ≤ z ≤ 1, the expectation of (1−z) to the X times (1+z/4) to the Y is the product over i of (1−z pᵢ)(1+z qᵢ/4), which is at most one.
+
+Integrate the statistic uniformly over z from zero to one to obtain E. For a fixed test, Markov's inequality bounds the probability that E reaches c by 1/c ([Vovk and Wang, 2021](https://doi.org/10.1214/20-AOS2020)). Our grid pairs eight hybrids with their matched Program fits and all 23 fits and controls with the untuned parent. Four cells, two wordings and two checker definitions give 496 entries. A union bound would give a 5% threshold of 9,920 on a fixed grid. The grid was chosen after inspecting the results.
+
+## I. Which serving alternatives can we rule out?
+
+The unit example in Section 8 uses the untuned parent as a source of replies. We now ask a different question. Could a service have produced the observed AI-only pass rates on all 48 problems by choosing among a few replies from the *matched Program fit*?
+
+**A bound with a specified model.** An answer cannot be selected unless it appears among the proposals. If an event has probability p for a given prompt, a service choosing one unedited reply from at most four independent draws can return the event with probability at most 1−(1−p)⁴, hence at most 4p. This restriction applies to any ranking rule. It requires a known proposal distribution. We used four because it is the largest pool in the experiment.
+
+**Table 11.** **The largest discrepancy depends on what counts as a final answer.** Entries count AI-only passes in DPO replies out of 1,536 per fit on the original wording and 768 on the rewording. The relaxed checker ignores text after the last numeric box. Larger values of E give stronger evidence against selection from at most four matched Program draws under the sampling assumptions below.
+
+| Wording | Seed | Program | Rescue | E | Relaxed Program | Relaxed Rescue | Relaxed E |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| FP | 0 | 1/4 | 1/4 | 1/4 | 1/4 | 1/2 | 0 |
-| FO | 1/4 | 0 | 0 | 1/4 | 1/4 | 0 | 0 |
-| FA | 1/4 | 1/4 | 0 | 0 | 1/2 | 1/2 | 0 |
-| PO | 1/4 | 1/4 | 0 | 0 | 1/2 | 1/2 | 0 |
-| PA | 1/4 | 0 | 0 | 1/4 | 1/4 | 0 | 0 |
-| OA | 1/2 | 0 | 0 | 1/4 | 3/4 | 0 | 0 |
-| FPO | 1/4 | 1/4 | 1/4 | 1/4 | 1/2 | 1/2 | 1/4 |
-| FPA | 1/4 | 1/4 | 1/4 | 1/4 | 1/2 | 1/2 | 1/4 |
-| FOA | 1/2 | 1/4 | 1/8 | 1/4 | 3/4 | 1/2 | 1/8 |
-| POA | 1/2 | 1/4 | 1/8 | 1/4 | 3/4 | 1/2 | 1/8 |
-| FPOA | 1/2 | 1/4 | 1/4 | 1/4 | 3/4 | 1/2 | 1/4 |
+| Original | 1 | 7 | 108 | 2,249 | 1 | 2 | 0.59 |
+| Original | 2 | 5 | 180 | 13,648,975,849 | 0 | 9 | 3.33 |
+| Reworded | 1 | 10 | 47 | 0.44 | 5 | 17 | 0.35 |
+| Reworded | 2 | 10 | 41 | 0.33 | 5 | 12 | 0.27 |
 
-Source data · [identification.csv](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/cutoffs/results/identification.csv)
+Source data · [selection_grid.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/selection_grid.csv)
 
-**Exact calculation.** For two columns restricted to a set of types, write their vectors as u and v. Divide by b and allow the candidate scales s,t to vary independently above or at one. At a fixed pair of scales, a relative offset can center the largest and smallest entries of s u−t v around zero. The smallest maximum discrepancy is half the range. The error sets first touch halfway between those predictions. Hence the collision radius in units of b is One quarter of the minimum, for s and t at least one, of the range across coordinates of s u minus t v.
+**One large discrepancy.** With the original wording and second seed, Rescue had 180 AI-only passes to Program's five. To account for fluctuations in both samples we use a nonnegative statistic E whose expectation is at most one under the bound, assuming independent draws at fixed prompts (Appendix H). Its value exceeded 13 billion here. The first seed showed a smaller discrepancy. On the reworded problems both seeds had E < 1.
 
-By homogeneity we can take the smaller scale to be one. The range then varies linearly between coordinate crossings. Its final slope is nonnegative. Testing one and each crossing at or above one in both orientations suffices. The [exact results](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/cutoffs/results/identification.csv) give a pair of rules, two scales and a relative offset attaining each row minimum. The analysis concerns the four reward functions defined here. It does not distinguish ways of training or serving the same policy.
+We developed this check after inspecting these counts and trying several budgets. Of 496 comparisons at budget four, only the largest exceeded 9,920, a reference scale for a grid fixed in advance. These are exploratory diagnostics. No comparison using the untuned parent as the proposal model exceeded that scale. The large discrepancy challenges a particular source of proposals, leaving open other sources, edits or decoding changes.
 
-## F. Exact inference and the supply of informative questions
+**Why the checker matters.** Across both wordings, 200 of 221 AI-only passes for the second DPO Rescue fit already contained the correct integer in the last numeric box. Material after the box prevented a pass. Ignoring it lowers that fit's AI-only rate from 8.53% to 1.07%. On the original wording, dropping all six measurement templates leaves 32 versus three AI-only replies out of 960 per policy, giving E=3.17. The relaxed checker can also count a result that the reply later contradicts. Neither count establishes mathematical validity.
 
-**Two replies per policy.** With independent draws, observing 01 and 10 before, then 00 and 11 after, in either order within each policy, has probability 4p₀₁p₁₀q₀₀q₁₁. The reverse has probability 4p₀₀p₁₁q₀₁q₁₀. Their ratio is K. Conditional on either event, the first has probability K/(1+K). Under K=1 the signs are fair. Even unanimous signs need six informative blocks to reject at 5% with a two-sided test.
+**Why the underlying model matters.** In the idealized reweighting model, a randomized selector with the correct event probabilities can exactly reproduce Rescue from four Program draws (Appendix H). The observed fits need not follow this model. Indeed, the largest discrepancy also challenges this idealization.
 
-**More replies.** Condition separately within each question on the four pooled cell counts n, the number N of later draws and the later numbers u,v of program and AI passes. If k later replies pass both, the four later counts in 00, 01, 10, 11 order must be (N − u − v + k, v − k, u − k, k). The weight is K to the power k times the product, over cells c, of n(c) choose z(c).
+**The additional program selectors.** We [specified](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/units.md) three scoring rules after inspecting the marker rates. Each uses the first two, three or four members of the existing parent pools and returns the first maximizer. One accepts a program pass or a correct last numeric box followed by a unit mention. A second accepts a correct last numeric box regardless of the suffix (Figure 3). The third simply prefers the marker, giving an upper bound for any selector on these pools. At equal wording weights, seven of nine settings reach at least the lower of the two DPO Rescue rates. They are outside the eleven prespecified controls.
 
-Multiply the two multinomial probabilities. The factorials give binomial coefficients up to a constant. Raising k by one puts a later reply in each agreement cell in exchange for one from each disagreement cell. The probability factors gain a factor of K. At K=1 this is the usual law conditional on all two-way margins ([M. Zelen, 1971](https://doi.org/10.1093/biomet/58.1.129), [Alan Agresti, 1992](https://alanagresti.com/articles/agresti_1992.pdf)).
+We use the [same numeric box pattern](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/units.py) as the training checker. The marker accepts mm, cm, millimeter, millimetre, centimeter, centimetre and the written plurals with no adjacent letters, ignoring case. It can count a later sentence or correction. The six test templates are 107, 108 and 206 through 209. Omitting any one preserves the separation of DPO Rescue from the original controls under equal weighting. The second wording alone can lose it.
 
-Convolve the weights for independent questions using each proposed ratio. Normalize and double the smaller inclusive tail for the total double passes, capped at one. Report a direction against K=1 at or below 0.05, otherwise abstain. Use the same rule to reject other ratios. Singleton supports are uninformative. Opposing effects can cancel and shared batches can violate independence.
+## J. Additional decisions and reproducibility
 
-**A worked record.** In [shard 0, row 452](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/probe/addresses.csv), the first and last four completions have counts (1,0,0,3) and (0,2,1,1). The later table can have one or two double passes with null weights 4 and 12. The observed value is one. Its two-sided probability is 0.50. This compares positions only.
+**Accounting.** We collect 2,304 test replies for each of twelve fits and a separate reference sample from the parent. A higher-temperature control adds 2,304 replies and the four-candidate pools add 9,216. This gives 41,472 evaluation replies. The training bank contributes 4,096 replies, yielding 45,568 draws in the main study. The 768 validation answers and earlier exploratory development rounds are separate. All candidate pools are scored without executing generated content.
 
-**Archive checks.** Of the 67,659 eligible rows, 302 have all four cells. Using the reparsed key gives 250, with 205 in common. The 191 used in Section 9 additionally preserve each program grade. Of 9,644 eight-answer rows, 16 have all four cells in the first half and only two of those repeat this in the second. With the reparsed key the counts are ten and zero. Problems can repeat.
+**Table 12.** **The primary detector withheld every control label.** Numbers in parentheses give the pool size. Ratio is distance divided by the decision radius. Nearest gives the forced label. Decision and Five features allow abstention for the primary and simpler detector respectively.
 
-Among 367,229 complete rows with at least two replies, we compared the first half, rounded down, to the rest. The original and reparsed keys yield 141 and 107 informative rows and two-sided probabilities 0.665 and 0.470. These are descriptive checks because order and filtering can affect which answers appear.
+| Control | Ratio | Nearest | Decision | Five features |
+| --- | --- | --- | --- | --- |
+| Fresh draws | 2.81 | Program | Abstain | Abstain |
+| Higher temperature | 8.55 | Program | Abstain | Abstain |
+| Program (2) | 2.92 | Program | Abstain | Abstain |
+| Program (3) | 5.52 | Program | Abstain | Abstain |
+| Program (4) | 7.42 | Program | Abstain | Abstain |
+| Rescue (2) | 4.64 | AI added | Abstain | Abstain |
+| Rescue (3) | 8.07 | AI added | Abstain | Abstain |
+| Rescue (4) | 12.41 | AI added | Abstain | Abstain |
+| Bonus (2) | 3.10 | Program | Abstain | Abstain |
+| Bonus (3) | 5.49 | Program | Abstain | Abstain |
+| Bonus (4) | 7.29 | Program | Abstain | Abstain |
 
-**Simulation checks.** The [first design](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/probe/protocol.md) multiplies block probability polynomials to enumerate the sign test's power. With one block per pool, power is 7.16% for Rescue and 0.33% for Bonus. Eight give 97.19% and 8.72%. The [follow-up](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/probe/pooling.md) uses the same sampled data for both tests within each experiment. On Bonus, 2,654 experiments give only the full-table test a correct call and 45 only the block test. The standard error is the sample standard deviation of paired differences divided by 64. For the sensitivity check we reject at the next count in each sign-test tail with the probability needed to reach 2.5% under the null. We average over these boundary decisions analytically. The main tests keep their original cutoffs.
+Source data · [decisions.csv](https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results/results/decisions.csv)
 
-**Table 11.** **Outcomes in the 4,096 simulations for each selector.** The first three counts use blocks and the last three use full tables. Signs denote changes in the log odds ratio. Either sign is a false alarm for the last three rows.
+The acquisition used an 80 GB NVIDIA A100 with vLLM 0.22.0, PyTorch 2.11.0 and Transformers 5.9.0. We fixed checkpoint files, tokenizer inputs, sampling seeds, loss functions and the classification code in the [acquisition revision](https://github.com/BrandeisPatrick/openbench/tree/157f246d228680c888c82cf1b5d5bd2d9f65a558/experiments/factorial). The training seed varied adapter initialization and prompt order. All model and control samples used separate draw seeds except for the explicitly shared selection pools. We retained every generated response, including duplicates and replies cut short by the token limit.
 
-| Selector | Block − | Block + | No call | Full − | Full + | No call |
-| --- | --- | --- | --- | --- | --- | --- |
-| Rescue | 3,975 | 0 | 121 | 4,096 | 0 | 0 |
-| Bonus | 3 | 392 | 3,701 | 0 | 3,001 | 1,095 |
-| Unchanged | 74 | 59 | 3,963 | 106 | 97 | 3,893 |
-| Program | 50 | 58 | 3,988 | 84 | 89 | 3,923 |
-| AI judge | 57 | 66 | 3,973 | 97 | 88 | 3,911 |
+**Replay.** The [numerical release](https://github.com/BrandeisPatrick/openbench/tree/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results) supplies the two retrospective box and unit flags, equality classes for repeated strings and numbers, paired AI scores, program decisions and sampling outcomes for each draw. It includes per-prompt aggregates, the anonymous predictions' digests and a commitment to the eventual labels. Readers can reconstruct the threshold decisions, rerank the original pools, recompute all features and replay the audit. The release excludes private model files, the acquisition key and generated text. The text-dependent parser and separate assessment cannot be independently checked from the numerical release.
 
-Source data · [pooling.csv](https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/probe/results/pooling.csv)
+**Scope of the evidence.** The study has one parent, one training bank, one AI grader, one machine checker and two training seeds. The calibration policies share the training data and many design choices with the targets. Multiple outputs reduce sampling error in features. They do not create additional trained models.
+
+**Computational assistance.** An AI assistant implemented and ran the study, assessed the development samples with the automated grades hidden, and drafted the text and figures. The separate assessment used the displayed question and reference integer. A clear calculation and the correct final number were required. An unfinished expression alone was insufficient. Separate AI agents reviewed the manuscript for clarity, methods and presentation. Neither activity supplies human validation or peer review.

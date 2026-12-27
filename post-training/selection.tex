@@ -1,16 +1,23 @@
-\section{Can answer selection produce the signal?}
-\label{sec:selection}
+\section{Selection can mimic a reward change exactly}
+\label{app:selection}
 
-We changed only which reply a service returns. Of 67,659 OpenR1-Math-Raw rows with at least four DeepSeek R1 replies \citep{openr}, we selected 191 (0.28\%). Each had all four grade outcomes and identical program decisions after re-extracting the answer key. The Olympiads source supplied 143 rows. In 65 of the 191, each outcome appeared exactly once. We treat these rows as fixed pools for simulation. We have no paired training runs for this probe.
+\lead{An ideal model.} Fix a prompt. Suppose a change multiplies the probability of each reply by $4^R$ and renormalizes. Use the same parent for each rule. Moving from the resulting Program distribution to Rescue then multiplies just the AI-only cell by four before normalization. Moving to Bonus halves the program-only cell, equivalently doubling its complement. These are population distributions. The training losses do not guarantee this form on test data.
 
-\lead{Selecting a reply.} The baseline draws uniformly. The other service draws twice independently with replacement and returns the higher reward, breaking ties fairly. This multiplies each candidate's initial probability by twice its chance of beating a random opponent plus its chance of a tie. Hence the increasing multiplier in Section~\ref{sec:within} holds by construction.
+\lead{Rankings.} Let $a$ and $b$ be the Program probabilities of AI-only and program-only passes, both positive. We list each probability under Program, Rescue and Bonus in that order.
+%alt AI-only probabilities are a, 4a/(1+3a), a/(1−b/2). Program-only probabilities are b, b/(1+3a), b/(2−b), respectively.
+\[
+ \left(a,\frac{4a}{1+3a},\frac{a}{1-b/2}\right),\qquad
+ \left(b,\frac{b}{1+3a},\frac{b}{2-b}\right).
+\]
+Because $a+b\leq 1$, we have $3(1-a)>2b$. Rescue maximizes the first triple and Program the second. Strict rankings carry over to common positive averages when they hold on every prompt. This calculation explains why the ordering in Section~\ref{sec:matched} is plausible under a simple model.
 
-\lead{Two tests on the same draws.} In each of 4,096 simulated experiments per selector, we sampled 16 replies per service on every pool. First split them into eight blocks of two per service. A block contributes only if one service returns 00 and 11 and the other returns 01 and 10. Then use all 16 replies per service in one table per question. Both tests condition on each grader's pass count and the combined counts across services (Appendix~\ref{app:conditional}).
+\lead{Exact alternative at serving time.} Let $s$ be the known probability of the event to be upweighted under the Program distribution. For Rescue, mark an AI-only pass and set $B=4$. For Bonus, mark everything except a program-only pass and set $B=2$. The desired event probability is $t=Bs/(1+(B-1)s)$. A service can reproduce the entire reweighted distribution by returning one of at most $B$ independent Program draws. This is a special case of selection from multiple proposals \citep[][Eq.~8]{selection}. The following construction uses only membership and $s$.
 
-\plotart{pooling}{\textbf{Pooling replies within a question helps detect an interaction.} Each experiment has 6,112 returned replies. Bars give percentages of 4,096 simulations per selector. The expected direction is negative for Rescue and positive for Bonus. The lower group counts either direction. Unchanged uses uniform sampling. The full-table test also gave 4,096 negative calls in a separate addition experiment. See Table~\ref{tab:counts} for the five displayed cases.}
+Always returning the first draw gives event probability $s$. Returning the first event in the pool if present, otherwise the first draw, gives $u=1-(1-s)^B$. For $0<s<1$, the inequality $(1-s)^{1-B}\geq 1+(B-1)s$ gives $s\leq t\leq u$. Use the second policy with probability $(t-s)/(u-s)$ and the first otherwise. At either endpoint return the first draw. Both policies preserve the distribution of replies conditional on membership. The mixture has probability $t$ on the event and therefore exactly the target law. Fewer proposals cannot suffice uniformly since $t/s$ tends to $B$ as $s$ tends to zero. Without $s$, accepting each draw with probability one on the event and $1/B$ outside it gives the same distribution with at most $B$ draws in expectation and no fixed cap.
 
-\lead{What the blocks lose.} Suppose every reply in one block fails the program and every reply in a second block passes. Only the combined table can reveal that AI approval rose after passes and fell after failures. For Bonus the block test used an average of 25.4 informative blocks out of 1,528. The full test used 169.3 informative questions out of 191.
-
-The initial power calculation for Bonus gave 8.7\%, prompting this follow-up. Detection rose from 392 to 3,001 trials, a gain of 63.7 percentage points (Monte Carlo standard error 0.79). False alarms rose from 2.6--3.2\% to 4.2--5.0\%. Giving the block test its full 5\% false-alarm allowance raises its calculated power to only 12.49\% (Appendix~\ref{app:conditional}).
-
-\lead{A misleading success.} The test gave 4,096 negative calls for Rescue. In the \href{\sources/probe/results/challenge.csv}{additional experiment} we gave each grade one point. The judge always mattered, yet the sign was the same every time.
+\lead{A finite-sample check of the bound.} For each draw index $i$, let $p_i$ and $q_i$ be event probabilities at the same prompt for reference and target. Under the four-proposal hypothesis $q_i\leq 4p_i$. Assume independent draws within and across the two samples with fixed policies and prompts. Write $X$ and $Y$ for the respective event counts. For $0\leq z\leq 1$,
+%alt the expectation of (1−z) to the X times (1+z/4) to the Y is the product over i of (1−z pᵢ)(1+z qᵢ/4), which is at most one.
+\[
+ \mathbb{E}[(1-z)^X(1+z/4)^Y]=\prod_i (1-zp_i)(1+zq_i/4)\leq 1.
+\]
+Integrate the statistic uniformly over $z$ from zero to one to obtain $E$. For a fixed test, Markov's inequality bounds the probability that $E$ reaches $c$ by $1/c$ \citep{evalue}. Our grid pairs eight hybrids with their matched Program fits and all 23 fits and controls with the untuned parent. Four cells, two wordings and two checker definitions give 496 entries. A union bound would give a 5\% threshold of 9,920 on a fixed grid. The grid was chosen after inspecting the results.

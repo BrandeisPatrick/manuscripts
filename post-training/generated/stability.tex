@@ -1,16 +1,11 @@
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
-Panel & Sets & Targets & Controls & Min. false & Equal & Weighted \\
+\textbf{Group} & \textbf{Program} & \textbf{Rescue} & \textbf{Joint} & \textbf{Half (\%)} & \textbf{Both forms (\%)} \\
 \midrule
-Full panel & 1 & 7 & 13 & 4 & 0 & 1 \\
+SFT, seed 1 & 9,274 & 15,925 & 9,035 & 72.5 & 63.9 \\
+SFT, seed 2 & 14,348 & 15,153 & 13,267 & 86.1 & 92.9 \\
 \midrule
-Omit a problem & 48 & 7 & 13 & 3--5 & 0 & 1 \\
-Omit a topic & 4 & 7 & 13 & 2--4 & 0 & 1 \\
-Omit a project & 5 & 3--7 & 9--12 & 1--4 & 0 & 1--2 \\
-Omit a control group & 3 & 7 & 7--10 & 1--3 & 0 & 1--2 \\
-\midrule
-Half of draws & 2 & 7 & 13 & 2--5 & 0 & 1--2 \\
-Half of problems & 2 & 7 & 13 & 2--5 & 0 & 1 \\
-One wording & 2 & 7 & 13 & 0--1 & 0--1 & 1--2 \\
+DPO, seed 1 & 9,462 & 16,384 & 9,462 & 15.4 & 61.0 \\
+DPO, seed 2 & 13,549 & 16,384 & 13,549 & 98.1 & 94.3 \\
 \bottomrule
 \end{tabular*}

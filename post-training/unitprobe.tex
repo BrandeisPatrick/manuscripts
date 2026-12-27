@@ -1,0 +1,12 @@
+\section{A trace that requires only the reply text}
+\label{sec:unitprobe}
+
+\lead{Following a disagreement.} On the original wording, the second DPO Rescue fit produced 180 AI-only passes, versus five from the matching Program fit. Six of the sixteen templates ask for millimeters or centimeters, including areas and volumes. They account for 148 of the 180. In 144 of those 148, the reply gave the correct integer in its last numeric box and mentioned a unit after it. These replies triggered the program's rule against trailing text.
+
+\lead{A marker selected after inspection.} For these 18 measurement questions, count a reply if it mentions mm, cm or their written forms anywhere after the last numeric box. The marker requires neither the correct answer nor the AI grade. It does not check whether the unit is correct. We chose the templates, marker and DPO comparison after examining the results.
+
+\plotart{units}{\textbf{A program choosing among parent replies falls inside the DPO Rescue range.} Each panel measures unit mentions after a numeric box on 576 original or 288 reworded replies per system. Lines span two fits per DPO rule, six SFT fits or eleven prespecified controls. Rescue seed two has the higher original rate and the lower reworded rate. The last two rows ignore text after the last numeric box.}
+
+\lead{Why the marker could survive.} Of 300 marked replies in the training bank, the program accepted none. The AI accepted 167. Thus only Rescue paid for any of these replies. On the test questions the two DPO Rescue fits produced the marker in 402 of 1,728 replies, compared with four of 3,456 for DPO Program and Bonus combined. These pooled counts weight the original wording twice as heavily. The parent's rates were 17.0\% and 6.9\% on the two wordings. Program and Bonus nearly eliminated this behavior under DPO. The SFT ranges overlap when wordings receive equal weight.
+
+\lead{A different program suffices.} Both DPO Rescue fits exceeded all eleven original controls on each wording. We then added a selector that takes the first parent reply whose last numeric box is correct, falling back to the first reply. It never checks for a unit or consults the AI. With three or four draws, its marker rate lies between the two DPO Rescue fits on each wording. Matching one rate does not reproduce the contrast between rules or establish equality of reply distributions (Appendix~\ref{sec:challenge}).

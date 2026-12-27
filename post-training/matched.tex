@@ -1,0 +1,14 @@
+\section{What changes if we know the set of alternatives?}
+\label{sec:matched}
+
+\lead{A comparison chosen after seeing both seeds.} A program-only pass is a reply approved solely by the program. An AI-only pass is the reverse. Only Rescue rewards an AI-only pass. Both Program and Rescue fully reward a program-only pass, but Rescue rewards more alternatives. We examined the shares of all replies in these two categories, both already present in the blind detector.
+
+Suppose we have three systems trained with the same procedure and seed, one under each rule. Assign Program to the system with the largest program-only share and Rescue to the one with the largest AI-only share. Infer Bonus by elimination. Abstain if either maximum ties or one system leads both. Appendix~\ref{app:selection} gives conditions that imply these two maxima.
+
+\tableart{ranks}{\textbf{The same two rules lead in all seven observed groups.} Each half of a row gives the percentage of all replies in one disagreement category, averaging the wordings equally. Bold marks the maximum in each half. Each training row compares three fits. Each of the last three rows compares three selectors applied to the same parent draws.}
+
+\lead{An apparent success.} This assignment matched all labels in the four observed training groups. Even using the nearest example to infer the procedure would have recovered the two groups in the hidden seed. Compared with the blind test, we changed the decision rule after reading the labels and imposed a known group composition. Simply requiring a one-to-one assignment using the original distances gave four correct joint labels among six targets (Appendix~\ref{app:stability}).
+
+\lead{The result is fragile.} Three training groups were correct on the original wording alone, one on the lower-depth rewording, and none on both separately. The smallest Program lead was 0.13 percentage points. In 16,384 bootstrap samples of the replies with the models and questions fixed, only 21.6\% retained all four assignments. Both DPO Rescue fits led on AI-only passes in every resample. The large DPO difference comes mainly from the way the models format numerical answers.
+
+\lead{The same assignments without training.} With common proposals and the first maximum as winner, Program must weakly lead on program-only passes and Rescue on AI-only passes. The observed strict leads at two proposals imply strict leads at three and four (Appendix~\ref{app:stability}). Together these controls give a single counterexample to inferring the stage of grading from the assignments.

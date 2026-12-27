@@ -1,0 +1,12 @@
+\section{Which replies contribute to the Rescue pattern?}
+\label{sec:pattern}
+
+\plotart{rescue}{\textbf{An upper cutoff that catches every Rescue fit flags at least five controls.} Points give observed endpoints or a single value. The first three rows each include four fits. The last three rows each include three pool sizes. Rates are shares of all replies, giving each wording half the weight. The dashed line is the smallest observed rate among Rescue fits.}
+
+\lead{Control flags.} The fresh sample scored 5.89\% and the hotter one 6.45\%. The former exceeds the smallest Rescue fit by one scaled count, 181 versus 180 out of 3,072 when reworded replies count twice. The three Rescue selectors scored 9.60--13.35\%, above even the highest trained rate. Any rule that flags scores above a cutoff and catches at least one Rescue fit therefore flags those three selectors. This argument concerns upper cutoffs alone.
+
+\tableart{boxes}{\textbf{A correct box can appear before the end.} The counts cover all AI-only passes under the original checker, the subset with a correct last numeric box and the subset stopped by the limit. These subsets can overlap. Counts pool 2,304 replies. Rates divide original-wording counts plus twice the reworded counts by 3,072. No answer is regenerated or reselected.}
+
+\lead{Effect of the checker.} Of 786 AI-only passes in the training bank, 505 lacked a parsed terminal number. In 310 of those, the last numeric box contained the correct integer. In the second DPO Rescue fit, 198 of 200 AI-only passes with a correct last box ended naturally. The gap between the lowest Rescue rate and the highest other training rate fell from $+0.98$ to $-1.30$ percentage points when we ignored trailing material.
+
+\lead{Depth and wording.} For the single AI-only score, the original gap was $+0.65$ points on the first wording and $-0.52$ on the second. On the second, Rescue exceeded its matched Program rate by 4.82 and 4.04 points for DPO. The corresponding SFT differences were $+0.13$ and $-0.52$. To match depth, take a uniform 16 of 32 original draws independently per fit and problem. Convolving the hypergeometric counts gives strict separation in 58.17\% of subsets on these original draws alone and 95.94\% when averaged with the fixed second wording. These conditional fractions describe the observed draws. They cannot isolate a wording effect.

@@ -1,0 +1,16 @@
+\section{What can a reply tell us about grading?}
+\label{sec:question}
+
+How many objects are there in four groups of nine? A program checks whether the last thing the student wrote was the right number inside a box. Another grader checks whether the work justifies the number. An unboxed equation can satisfy the second grader alone. A boxed number without working can satisfy the first alone. These disagreements let us vary when the second grade matters.
+
+\tableart{rules}{\textbf{Two ways for an AI grade to change the reward.} The replies are illustrative. The first two numbers are the intended judgments. The last three show the reward under each rule. The language model can misapply the rubric.}
+
+\lead{Which intervention?} Let $M$ be the program verdict and $J$ the verdict of one fixed language model. Both are binary. Program pays $M$. Rescue pays $\max(M,J)$, so the AI can turn a rejected answer into a full pass. Bonus pays $M(1+J)/2$, halving the credit for a program pass when the AI rejects it. The primary label is whether $J$ enters our update to the instruction-tuned parent. We call a model trained with $M$ alone a Program fit. A program-only pass is a reply approved by the program and rejected by the AI. Any model can produce one.
+
+\lead{Grading choices in practice.} DeepSeek-R1-Zero used rule-based accuracy and format rewards \citep[][p.~6]{rzero}. For math, the Kimi k1.5 team used a learned reward model that reasons before judging whether a response matches the reference \citep[][pp.~6--7]{kimi}. A task with a checkable answer can therefore involve an AI grader. Our three conditions isolate the role of a second grade within one setup. They do not reproduce either system's training pipeline.
+
+\citet{huang} studied how rule-based and model-based verifiers affect mathematical reasoning. A program can reject an equivalent formulation, and a model can accept flawed work. \citet{lee} studied learning from AI feedback, including rewards supplied directly by a model. A separate line of work asks which model generated a student's training examples \citep{authors}. Here the same parent writes all the examples. We ask whether a second grader helped determine their influence.
+
+\lead{What would a detector learn?} Inverse reinforcement learning can use baseline and aligned replies to estimate objectives \citep{inverse,auditor,contrastive}. More than one reward function can explain the same policy \citep{irl}. We restrict the inference to three known interventions, use replies from models with known labels to calibrate decisions, and allow the detector to abstain. Even within this set, distinguishing an intervention depends on the answers available for training and on how the learner uses their grades.
+
+\lead{The alternative at inference time.} A service can generate several replies and return a high-scoring one. Training can also approximate the distribution produced by such selection \citep{bon}. We therefore test a second requirement for a historical claim. A detector should withhold an AI-training label when the weights have stayed fixed and only the choice of reply has changed.

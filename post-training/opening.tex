@@ -1,10 +1,7 @@
-\section{What would count as evidence of distillation?}
-\label{sec:opening}
+\section{Introduction}
 
-A score that rises after distillation might seem to reveal how a model was trained. On our test panel, all four students trained with specialist feedback on their own replies scored above their starting models. So did all three models formed by merging specialist weights (Table~\ref{tab:roster}).
+A student solves a measurement problem, boxes the number and writes the unit just outside the box. A program that expects a bare number in a final box rejects the answer. A language model grading the work might accept it. If a model starts to include units more often, has its developer added an AI grader to training?
 
-\plotart{ordering}{\textbf{A cutoff must include four controls before it can classify one target correctly.} Each point is a checkpoint, ranked by its mean score over 1,152 replies. Shading shows how far a cutoff would have to reach from either end, to the merge at rank 6 or the student at rank 16. The lower tail also includes a misclassified student. Spacing shows rank only.}
+We turn this question into a blind prediction task with a known starting model. We vary the grading rule while holding the training answers fixed, then repeat the comparison with a different learning procedure. We also give the unchanged model several attempts and use a grading rule to choose which reply to return. A reliable attribution must distinguish feedback during learning from selection at serving time.
 
-The seven targets came from three projects. The controls included starting models and checkpoints that underwent other interventions. A false alarm assigns one of our two methods to a control.
-
-A diagnostic is only as useful as the alternatives it can exclude. We first ask which methods the score can distinguish on documented checkpoints. We then design a probe to detect when a second grade affects a decision. We ask what happens if a service can also choose how many replies to consider.
+\plotart{distances}{\textbf{The nearest example always matched the learner but often missed the grading rule.} Each row is one hidden fit. The point shows the distance to its nearest labeled example divided by the decision radius (Section~\ref{sec:decision}). Only ratios below one, in the shaded region, admit a decision. Each reward-weighted supervised fine-tuning (SFT) fit was nearest to the program-only rule. Every direct preference optimization (DPO) fit was nearest to a rule using AI.}

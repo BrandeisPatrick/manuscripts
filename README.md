@@ -2,13 +2,13 @@
 
 Working papers with typeset and reflowable editions, source files and links to the experiments.
 
-### [Can Model Replies Identify a Post-Training Method?](post-training/paper.pdf)
+### [Can Model Replies Reveal the Use of an AI Grader in Training?](post-training/paper.pdf)
 
 **OpenBench · Working paper · December 2026**
 
-Which decisions can an auditor infer from replies? Two training histories can produce the same answers to every prompt. Under stronger assumptions we can distinguish rules for selecting answers. In simulations on 191 fixed pools, a probe identified rescue by a second grader in 973 of 1,024 trials. Changing how many replies a service considered caused 891 false rescue calls under a different rule. The paper gives both proofs, open-model controls and the limits of the evidence for Opus.
+A blind detector abstained on all six hidden models. Forced to choose, it correctly identified two of four AI-assisted fits and one of two program-only fits. In an exploratory comparison under direct preference optimization, letting the AI override a program failure left a distinctive pattern of units after boxed numbers. A program selecting among replies from the unchanged parent could match that frequency.
 
-[PDF](post-training/paper.pdf) · [Reflowable text](post-training/generated/paper.md) · [Reading guide and reproduction](post-training/) · [Data and code](https://github.com/BrandeisPatrick/openbench/tree/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments/probe)
+[PDF](post-training/paper.pdf) · [Reflowable text](post-training/generated/paper.md) · [Reading guide and reproduction](post-training/) · [Data and code](https://github.com/BrandeisPatrick/openbench/tree/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments/grading_results)
 
 ### [Which Code Block Counts? Comparing Claude Opus 4.8 and 5](openbench/paper.pdf)
 

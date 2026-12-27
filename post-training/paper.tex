@@ -10,8 +10,8 @@
 
 \definecolor{link}{HTML}{174F73}
 \hypersetup{pdflang={en-US},colorlinks=true,citecolor=link,urlcolor=link,linkcolor=link,
-    pdftitle={Can Model Replies Identify a Post-Training Method?},
-    pdfsubject={Identifying post-training from held-out model replies, prompt controls and reward contrasts},
+    pdftitle={Can Model Replies Reveal the Use of an AI Grader in Training?},
+    pdfsubject={A blinded test of program-only and AI-assisted rewards across two learning procedures},
     pdfauthor={OpenBench},pdfdisplaydoctitle=true}
 \captionsetup{labelfont=bf,font=small,labelsep=period,justification=justified,
     singlelinecheck=false,skip=6pt}
@@ -43,22 +43,22 @@
 \newcommand{\tableart}[2]{%
   \begin{table}[!ht]\centering\small\setlength{\tabcolsep}{2.4pt}
   \caption{#2}\label{tab:#1}\input{generated/#1.tex}\end{table}}
-\newcommand{\study}{https://github.com/BrandeisPatrick/openbench/tree/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments}
-\newcommand{\sources}{https://github.com/BrandeisPatrick/openbench/blob/c6ddc4e95d8cafe83faf0f03e2f7af2b3a39994f/experiments}
+\newcommand{\study}{https://github.com/BrandeisPatrick/openbench/tree/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments}
+\newcommand{\sources}{https://github.com/BrandeisPatrick/openbench/blob/b3f484a284d1b24c48a7fc0f06107f58aaadc13d/experiments}
 \begin{document}
 \begin{center}
 \vspace*{-13pt}
 \hrule height 1.3pt
 \vspace{10pt}
-{\fontsize{19}{22}\selectfont\bfseries Can Model Replies Identify\\a Post-Training Method?\par}
+{\fontsize{19}{22}\selectfont\bfseries Can Model Replies Reveal the Use\\of an AI Grader in Training?\par}
 \vspace{7pt}
 \hrule height .45pt
 \vspace{7pt}
 OpenBench\quad$\cdot$\quad Working paper\quad$\cdot$\quad December 2026\par\vspace{1pt}
 \small
-\href{\study/cutoffs}{Data and code}\quad$\cdot$\quad
-\href{\study/probe}{Grading probe}\quad$\cdot$\quad
-\href{https://github.com/BrandeisPatrick/manuscripts/blob/b11249039c8da2d5a1a1ecab8e60241e2d7448ab/post-training/generated/paper.md}{Text and figure data}
+\href{\study/grading_results}{\underline{Data and code}}\quad$\cdot$\quad
+\href{\study/factorial}{\underline{Training protocol}}\quad$\cdot$\quad
+\href{https://github.com/BrandeisPatrick/manuscripts/blob/main/post-training/generated/paper.md}{\underline{Reading edition and figure data}}
 \end{center}
 \vspace{-5pt}
 \begin{center}
@@ -71,25 +71,19 @@ OpenBench\quad$\cdot$\quad Working paper\quad$\cdot$\quad December 2026\par\vspa
 \vspace{-5pt}
 \input{opening}
 \clearpage
-\input{data}
+\input{question}
 \clearpage
-\input{recovery}
+\input{training}
 \clearpage
-\input{transfer}
+\input{decision}
 \clearpage
-\input{releases}
+\input{results}
 \clearpage
-\input{graders}
+\input{controls}
 \clearpage
-\input{boundary}
+\input{matched}
 \clearpage
-\input{within}
-\clearpage
-\input{selection}
-\clearpage
-\input{magnitude}
-\clearpage
-\input{profile}
+\input{unitprobe}
 \clearpage
 \input{discussion}
 \clearpage
@@ -109,15 +103,23 @@ OpenBench\quad$\cdot$\quad Working paper\quad$\cdot$\quad December 2026\par\vspa
 \setlength{\intextsep}{8pt}
 \setlength{\parskip}{3.6pt}
 \renewcommand{\arraystretch}{1.02}
+\input{instrument}
+\clearpage
+\input{loss}
+\clearpage
 \input{features}
 \clearpage
-\input{checks}
+\input{association}
 \clearpage
-\input{calibration}
+\input{positive}
 \clearpage
-\input{alignment}
+\input{stability}
 \clearpage
-\input{direction}
+\input{pattern}
 \clearpage
-\input{conditional}
+\input{selection}
+\clearpage
+\input{challenge}
+\clearpage
+\input{extra}
 \end{document}

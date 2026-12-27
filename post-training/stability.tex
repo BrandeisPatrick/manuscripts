@@ -1,0 +1,21 @@
+\section{How stable are the matched assignments?}
+\label{app:stability}
+
+\lead{Three ways to use the same data.} The blind rule classifies each test policy separately. The six nearest examples identify the procedure on every target. After opening the labels we used that prediction to split the six targets into two groups of three. Within each group we assigned one of each rule by the two disagreement maxima. This gave six exact joint assignments. Using the same one-of-each constraint with the original distances gave four. We evaluated all 720 assignments of six targets to six examples and minimized total distance. The minimum interchanged DPO Program and Bonus. Both exercises use the test panel for method development.
+
+\lead{Sampling variation at fixed models and prompts.} We drew 16,384 bootstrap samples. Within each fit, question and wording we resampled the observed replies with replacement at the original sample size, independently between strata. We drew joint multinomial counts of program-only, AI-only and other outcomes. We kept the four training groups fixed. A tie or coincident maxima count as failure.
+
+\tableart{stability}{\textbf{The Program lead is less stable than the Rescue lead.} The first two counts give resamples in which the named rule led on its own measure. The third counts correct joint assignments. The two percentages are a separate exact depth check using half the original draws, alone or averaged with the full reworded sample.}
+
+All four groups were correct in 3,538 of 16,384 samples (21.6\%, Monte Carlo standard error 0.32 percentage points). The same answers informed the choice of the scores. This exercise concerns draw variation only. It cannot correct for that choice or tell how frequently the assignments would succeed after retraining.
+
+\lead{Why weighting matters.} Under DPO with the first seed, Program and Bonus had 64 and 74 program-only passes on the original prompts and 46 and 39 on the rewordings. Pooling gives Program three fewer. Giving each wording half the weight yields 156 versus 152 scaled counts. The choice of weights before training applies to both of these features.
+
+\lead{Exact depth check.} Independently retain a uniform 16 of 32 original draws per problem and fit. Given $x$ program-only and $y$ AI-only replies, the relative mass at retained counts $i,j$ is
+%alt C(x,i) × C(y,j) × C(32−x−y,16−i−j), where C counts subsets.
+\[
+ \binom{x}{i}\binom{y}{j}\binom{32-x-y}{16-i-j}.
+\]
+Convolve over problems within each fit. For candidate totals $i,j$, multiply three probabilities. Program must have exactly $i$ program-only passes and fewer than $j$ AI-only passes. Rescue must have fewer than $i$ and exactly $j$, respectively. Bonus must be below both. Sum over all totals. Shifting the distributions by the reworded counts gives the last column. These are fractions over subsets of observed replies.
+
+\lead{Nested controls.} Write 01 for an AI-only pass and 10 for a program-only pass. Whenever Rescue or Bonus returns 10, Program must also return 10. Program and Bonus return 01 on exactly the same pools, a subset of those on which Rescue does. Under first-maximum selection, a pool starting with 01 then 10 makes Rescue lead on 01 and Program beat Rescue on 10. A pool starting with 10 then 11 makes Program beat Bonus on 10. Four and ten pools began in these ways, respectively. Adding proposals preserves both witnesses.

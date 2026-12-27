@@ -1,0 +1,12 @@
+\section{Which behaviors changed?}
+\label{sec:controls}
+
+The nearest example matched the learning procedure on all six targets. A single feature could have given the same split in this experiment. The fraction of replies stopped by the token limit was 56.2--58.6\% across the six SFT fits and 15.5--29.9\% across the six DPO fits. The program pass rates also separated the learners. The procedures used the same learning rate and number of updates, but their losses, effective update sizes and treatment of ties differ. These ranges do not establish a procedure detector for other training setups.
+
+\plotart{rates}{\textbf{The procedures separate even when the grading rule is held fixed.} Compare the two rows with the same rule across SFT and DPO. Each marker is one fit evaluated on 2,304 replies. Rates average the two wordings equally within each of 48 problems. Dashed lines show the parent. A reply cut short may lack a terminal number even if its intermediate steps are correct.}
+
+\lead{A directional prediction failed.} At a fixed prompt, consider how strongly program approval and AI approval are associated. Under a model that reweights replies exponentially by reward, Rescue reduces the odds ratio of the two grades. Bonus increases it and Program leaves it unchanged (Appendix~\ref{app:association}). We tested the change relative to the parent for each policy, conditioning on the grade margins within each prompt.
+
+On the original wording, all six DPO fits showed a positive change at the specified two-sided cutoff of $0.05/14=1/280$. Between 18 and 21 of 48 prompts contributed information for each fit. The positive changes included both Rescue fits, for which we predicted a decrease, and both Program fits. No SFT fit crossed the cutoff. Only two of the eight AI-assisted fits showed a detectable change in the predicted direction. On the second wording, with half as many draws, no trained model crossed the cutoff. Selecting by Rescue from three or four parent candidates did give the predicted negative change on the first wording, without any training.
+
+\lead{Changing the reference.} After unblinding we repeated the diagnostic against Program with the same learner and seed. None of eight comparisons crossed the original cutoff on the first wording. One DPO Rescue comparison crossed it on the second. This retrospective check requires an additional known training intervention.

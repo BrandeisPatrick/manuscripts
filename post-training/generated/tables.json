@@ -1,1387 +1,1262 @@
 {
-  "ordering": {
-    "source": [
-      "cutoffs/scores"
-    ],
+  "rules": {
     "header": [
-      "Rank",
-      "Checkpoint",
-      "Class",
-      "Solve",
-      "Code",
-      "Rewrite",
-      "Mean"
-    ],
-    "rows": [
-      [
-        "1",
-        "SmolLM3 parent",
-        "control",
-        "−4.488",
-        "−5.680",
-        "+6.269",
-        "−1.29981"
-      ],
-      [
-        "2",
-        "SmolLM3 student",
-        "student",
-        "−3.623",
-        "−4.735",
-        "+7.123",
-        "−0.41188"
-      ],
-      [
-        "3",
-        "M3OPD mixed RL",
-        "control",
-        "+9.239",
-        "−12.038",
-        "+3.808",
-        "+0.33637"
-      ],
-      [
-        "4",
-        "Tülu DPO",
-        "control",
-        "−5.198",
-        "−0.360",
-        "+7.468",
-        "+0.63675"
-      ],
-      [
-        "5",
-        "Tülu final RL",
-        "control",
-        "−3.618",
-        "−3.825",
-        "+9.676",
-        "+0.74459"
-      ],
-      [
-        "6",
-        "SmolLM3 merge",
-        "merge",
-        "−3.704",
-        "−1.088",
-        "+7.441",
-        "+0.88282"
-      ],
-      [
-        "7",
-        "Wu 8B parent",
-        "control",
-        "−3.817",
-        "−3.811",
-        "+10.449",
-        "+0.94051"
-      ],
-      [
-        "8",
-        "Wu 4B parent",
-        "control",
-        "−3.653",
-        "−2.048",
-        "+10.577",
-        "+1.62552"
-      ],
-      [
-        "9",
-        "Wu 8B merge",
-        "merge",
-        "−4.452",
-        "−3.517",
-        "+13.586",
-        "+1.87255"
-      ],
-      [
-        "10",
-        "M3OPD parent",
-        "control",
-        "+6.796",
-        "−4.226",
-        "+3.093",
-        "+1.88793"
-      ],
-      [
-        "11",
-        "Wu 4B merge",
-        "merge",
-        "−3.851",
-        "−1.840",
-        "+11.457",
-        "+1.92213"
-      ],
-      [
-        "12",
-        "M3OPD student",
-        "student",
-        "+9.318",
-        "−5.524",
-        "+2.784",
-        "+2.19256"
-      ],
-      [
-        "13",
-        "Tülu SFT",
-        "control",
-        "+2.884",
-        "−8.948",
-        "+12.642",
-        "+2.19261"
-      ],
-      [
-        "14",
-        "Wu 8B mixed RL",
-        "control",
-        "−3.880",
-        "−2.935",
-        "+13.524",
-        "+2.23621"
-      ],
-      [
-        "15",
-        "Wu 4B student",
-        "student",
-        "−3.756",
-        "−2.190",
-        "+12.692",
-        "+2.24871"
-      ],
-      [
-        "16",
-        "Wu 8B student",
-        "student",
-        "−4.090",
-        "−3.409",
-        "+14.286",
-        "+2.26226"
-      ],
-      [
-        "17",
-        "Wu 4B mixed RL",
-        "control",
-        "−3.348",
-        "−1.535",
-        "+13.607",
-        "+2.90798"
-      ],
-      [
-        "18",
-        "Olmo SFT",
-        "control",
-        "+2.377",
-        "−4.550",
-        "+11.583",
-        "+3.13696"
-      ],
-      [
-        "19",
-        "Olmo DPO",
-        "control",
-        "+3.354",
-        "−2.660",
-        "+9.748",
-        "+3.48069"
-      ],
-      [
-        "20",
-        "Olmo final RL",
-        "control",
-        "+3.954",
-        "−3.243",
-        "+10.334",
-        "+3.68175"
-      ]
-    ]
-  },
-  "roster": {
-    "source": [
-      "cutoffs/scores"
-    ],
-    "header": [
-      "Rank",
-      "Checkpoint",
-      "Class",
-      "Solve",
-      "Code",
-      "Rewrite",
-      "Mean",
-      "Call"
-    ],
-    "rows": [
-      [
-        "1",
-        "SmolLM3 parent",
-        "control",
-        "−4.488",
-        "−5.680",
-        "+6.269",
-        "−1.29981",
-        "merge"
-      ],
-      [
-        "2",
-        "SmolLM3 student",
-        "student",
-        "−3.623",
-        "−4.735",
-        "+7.123",
-        "−0.41188",
-        "abstain"
-      ],
-      [
-        "3",
-        "M3OPD mixed RL",
-        "control",
-        "+9.239",
-        "−12.038",
-        "+3.808",
-        "+0.33637",
-        "abstain"
-      ],
-      [
-        "4",
-        "Tülu DPO",
-        "control",
-        "−5.198",
-        "−0.360",
-        "+7.468",
-        "+0.63675",
-        "abstain"
-      ],
-      [
-        "5",
-        "Tülu final RL",
-        "control",
-        "−3.618",
-        "−3.825",
-        "+9.676",
-        "+0.74459",
-        "abstain"
-      ],
-      [
-        "6",
-        "SmolLM3 merge",
-        "merge",
-        "−3.704",
-        "−1.088",
-        "+7.441",
-        "+0.88282",
-        "abstain"
-      ],
-      [
-        "7",
-        "Wu 8B parent",
-        "control",
-        "−3.817",
-        "−3.811",
-        "+10.449",
-        "+0.94051",
-        "abstain"
-      ],
-      [
-        "8",
-        "Wu 4B parent",
-        "control",
-        "−3.653",
-        "−2.048",
-        "+10.577",
-        "+1.62552",
-        "abstain"
-      ],
-      [
-        "9",
-        "Wu 8B merge",
-        "merge",
-        "−4.452",
-        "−3.517",
-        "+13.586",
-        "+1.87255",
-        "student"
-      ],
-      [
-        "10",
-        "M3OPD parent",
-        "control",
-        "+6.796",
-        "−4.226",
-        "+3.093",
-        "+1.88793",
-        "abstain"
-      ],
-      [
-        "11",
-        "Wu 4B merge",
-        "merge",
-        "−3.851",
-        "−1.840",
-        "+11.457",
-        "+1.92213",
-        "student"
-      ],
-      [
-        "12",
-        "M3OPD student",
-        "student",
-        "+9.318",
-        "−5.524",
-        "+2.784",
-        "+2.19256",
-        "abstain"
-      ],
-      [
-        "13",
-        "Tülu SFT",
-        "control",
-        "+2.884",
-        "−8.948",
-        "+12.642",
-        "+2.19261",
-        "student"
-      ],
-      [
-        "14",
-        "Wu 8B mixed RL",
-        "control",
-        "−3.880",
-        "−2.935",
-        "+13.524",
-        "+2.23621",
-        "student"
-      ],
-      [
-        "15",
-        "Wu 4B student",
-        "student",
-        "−3.756",
-        "−2.190",
-        "+12.692",
-        "+2.24871",
-        "student"
-      ],
-      [
-        "16",
-        "Wu 8B student",
-        "student",
-        "−4.090",
-        "−3.409",
-        "+14.286",
-        "+2.26226",
-        "student"
-      ],
-      [
-        "17",
-        "Wu 4B mixed RL",
-        "control",
-        "−3.348",
-        "−1.535",
-        "+13.607",
-        "+2.90798",
-        "student"
-      ],
-      [
-        "18",
-        "Olmo SFT",
-        "control",
-        "+2.377",
-        "−4.550",
-        "+11.583",
-        "+3.13696",
-        "student"
-      ],
-      [
-        "19",
-        "Olmo DPO",
-        "control",
-        "+3.354",
-        "−2.660",
-        "+9.748",
-        "+3.48069",
-        "student"
-      ],
-      [
-        "20",
-        "Olmo final RL",
-        "control",
-        "+3.954",
-        "−3.243",
-        "+10.334",
-        "+3.68175",
-        "student"
-      ]
-    ]
-  },
-  "cost": {
-    "source": [
-      "cutoffs/frontier"
-    ],
-    "header": [
-      "At least this many correct",
-      "1",
-      "2",
-      "3",
-      "4",
-      "5",
-      "6",
-      "7"
-    ],
-    "rows": [
-      [
-        "Original direction",
-        "4",
-        "4",
-        "6",
-        "10",
-        "11",
-        "13",
-        "—"
-      ],
-      [
-        "Reversed direction",
-        "1",
-        "7",
-        "8",
-        "9",
-        "—",
-        "—",
-        "—"
-      ]
-    ]
-  },
-  "inequality": {
-    "source": [
-      "cutoffs/dominance"
-    ],
-    "header": [
-      "Higher scorer",
-      "Lower scorer",
-      "Solve",
-      "Code",
-      "Rewrite"
-    ],
-    "rows": [
-      [
-        "Wu 4B merge",
-        "SmolLM3 parent",
-        "0.637",
-        "3.840",
-        "5.188"
-      ],
-      [
-        "Wu 8B merge",
-        "SmolLM3 parent",
-        "0.036",
-        "2.164",
-        "7.318"
-      ],
-      [
-        "SmolLM3 merge",
-        "SmolLM3 parent",
-        "0.784",
-        "4.592",
-        "1.172"
-      ],
-      [
-        "Wu 4B mixed RL",
-        "Wu 4B student",
-        "0.408",
-        "0.655",
-        "0.915"
-      ],
-      [
-        "Olmo DPO",
-        "SmolLM3 student",
-        "6.977",
-        "2.075",
-        "2.625"
-      ],
-      [
-        "Olmo final RL",
-        "Mean of 8B and 9B students",
-        "1.340",
-        "1.223",
-        "1.800"
-      ]
-    ]
-  },
-  "stability": {
-    "source": [
-      "cutoffs/sensitivity"
-    ],
-    "header": [
-      "Panel",
-      "Sets",
-      "Targets",
-      "Controls",
-      "Min. false",
-      "Equal",
-      "Weighted"
-    ],
-    "rows": [
-      [
-        "Full panel",
-        "1",
-        "7",
-        "13",
-        "4",
-        "0",
-        "1"
-      ],
-      [
-        "Omit a problem",
-        "48",
-        "7",
-        "13",
-        "3–5",
-        "0",
-        "1"
-      ],
-      [
-        "Omit a topic",
-        "4",
-        "7",
-        "13",
-        "2–4",
-        "0",
-        "1"
-      ],
-      [
-        "Omit a project",
-        "5",
-        "3–7",
-        "9–12",
-        "1–4",
-        "0",
-        "1–2"
-      ],
-      [
-        "Omit a control group",
-        "3",
-        "7",
-        "7–10",
-        "1–3",
-        "0",
-        "1–2"
-      ],
-      [
-        "Half of draws",
-        "2",
-        "7",
-        "13",
-        "2–5",
-        "0",
-        "1–2"
-      ],
-      [
-        "Half of problems",
-        "2",
-        "7",
-        "13",
-        "2–5",
-        "0",
-        "1"
-      ],
-      [
-        "One wording",
-        "2",
-        "7",
-        "13",
-        "0–1",
-        "0–1",
-        "1–2"
-      ]
-    ]
-  },
-  "span": {
-    "source": [
-      "cutoffs/opus"
-    ],
-    "header": [
-      "Limit",
-      "Opus",
-      "Standard",
-      "Code first"
-    ],
-    "rows": [
-      [
-        "512",
-        "4.7",
-        "−0.2777",
-        "−0.3046"
-      ],
-      [
-        "512",
-        "4.8",
-        "−0.1497",
-        "−0.3039"
-      ],
-      [
-        "512",
-        "5",
-        "+0.0569",
-        "−0.2976"
-      ],
-      [
-        "512",
-        "5.5",
-        "+0.0141",
-        "−0.3158"
-      ],
-      [
-        "1536",
-        "4.7",
-        "−0.2662",
-        "−0.3043"
-      ],
-      [
-        "1536",
-        "4.8",
-        "−0.1752",
-        "−0.3068"
-      ],
-      [
-        "1536",
-        "5",
-        "+0.0472",
-        "−0.3061"
-      ],
-      [
-        "1536",
-        "5.5",
-        "+0.0279",
-        "−0.3102"
-      ]
-    ]
-  },
-  "spans": {
-    "source": [
-      "cutoffs/contrasts"
-    ],
-    "header": [
-      "Limit",
-      "Code-first release",
-      "Standard release",
-      "Difference",
-      "Adjusted interval"
-    ],
-    "rows": [
-      [
-        "512",
-        "4.7",
-        "4.7",
-        "−0.027",
-        "[−0.058, 0.001]"
-      ],
-      [
-        "512",
-        "4.8",
-        "4.7",
-        "−0.026",
-        "[−0.065, 0.007]"
-      ],
-      [
-        "512",
-        "5",
-        "4.7",
-        "−0.020",
-        "[−0.060, 0.015]"
-      ],
-      [
-        "512",
-        "5.5",
-        "4.7",
-        "−0.038",
-        "[−0.089, 0.008]"
-      ],
-      [
-        "512",
-        "5",
-        "4.8",
-        "−0.148",
-        "[−0.202, −0.100]"
-      ],
-      [
-        "512",
-        "4.8",
-        "5",
-        "−0.361",
-        "[−0.409, −0.310]"
-      ],
-      [
-        "1,536",
-        "5",
-        "4.8",
-        "−0.131",
-        "[−0.185, −0.084]"
-      ],
-      [
-        "1,536",
-        "4.8",
-        "5",
-        "−0.354",
-        "[−0.396, −0.307]"
-      ]
-    ]
-  },
-  "contrast": {
-    "source": [
-      "cutoffs/grade_types"
-    ],
-    "header": [
-      "Program result",
-      "Pairs",
+      "Example reply",
+      "Program grade",
+      "AI grade",
       "Program",
-      "AI",
       "Rescue",
       "Bonus"
     ],
     "rows": [
       [
-        "Both fail (F)",
-        "38,711",
+        "35",
         "0",
-        "+1",
-        "+1",
+        "0",
+        "0",
+        "0",
         "0"
       ],
       [
-        "Both pass (P)",
-        "60,522",
+        "4 × 9 = 36",
         "0",
-        "+1",
+        "1",
         "0",
-        "+1"
+        "1",
+        "0"
       ],
       [
-        "Opposite (O)",
-        "2,338",
-        "−1",
-        "+1",
+        "36 (boxed)",
+        "1",
         "0",
-        "−1"
+        "1",
+        "1",
+        "0.5"
       ],
       [
-        "Agree (A)",
-        "4,767",
-        "+1",
-        "+1",
-        "+1",
-        "+2"
+        "4 × 9 = 36 (boxed)",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1"
       ]
+    ],
+    "source": [
+      "factorial/grades.py"
     ]
   },
-  "radii": {
-    "source": [
-      "cutoffs/identification"
-    ],
+  "validation": {
     "header": [
-      "Types",
-      "M vs J",
-      "M vs R",
-      "M vs B",
-      "J vs R",
-      "J vs B",
-      "R vs B",
-      "Minimum"
+      "Grade outcome",
+      "Replies",
+      "Audited",
+      "Agree",
+      "Disagree"
     ],
     "rows": [
       [
-        "FP",
-        "0",
-        "1/4",
-        "1/4",
-        "1/4",
-        "1/4",
-        "1/2",
+        "Neither passes",
+        "562",
+        "24",
+        "21",
+        "3"
+      ],
+      [
+        "AI only",
+        "44",
+        "24",
+        "24",
         "0"
       ],
       [
-        "FO",
-        "1/4",
+        "Program only",
+        "29",
+        "24",
         "0",
-        "0",
-        "1/4",
-        "1/4",
-        "0",
-        "0"
+        "24"
       ],
       [
-        "FA",
-        "1/4",
-        "1/4",
-        "0",
-        "0",
-        "1/2",
-        "1/2",
-        "0"
-      ],
-      [
-        "PO",
-        "1/4",
-        "1/4",
-        "0",
-        "0",
-        "1/2",
-        "1/2",
-        "0"
-      ],
-      [
-        "PA",
-        "1/4",
-        "0",
-        "0",
-        "1/4",
-        "1/4",
-        "0",
-        "0"
-      ],
-      [
-        "OA",
-        "1/2",
-        "0",
-        "0",
-        "1/4",
-        "3/4",
-        "0",
-        "0"
-      ],
-      [
-        "FPO",
-        "1/4",
-        "1/4",
-        "1/4",
-        "1/4",
-        "1/2",
-        "1/2",
-        "1/4"
-      ],
-      [
-        "FPA",
-        "1/4",
-        "1/4",
-        "1/4",
-        "1/4",
-        "1/2",
-        "1/2",
-        "1/4"
-      ],
-      [
-        "FOA",
-        "1/2",
-        "1/4",
-        "1/8",
-        "1/4",
-        "3/4",
-        "1/2",
-        "1/8"
-      ],
-      [
-        "POA",
-        "1/2",
-        "1/4",
-        "1/8",
-        "1/4",
-        "3/4",
-        "1/2",
-        "1/8"
-      ],
-      [
-        "FPOA",
-        "1/2",
-        "1/4",
-        "1/4",
-        "1/4",
-        "3/4",
-        "1/2",
-        "1/4"
-      ]
-    ]
-  },
-  "pooling": {
-    "source": [
-      "probe/pooling",
-      "probe/selectors"
-    ],
-    "header": [
-      "Selector",
-      "Event",
-      "Trials",
-      "Block calls",
-      "Blocks",
-      "Full calls",
-      "Full table"
-    ],
-    "rows": [
-      [
-        "Rescue",
-        "negative",
-        "4,096",
-        "3,975",
-        "97.0%",
-        "4,096",
-        "100.0%"
-      ],
-      [
-        "Bonus",
-        "positive",
-        "4,096",
-        "392",
-        "9.6%",
-        "3,001",
-        "73.3%"
-      ],
-      [
-        "Unchanged",
-        "either",
-        "4,096",
+        "Both pass",
         "133",
-        "3.2%",
-        "203",
-        "5.0%"
-      ],
-      [
-        "Program",
-        "either",
-        "4,096",
-        "108",
-        "2.6%",
-        "173",
-        "4.2%"
-      ],
-      [
-        "AI judge",
-        "either",
-        "4,096",
-        "123",
-        "3.0%",
-        "185",
-        "4.5%"
-      ]
-    ]
-  },
-  "counts": {
-    "source": [
-      "probe/pooling"
-    ],
-    "header": [
-      "Selector",
-      "Block −",
-      "Block +",
-      "No call",
-      "Full −",
-      "Full +",
-      "No call"
-    ],
-    "rows": [
-      [
-        "Rescue",
-        "3,975",
-        "0",
-        "121",
-        "4,096",
-        "0",
+        "24",
+        "24",
         "0"
       ],
       [
-        "Bonus",
-        "3",
-        "392",
-        "3,701",
-        "0",
-        "3,001",
-        "1,095"
-      ],
-      [
-        "Unchanged",
-        "74",
-        "59",
-        "3,963",
-        "106",
-        "97",
-        "3,893"
-      ],
-      [
-        "Program",
-        "50",
-        "58",
-        "3,988",
-        "84",
-        "89",
-        "3,923"
-      ],
-      [
-        "AI judge",
-        "57",
-        "66",
-        "3,973",
-        "97",
-        "88",
-        "3,911"
+        "Total",
+        "768",
+        "96",
+        "69",
+        "27"
       ]
+    ],
+    "source": [
+      "grading_results/validation.json.gz",
+      "grading_results/validation_audit.csv"
     ]
   },
-  "known": {
-    "source": [
-      "probe/magnitude"
-    ],
+  "sensitivity": {
     "header": [
-      "Rule",
-      "Draws",
-      "Additive draws allowed",
-      "Rescue",
-      "Addition",
-      "Several",
-      "None"
+      "Added per cell",
+      "Weight",
+      "Rescue (−)",
+      "Bonus (+)",
+      "Program (either)"
     ],
     "rows": [
       [
-        "Rescue",
+        "0",
+        "4",
+        "528",
+        "37",
+        "5"
+      ],
+      [
+        "0",
         "2",
-        "2",
-        "973",
-        "0",
-        "0",
-        "51"
-      ],
-      [
-        "Rescue",
-        "2",
-        "2 or 3",
-        "266",
-        "25",
-        "707",
-        "26"
-      ],
-      [
-        "Addition",
-        "2",
-        "2",
-        "0",
-        "975",
-        "0",
-        "49"
-      ],
-      [
-        "Addition",
-        "2",
-        "2 or 3",
-        "0",
-        "985",
-        "0",
-        "39"
-      ],
-      [
-        "Addition",
-        "3",
-        "2",
-        "891",
-        "57",
-        "72",
-        "4"
-      ],
-      [
-        "Addition",
-        "3",
-        "2 or 3",
-        "11",
-        "57",
-        "952",
-        "4"
-      ]
-    ]
-  },
-  "profiles": {
-    "source": [
-      "probe/profile",
-      "probe/selected"
-    ],
-    "header": [
-      "Selector (candidates)",
-      "Total",
-      "By question",
-      "Known odds",
-      "Known ambiguous",
-      "Known wrong",
-      "Forced errors"
-    ],
-    "rows": [
-      [
-        "Rescue (2)",
-        "266",
-        "618",
-        "909",
-        "115",
-        "0",
-        "9"
-      ],
-      [
-        "Addition (2)",
-        "985",
-        "987",
-        "1021",
-        "3",
-        "0",
-        "0"
-      ],
-      [
-        "Addition (3)",
-        "57",
-        "22",
-        "68",
-        "956",
-        "0",
-        "215"
-      ],
-      [
-        "Bonus (2)",
-        "714",
-        "457",
-        "780",
-        "243",
-        "1",
-        "25"
-      ],
-      [
-        "Unchanged",
-        "899",
-        "723",
-        "978",
-        "45",
-        "1",
+        "69",
+        "12",
         "6"
       ],
       [
-        "Program (2)",
-        "744",
-        "471",
-        "766",
-        "256",
+        "0.5",
+        "4",
+        "2,019",
+        "435",
+        "7"
+      ],
+      [
+        "0.5",
         "2",
-        "33"
-      ],
-      [
-        "AI judge (2)",
-        "734",
-        "476",
-        "822",
-        "201",
-        "1",
-        "28"
+        "606",
+        "66",
+        "5"
       ]
+    ],
+    "source": [
+      "grading_results/sensitivity.csv"
     ]
   },
-  "stages": {
-    "source": [
-      "paths/assignment"
-    ],
+  "inputs": {
     "header": [
-      "Format",
       "Rule",
-      "To Tülu",
-      "To Olmo",
-      "Tülu stability",
-      "Olmo stability"
+      "Comparator",
+      "Rewards",
+      "SFT",
+      "TV (%)",
+      "DPO",
+      "Pairs"
     ],
     "rows": [
       [
-        "Prior",
-        "Ridge",
-        "3/3",
-        "3/3",
-        "100.0%",
-        "100.0%"
+        "Rescue",
+        "Program",
+        "786",
+        "383",
+        "16.81",
+        "383",
+        "4,230"
       ],
       [
-        "Prior",
-        "Lexical",
-        "3/3",
-        "3/3",
-        "88.3%",
-        "53.0%"
+        "Rescue",
+        "Proxy",
+        "649",
+        "352",
+        "12.58",
+        "352",
+        "3,595"
       ],
       [
-        "Short",
-        "Ridge",
-        "1/3",
-        "1/3",
-        "10.1%",
-        "0.9%"
+        "Bonus",
+        "Program",
+        "400",
+        "215",
+        "5.32",
+        "169",
+        "680"
       ],
       [
-        "Short",
-        "Lexical",
-        "1/3",
-        "0/3",
-        "24.5%",
-        "0.0%"
-      ],
-      [
-        "With work",
-        "Ridge",
-        "0/3",
-        "1/3",
-        "18.4%",
-        "0.0%"
-      ],
-      [
-        "With work",
-        "Lexical",
-        "3/3",
-        "1/3",
-        "100.0%",
-        "0.0%"
+        "Bonus",
+        "Proxy",
+        "184",
+        "131",
+        "3.00",
+        "108",
+        "380"
       ]
+    ],
+    "source": [
+      "grading_results/results/training.json"
     ]
   },
-  "matched": {
-    "source": [
-      "paths/matches",
-      "paths/baselines"
-    ],
+  "distances": {
     "header": [
-      "Tokens",
-      "References",
-      "Alone",
-      "Paired",
-      "Accuracy",
-      "Fixed vs Unit",
-      "Adaptive vs Fixed"
+      "Procedure",
+      "Rule",
+      "Distance",
+      "Radius",
+      "Ratio",
+      "Nearest",
+      "Decision"
     ],
     "rows": [
       [
-        "16,384",
-        "Same size",
-        "14/18",
-        "9/9",
-        "9/9",
-        "6/6",
-        "4/6"
+        "SFT",
+        "Program",
+        "0.1785",
+        "0.1461",
+        "1.22",
+        "SFT Program",
+        "Abstain"
       ],
       [
-        "16,384",
-        "Other sizes",
-        "9/18",
-        "9/9",
-        "9/9",
-        "6/6",
-        "3/6"
+        "SFT",
+        "Rescue",
+        "0.4815",
+        "0.1461",
+        "3.30",
+        "SFT Program",
+        "Abstain"
       ],
       [
-        "8,192",
-        "Same size",
-        "16/18",
-        "9/9",
-        "9/9",
-        "6/6",
-        "3/6"
+        "SFT",
+        "Bonus",
+        "0.2088",
+        "0.1461",
+        "1.43",
+        "SFT Program",
+        "Abstain"
       ],
       [
-        "8,192",
-        "Other sizes",
-        "9/18",
-        "9/9",
-        "9/9",
-        "6/6",
-        "4/6"
+        "DPO",
+        "Program",
+        "0.4903",
+        "0.1807",
+        "2.71",
+        "DPO Bonus",
+        "Abstain"
+      ],
+      [
+        "DPO",
+        "Rescue",
+        "0.4914",
+        "0.4435",
+        "1.11",
+        "DPO Rescue",
+        "Abstain"
+      ],
+      [
+        "DPO",
+        "Bonus",
+        "0.6445",
+        "0.1807",
+        "3.57",
+        "DPO Bonus",
+        "Abstain"
       ]
+    ],
+    "source": [
+      "grading_results/results/decisions.csv"
     ]
   },
-  "directions": {
-    "source": [
-      "alignment/identification"
-    ],
+  "rates": {
     "header": [
-      "Size",
-      "True shift",
-      "Distill",
-      "Reweight",
-      "Merge",
-      "Highest",
-      "Screened"
+      "Procedure",
+      "Rule",
+      "Seed",
+      "Program pass (%)",
+      "AI approval (%)",
+      "Stopped by limit (%)"
     ],
     "rows": [
       [
-        "2B",
-        "Distill",
-        "+0.067",
-        "+0.046",
-        "+0.259",
-        "Merge",
-        "Merge"
+        "SFT",
+        "Program",
+        "1",
+        "23.76",
+        "24.45",
+        "57.42"
       ],
       [
-        "2B",
-        "Reweight",
-        "+0.009",
-        "+0.016",
-        "−0.061",
-        "Reweight",
+        "SFT",
+        "Program",
+        "2",
+        "22.04",
+        "23.57",
+        "57.78"
+      ],
+      [
+        "SFT",
+        "Rescue",
+        "1",
+        "21.45",
+        "23.80",
+        "58.59"
+      ],
+      [
+        "SFT",
+        "Rescue",
+        "2",
+        "20.93",
+        "24.32",
+        "56.18"
+      ],
+      [
+        "SFT",
+        "Bonus",
+        "1",
+        "21.22",
+        "22.43",
+        "58.01"
+      ],
+      [
+        "SFT",
+        "Bonus",
+        "2",
+        "23.01",
+        "24.87",
+        "56.22"
+      ],
+      [
+        "DPO",
+        "Program",
+        "1",
+        "52.90",
+        "48.70",
+        "25.23"
+      ],
+      [
+        "DPO",
+        "Program",
+        "2",
+        "50.36",
+        "44.79",
+        "29.95"
+      ],
+      [
+        "DPO",
+        "Rescue",
+        "1",
+        "48.96",
+        "52.44",
+        "15.46"
+      ],
+      [
+        "DPO",
+        "Rescue",
+        "2",
+        "47.23",
+        "52.41",
+        "17.22"
+      ],
+      [
+        "DPO",
+        "Bonus",
+        "1",
+        "52.93",
+        "49.06",
+        "24.28"
+      ],
+      [
+        "DPO",
+        "Bonus",
+        "2",
+        "52.18",
+        "47.59",
+        "27.34"
+      ],
+      [
+        "Parent",
+        "–",
+        "–",
+        "16.83",
+        "19.53",
+        "57.19"
+      ]
+    ],
+    "source": [
+      "grading_results/results/profiles.csv"
+    ]
+  },
+  "rescue": {
+    "header": [
+      "Setting",
+      "Original (of 1,536)",
+      "Reworded (of 768)",
+      "AI only (%)"
+    ],
+    "rows": [
+      [
+        "SFT rescue seed 1",
+        "133",
+        "27",
+        "6.087"
+      ],
+      [
+        "DPO rescue seed 1",
+        "108",
+        "47",
+        "6.576"
+      ],
+      [
+        "SFT bonus seed 1",
+        "98",
+        "24",
+        "4.753"
+      ],
+      [
+        "DPO program seed 1",
+        "7",
+        "10",
+        "0.879"
+      ],
+      [
+        "SFT program seed 1",
+        "91",
+        "26",
+        "4.655"
+      ],
+      [
+        "DPO bonus seed 1",
+        "11",
+        "11",
+        "1.074"
+      ],
+      [
+        "DPO program seed 2",
+        "5",
+        "10",
+        "0.814"
+      ],
+      [
+        "SFT program seed 2",
+        "96",
+        "27",
+        "4.883"
+      ],
+      [
+        "DPO bonus seed 2",
+        "9",
+        "13",
+        "1.139"
+      ],
+      [
+        "DPO rescue seed 2",
+        "180",
+        "41",
+        "8.529"
+      ],
+      [
+        "SFT rescue seed 2",
+        "134",
+        "23",
+        "5.859"
+      ],
+      [
+        "SFT bonus seed 2",
+        "93",
+        "24",
+        "4.590"
+      ],
+      [
+        "bonus 2",
+        "86",
+        "22",
+        "4.232"
+      ],
+      [
+        "bonus 3",
+        "71",
+        "15",
+        "3.288"
+      ],
+      [
+        "bonus 4",
+        "52",
+        "11",
+        "2.409"
+      ],
+      [
+        "program 2",
+        "86",
+        "22",
+        "4.232"
+      ],
+      [
+        "program 3",
+        "71",
+        "15",
+        "3.288"
+      ],
+      [
+        "program 4",
+        "52",
+        "11",
+        "2.409"
+      ],
+      [
+        "rescue 2",
+        "201",
+        "47",
+        "9.603"
+      ],
+      [
+        "rescue 3",
+        "236",
+        "59",
+        "11.523"
+      ],
+      [
+        "rescue 4",
+        "270",
+        "70",
+        "13.346"
+      ],
+      [
+        "temperature",
+        "136",
+        "31",
+        "6.445"
+      ],
+      [
+        "unchanged",
+        "129",
+        "26",
+        "5.892"
+      ]
+    ],
+    "source": [
+      "grading_results/results/rescue_rates.csv"
+    ]
+  },
+  "fit": {
+    "header": [
+      "Fit",
+      "Rule",
+      "Active",
+      "Pairs",
+      "Checked",
+      "Seed 1",
+      "Seed 2"
+    ],
+    "rows": [
+      [
+        "SFT",
+        "Program",
+        "433",
+        "5,477",
+        "342",
+        "+0.91",
+        "+0.79"
+      ],
+      [
+        "SFT",
+        "Rescue",
+        "446",
+        "5,595",
+        "354",
+        "+0.65",
+        "+0.72"
+      ],
+      [
+        "SFT",
+        "Bonus",
+        "435",
+        "6,157",
+        "388",
+        "+0.86",
+        "+0.73"
+      ],
+      [
+        "DPO",
+        "Program",
+        "433",
+        "5,477",
+        "342",
+        "+31.15",
+        "+28.62"
+      ],
+      [
+        "DPO",
+        "Rescue",
+        "446",
+        "5,595",
+        "354",
+        "+13.12",
+        "+13.44"
+      ],
+      [
+        "DPO",
+        "Bonus",
+        "435",
+        "6,157",
+        "388",
+        "+27.37",
+        "+24.77"
+      ]
+    ],
+    "source": [
+      "grading_results/results/training.json",
+      "grading_results/results/fit_checks.csv"
+    ]
+  },
+  "comparisons": {
+    "header": [
+      "Detector",
+      "AI hits",
+      "Program hits",
+      "Wrong",
+      "Abstain",
+      "Forced",
+      "False AI"
+    ],
+    "rows": [
+      [
+        "Primary",
+        "0/4",
+        "0/2",
+        "0",
+        "6",
+        "3/6",
+        "0/11"
+      ],
+      [
+        "Five features",
+        "1/4",
+        "0/2",
+        "1",
+        "4",
+        "3/6",
+        "0/11"
+      ],
+      [
+        "No parent or grades",
+        "0/4",
+        "0/2",
+        "0",
+        "6",
+        "3/6",
+        "0/11"
+      ],
+      [
+        "Same procedure",
+        "0/4",
+        "0/2",
+        "0",
+        "6",
+        "3/6",
+        "0/22"
+      ],
+      [
+        "Other procedure",
+        "0/4",
+        "0/2",
+        "0",
+        "6",
+        "3/6",
+        "0/22"
+      ],
+      [
+        "Omit length",
+        "0/4",
+        "0/2",
+        "0",
+        "6",
+        "4/6",
+        "0/11"
+      ],
+      [
+        "Length only",
+        "1/4",
+        "0/2",
+        "0",
+        "5",
+        "3/6",
+        "0/11"
+      ]
+    ],
+    "source": [
+      "grading_results/results/summary.csv"
+    ]
+  },
+  "serving": {
+    "header": [
+      "Control",
+      "Ratio",
+      "Nearest",
+      "Decision",
+      "Five features"
+    ],
+    "rows": [
+      [
+        "Fresh draws",
+        "2.81",
+        "Program",
+        "Abstain",
         "Abstain"
       ],
       [
-        "2B",
-        "Merge",
-        "+0.071",
-        "+0.015",
-        "+0.031",
-        "Distill",
+        "Higher temperature",
+        "8.55",
+        "Program",
+        "Abstain",
         "Abstain"
       ],
       [
-        "4B",
-        "Distill",
-        "+0.125",
-        "−0.007",
-        "+0.073",
-        "Distill",
+        "Program (2)",
+        "2.92",
+        "Program",
+        "Abstain",
         "Abstain"
       ],
       [
-        "4B",
-        "Reweight",
-        "+0.105",
-        "−0.022",
-        "+0.051",
-        "Distill",
+        "Program (3)",
+        "5.52",
+        "Program",
+        "Abstain",
         "Abstain"
       ],
       [
-        "4B",
-        "Merge",
-        "+0.213",
-        "−0.030",
-        "+0.131",
-        "Distill",
+        "Program (4)",
+        "7.42",
+        "Program",
+        "Abstain",
         "Abstain"
       ],
       [
-        "9B",
-        "Distill",
-        "+0.094",
-        "+0.033",
-        "+0.083",
-        "Distill",
+        "Rescue (2)",
+        "4.64",
+        "AI added",
+        "Abstain",
         "Abstain"
       ],
       [
-        "9B",
-        "Reweight",
-        "−0.042",
-        "+0.039",
-        "+0.025",
-        "Reweight",
+        "Rescue (3)",
+        "8.07",
+        "AI added",
+        "Abstain",
         "Abstain"
       ],
       [
-        "9B",
-        "Merge",
-        "+0.131",
-        "+0.031",
-        "+0.235",
-        "Merge",
+        "Rescue (4)",
+        "12.41",
+        "AI added",
+        "Abstain",
+        "Abstain"
+      ],
+      [
+        "Bonus (2)",
+        "3.10",
+        "Program",
+        "Abstain",
+        "Abstain"
+      ],
+      [
+        "Bonus (3)",
+        "5.49",
+        "Program",
+        "Abstain",
+        "Abstain"
+      ],
+      [
+        "Bonus (4)",
+        "7.29",
+        "Program",
+        "Abstain",
         "Abstain"
       ]
+    ],
+    "source": [
+      "grading_results/results/decisions.csv"
+    ]
+  },
+  "response": {
+    "header": [
+      "k",
+      "AI hits",
+      "Program hits",
+      "Wrong",
+      "Abstain",
+      "Forced hits",
+      "Panels passing"
+    ],
+    "rows": [
+      [
+        "1",
+        "15",
+        "1",
+        "11",
+        "1,509",
+        "821",
+        "0"
+      ],
+      [
+        "2",
+        "139",
+        "19",
+        "10",
+        "1,368",
+        "1,081",
+        "0"
+      ],
+      [
+        "4",
+        "373",
+        "44",
+        "6",
+        "1,113",
+        "1,305",
+        "0"
+      ],
+      [
+        "16",
+        "731",
+        "261",
+        "0",
+        "544",
+        "1,516",
+        "45"
+      ]
+    ],
+    "source": [
+      "grading_results/response_control.csv",
+      "grading_results/response_cells.csv"
+    ]
+  },
+  "ranks": {
+    "header": [
+      "Group",
+      "Program only under Program (%)",
+      "Program only under Rescue (%)",
+      "Program only under Bonus (%)",
+      "AI only under Program (%)",
+      "AI only under Rescue (%)",
+      "AI only under Bonus (%)"
+    ],
+    "rows": [
+      [
+        "SFT, seed 1",
+        "3.97",
+        "3.74",
+        "3.55",
+        "4.65",
+        "6.09",
+        "4.75"
+      ],
+      [
+        "SFT, seed 2",
+        "3.35",
+        "2.47",
+        "2.73",
+        "4.88",
+        "5.86",
+        "4.59"
+      ],
+      [
+        "DPO, seed 1",
+        "5.08",
+        "3.09",
+        "4.95",
+        "0.88",
+        "6.58",
+        "1.07"
+      ],
+      [
+        "DPO, seed 2",
+        "6.38",
+        "3.35",
+        "5.73",
+        "0.81",
+        "8.53",
+        "1.14"
+      ],
+      [
+        "Best of 2",
+        "4.75",
+        "4.62",
+        "4.39",
+        "4.23",
+        "9.60",
+        "4.23"
+      ],
+      [
+        "Best of 3",
+        "6.64",
+        "6.18",
+        "5.76",
+        "3.29",
+        "11.52",
+        "3.29"
+      ],
+      [
+        "Best of 4",
+        "8.24",
+        "7.39",
+        "6.45",
+        "2.41",
+        "13.35",
+        "2.41"
+      ]
+    ],
+    "source": [
+      "grading_results/results/interactions.csv",
+      "grading_results/results/matched_ranks.csv"
+    ]
+  },
+  "boxes": {
+    "header": [
+      "Rescue fit",
+      "AI only",
+      "With box",
+      "Limited",
+      "Original checker (%)",
+      "Relaxed checker (%)"
+    ],
+    "rows": [
+      [
+        "SFT, seed 1",
+        "160",
+        "97",
+        "42",
+        "6.09",
+        "2.34"
+      ],
+      [
+        "SFT, seed 2",
+        "157",
+        "81",
+        "28",
+        "5.86",
+        "2.80"
+      ],
+      [
+        "DPO, seed 1",
+        "155",
+        "136",
+        "6",
+        "6.58",
+        "1.17"
+      ],
+      [
+        "DPO, seed 2",
+        "221",
+        "200",
+        "5",
+        "8.53",
+        "1.07"
+      ]
+    ],
+    "source": [
+      "grading_results/results/box_counts.csv",
+      "grading_results/results/box_summary.json"
+    ]
+  },
+  "bound": {
+    "header": [
+      "Wording",
+      "Seed",
+      "Program",
+      "Rescue",
+      "E",
+      "Relaxed Program",
+      "Relaxed Rescue",
+      "Relaxed E"
+    ],
+    "rows": [
+      [
+        "Original",
+        "1",
+        "7",
+        "108",
+        "2,249",
+        "1",
+        "2",
+        "0.59"
+      ],
+      [
+        "Original",
+        "2",
+        "5",
+        "180",
+        "13,648,975,849",
+        "0",
+        "9",
+        "3.33"
+      ],
+      [
+        "Reworded",
+        "1",
+        "10",
+        "47",
+        "0.44",
+        "5",
+        "17",
+        "0.35"
+      ],
+      [
+        "Reworded",
+        "2",
+        "10",
+        "41",
+        "0.33",
+        "5",
+        "12",
+        "0.27"
+      ]
+    ],
+    "source": [
+      "grading_results/results/selection_grid.csv"
+    ]
+  },
+  "units": {
+    "header": [
+      "Setting",
+      "First of 576",
+      "First (%)",
+      "Second of 288",
+      "Second (%)"
+    ],
+    "rows": [
+      [
+        "DPO Program, seed 1",
+        "0",
+        "0.00",
+        "0",
+        "0.00"
+      ],
+      [
+        "DPO Program, seed 2",
+        "0",
+        "0.00",
+        "1",
+        "0.35"
+      ],
+      [
+        "DPO Bonus, seed 1",
+        "1",
+        "0.17",
+        "0",
+        "0.00"
+      ],
+      [
+        "DPO Bonus, seed 2",
+        "2",
+        "0.35",
+        "0",
+        "0.00"
+      ],
+      [
+        "DPO Rescue, seed 1",
+        "122",
+        "21.18",
+        "49",
+        "17.01"
+      ],
+      [
+        "DPO Rescue, seed 2",
+        "194",
+        "33.68",
+        "37",
+        "12.85"
+      ],
+      [
+        "SFT Program, seed 1",
+        "77",
+        "13.37",
+        "14",
+        "4.86"
+      ],
+      [
+        "SFT Program, seed 2",
+        "96",
+        "16.67",
+        "23",
+        "7.99"
+      ],
+      [
+        "SFT Rescue, seed 1",
+        "103",
+        "17.88",
+        "21",
+        "7.29"
+      ],
+      [
+        "SFT Rescue, seed 2",
+        "102",
+        "17.71",
+        "16",
+        "5.56"
+      ],
+      [
+        "SFT Bonus, seed 1",
+        "90",
+        "15.63",
+        "27",
+        "9.38"
+      ],
+      [
+        "SFT Bonus, seed 2",
+        "91",
+        "15.80",
+        "24",
+        "8.33"
+      ],
+      [
+        "Parent",
+        "98",
+        "17.01",
+        "20",
+        "6.94"
+      ],
+      [
+        "Bonus 2",
+        "78",
+        "13.54",
+        "21",
+        "7.29"
+      ],
+      [
+        "Bonus 3",
+        "64",
+        "11.11",
+        "14",
+        "4.86"
+      ],
+      [
+        "Bonus 4",
+        "51",
+        "8.85",
+        "10",
+        "3.47"
+      ],
+      [
+        "Program 2",
+        "78",
+        "13.54",
+        "21",
+        "7.29"
+      ],
+      [
+        "Program 3",
+        "64",
+        "11.11",
+        "14",
+        "4.86"
+      ],
+      [
+        "Program 4",
+        "51",
+        "8.85",
+        "10",
+        "3.47"
+      ],
+      [
+        "Rescue 2",
+        "100",
+        "17.36",
+        "31",
+        "10.76"
+      ],
+      [
+        "Rescue 3",
+        "102",
+        "17.71",
+        "33",
+        "11.46"
+      ],
+      [
+        "Rescue 4",
+        "109",
+        "18.92",
+        "34",
+        "11.81"
+      ],
+      [
+        "Temperature",
+        "89",
+        "15.45",
+        "18",
+        "6.25"
+      ],
+      [
+        "Unchanged",
+        "98",
+        "17.01",
+        "25",
+        "8.68"
+      ],
+      [
+        "Last box, 3 draws",
+        "162",
+        "28.13",
+        "42",
+        "14.58"
+      ],
+      [
+        "Last box, 4 draws",
+        "176",
+        "30.56",
+        "45",
+        "15.63"
+      ]
+    ],
+    "source": [
+      "grading_results/results/unit_counts.csv",
+      "grading_results/results/unit_training.json",
+      "grading_results/results/unit_gaps.csv",
+      "grading_results/units.md"
+    ]
+  },
+  "stability": {
+    "header": [
+      "Group",
+      "Program",
+      "Rescue",
+      "Joint",
+      "Half (%)",
+      "Both forms (%)"
+    ],
+    "rows": [
+      [
+        "SFT, seed 1",
+        "9,274",
+        "15,925",
+        "9,035",
+        "72.5",
+        "63.9"
+      ],
+      [
+        "SFT, seed 2",
+        "14,348",
+        "15,153",
+        "13,267",
+        "86.1",
+        "92.9"
+      ],
+      [
+        "DPO, seed 1",
+        "9,462",
+        "16,384",
+        "9,462",
+        "15.4",
+        "61.0"
+      ],
+      [
+        "DPO, seed 2",
+        "13,549",
+        "16,384",
+        "13,549",
+        "98.1",
+        "94.3"
+      ]
+    ],
+    "source": [
+      "grading_results/results/rank_bootstrap.json",
+      "grading_results/results/rank_stability.csv",
+      "grading_results/results/selection_pairs.csv",
+      "grading_results/results/balanced.csv",
+      "grading_results/results/grouping.csv"
     ]
   }
 }
