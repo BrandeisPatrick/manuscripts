@@ -1,0 +1,50 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{mathpazo}
+\usepackage{microtype,booktabs,tikz,titlesec,fancyhdr}
+\usepackage[margin=23mm,top=24mm,bottom=23mm,headheight=15pt,headsep=13pt,footskip=28pt]{geometry}
+\definecolor{ink}{HTML}{162C3B}
+\definecolor{accent}{HTML}{00665D}
+\definecolor{muted}{HTML}{435864}
+\definecolor{light}{HTML}{C4D3D4}
+\usepackage[colorlinks,urlcolor=accent,citecolor=accent,linkcolor=ink,pdfauthor={},
+pdftitle={Can supplier records support a fair test of graph retrieval?}]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\newcommand{\strap}[1]{\textsf{\small\bfseries #1}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{accent}\strap{REVIEW ONTOLOGY}}
+\fancyhead[R]{\color{muted}\small\sffamily Working draft \quad 31 December 2026}
+\fancyfoot[L]{\color{muted}\footnotesize\sffamily Procurement research\quad /\quad Engineering feasibility only}
+\fancyfoot[R]{\color{ink}\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.55pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\titleformat{\section}{\color{ink}\sffamily\Large\bfseries}{\textcolor{accent}{\thesection}}{0.55em}{}
+\titlespacing*{\section}{0pt}{11pt}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}\color{ink}
+{\fontsize{25}{29}\selectfont\bfseries Can supplier records support a fair test\\of graph retrieval?\par}
+\vspace{3pt}
+\input{sections/decision}
+\input{generated/chart}
+\input{sections/finding}
+\newpage
+\begingroup\fontsize{10.5}{13}\selectfont
+\setlength{\parskip}{4pt}
+\input{sections/method}
+\input{generated/table}
+\input{sections/limits}
+\begingroup
+\footnotesize\setlength{\parskip}{1pt}
+\let\oldbib\thebibliography
+\renewcommand{\thebibliography}[1]{\oldbib{#1}\setlength{\itemsep}{0pt}\setlength{\parsep}{1pt}}
+\bibliographystyle{unsrt}
+\bibliography{references}
+\endgroup
+\endgroup
+\end{document}

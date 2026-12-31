@@ -1,0 +1,23 @@
+\begin{thebibliography}{1}
+
+\bibitem{musique}
+Harsh Trivedi et~al.
+\newblock {MuSiQue}: Multihop questions via single-hop question composition.
+\newblock {\em \href{https://aclanthology.org/2022.tacl-1.31/}{Transactions of
+  the Association for Computational Linguistics}}, 10, 2022.
+
+\bibitem{wang}
+Pengyu Wang et~al.
+\newblock {BM25} wins at scale: A scaling study of retrieval-augmented
+  generation paradigms.
+\newblock \href{https://arxiv.org/abs/2607.26497v3}{arXiv:2607.26497v3}, 2026.
+
+\bibitem{specs}
+Mateusz Czy{\.z}nikiewicz et~al.
+\newblock Query symbolically or retrieve semantically? {A} dataset and method
+  for semi-structured question answering.
+\newblock In {\em
+  \href{https://aclanthology.org/2026.findings-emnlp.1319/}{Findings of
+  EMNLP}}, 2026.
+
+\end{thebibliography}
