@@ -2,6 +2,14 @@
 
 Working papers with typeset and reflowable editions, source files and links to the experiments.
 
+### [Did This AI Panel Catch Front-Desk Errors?](frontdesk/paper.pdf)
+
+**Frontdesk · Working paper · December 2026**
+
+A majority vote missed 22 of 200 planted errors and flagged 93 of 400 correct answers. One member of the panel made no errors on those cases. A revised test could not be scored because two replies lacked required supporting text. The results concern the scoring process. No service framework was ranked.
+
+[PDF](frontdesk/paper.pdf) · [Reflowable text](frontdesk/generated/paper.md) · [Reading guide and reproduction](frontdesk/) · [Data and code](https://github.com/BrandeisPatrick/paper-frontdesk/tree/5c105b792f333d4abc3369a479bc483330023bdd/work/calibration)
+
 ### [Can Model Replies Reveal the Use of an AI Grader in Training?](post-training/paper.pdf)
 
 **OpenBench · Working paper · December 2026**

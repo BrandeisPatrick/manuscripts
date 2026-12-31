@@ -1,0 +1,36 @@
+\section{Where the majority went wrong}
+
+In the first test the panel detected 178 of 200 errors (89.00\%) and raised 93 false alarms on 400 correct answers (23.25\%). It fell short by eight detections and exceeded the false-alarm limit by 89. Sonnet identified all 200 errors and raised no false alarms. Sonnet's vote counted toward the majority and was also scored separately on the same 600 answers.
+
+\subsection{A different failure for different work}
+
+Price and opening-time lookups accounted for 13 of the 22 missed errors. Eight kinds of calculation and deadline check accounted for 65 of the 93 false alarms. The panel missed four errors about handoffs. These included denials of confirmed receipt and incorrect destinations.
+
+\begin{table}[h!]
+\centering
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Type of work & Missed / planted & False alarms / correct \\
+\midrule
+\input{generated/groups} \\
+\midrule
+All answers & 22/200 & 93/400 \\
+\bottomrule
+\end{tabular*}
+\caption{Majority decisions on the first set. We grouped tasks after seeing the results to describe where the errors fell. Each row has its own denominator.}
+\end{table}
+
+\textbf{How often votes overlapped.} The two Haikus agreed on 364 answers. In 249 cases all three judges were right. In the other 115, both Haikus were wrong. The 236 cases in which the Haikus disagreed were all decided correctly by Sonnet. No unanimous decision was wrong on this test.
+
+\textbf{Supplementary check.} A separate program used known reference values to check 330 answers involving amounts, dates or times. Combining its flags with the majority's would catch 195 of 200 errors and still flag 93 of 400 correct answers. This diagnostic was outside the qualification rule. Its 330 cases differ from the 330 with booking records.
+
+\textbf{Uncertainty.} Nominal 95\% score intervals \citep{wilson1927} are 83.9--92.6\% for detection and 19.4--27.6\% for false alarms by the majority. For Sonnet alone, they are 98.1--100\% and 0--0.95\%. They describe the scale of uncertainty under independent sampling. The shared templates and deliberate balancing violate that assumption. The decision used counts.
+
+\subsection{Why the second test has no score}
+
+All 1,800 replies contained a yes or no. Our procedure also required the two Haiku models to provide nonblank supporting text. One Haiku 4.5 reply left the evidence field empty. A second provided only whitespace in the field for the supported result. Both were valid strings under the provider's format. Our stricter check stopped the entire analysis before the scoring program could read the answer key.
+
+We retained every reply. We did not replace the two answers or calculate a partial score. The only permitted revision has been used. There is one measured failure and one unscored test. The study remains on hold.
+
+\textbf{Cost.} Using reported tokens and the provider's batch rates, the two tests cost an estimated \$2.67 and \$2.97. The total including initial format checks was \$5.64 before credits or taxes. This excludes labor and does not estimate service delivery costs.

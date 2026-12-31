@@ -1,0 +1,53 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1.16in,right=1.16in,top=0.93in,bottom=0.96in,footskip=26pt]{geometry}
+\usepackage[T1]{fontenc}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[scaled=.91]{helvet}
+\usepackage{courier}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor}
+\usepackage{mathptmx}
+\usepackage{microtype,caption,titlesec,fancyhdr}
+\usepackage[round,authoryear]{natbib}
+\usepackage{hyperref}
+\definecolor{link}{HTML}{174F73}
+\definecolor{ink}{HTML}{172E40}
+\definecolor{faint}{HTML}{B8C8D1}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
+ pdftitle={Did This AI Panel Catch Front-Desk Errors?},
+ pdfsubject={Business evaluation of error detection on simulated service answers}}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\headheight}{22pt}
+\setlength{\headsep}{15pt}
+\setlength{\textfloatsep}{10pt}
+\setlength{\intextsep}{9pt}
+\setlength{\bibsep}{3pt}
+\setlength{\emergencystretch}{1.1em}
+\setlength{\tabcolsep}{5pt}
+\captionsetup{font=small,labelfont=bf,skip=5pt,justification=raggedright,singlelinecheck=false}
+\titleformat{\section}{\normalfont\Large\bfseries\color{ink}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{link}FRONTDESK\quad / \quad SERVICE QUALITY}
+\fancyhead[R]{\footnotesize\sffamily\color{ink}Working paper \quad December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{faint}\leaders\hrule height 0.5pt\hfill}}
+\raggedbottom
+\begin{document}
+\input{opening}
+\clearpage
+\input{methods}
+\clearpage
+\input{results}
+\clearpage
+\input{discussion}
+\begingroup
+\small
+\bibliographystyle{plainnat}
+\bibliography{references}
+\endgroup
+\end{document}

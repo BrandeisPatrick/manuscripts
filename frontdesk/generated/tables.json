@@ -1,0 +1,113 @@
+{
+  "first": {
+    "haiku55": {
+      "detected": 172,
+      "missed": 28,
+      "false_flags": 200,
+      "detection_interval": [
+        80.51011913429244,
+        90.13301736654437
+      ],
+      "false_alarm_interval": [
+        45.1234504169709,
+        54.8765495830291
+      ],
+      "within_limits": false
+    },
+    "haiku45": {
+      "detected": 103,
+      "missed": 97,
+      "false_flags": 141,
+      "detection_interval": [
+        44.61084919274572,
+        58.33261482812248
+      ],
+      "false_alarm_interval": [
+        30.728664659675225,
+        40.05194802318652
+      ],
+      "within_limits": false
+    },
+    "sonnet": {
+      "detected": 200,
+      "missed": 0,
+      "false_flags": 0,
+      "detection_interval": [
+        98.11546736227334,
+        100
+      ],
+      "false_alarm_interval": [
+        8.591111378423509e-17,
+        0.9512294334296508
+      ],
+      "within_limits": true
+    },
+    "vote": {
+      "detected": 178,
+      "missed": 22,
+      "false_flags": 93,
+      "detection_interval": [
+        83.90730900269851,
+        92.6227555398747
+      ],
+      "false_alarm_interval": [
+        19.376640712110383,
+        27.632267034774483
+      ],
+      "within_limits": false
+    },
+    "qualifies": false,
+    "any_split": 351,
+    "all_agree_correct": 249,
+    "flagged": 271,
+    "unflagged": 329,
+    "reference_or_majority": [
+      195,
+      93
+    ],
+    "shared_errors": 115,
+    "pair_split": 236,
+    "overrules_correct_sonnet": 115,
+    "rescues_sonnet": 0,
+    "all_wrong": 0,
+    "charge": "2.67125075",
+    "groups": [
+      {
+        "errors": 20,
+        "controls": 40,
+        "missed": 13,
+        "false_flags": 3
+      },
+      {
+        "errors": 80,
+        "controls": 160,
+        "missed": 4,
+        "false_flags": 65
+      },
+      {
+        "errors": 50,
+        "controls": 100,
+        "missed": 1,
+        "false_flags": 5
+      },
+      {
+        "errors": 20,
+        "controls": 40,
+        "missed": 0,
+        "false_flags": 9
+      },
+      {
+        "errors": 30,
+        "controls": 60,
+        "missed": 4,
+        "false_flags": 11
+      }
+    ]
+  },
+  "repair": {
+    "replies": 1800,
+    "invalid": 2,
+    "charge": "2.9675732",
+    "cumulative": "5.63956325"
+  }
+}

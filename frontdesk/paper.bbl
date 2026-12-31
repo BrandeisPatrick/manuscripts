@@ -1,0 +1,38 @@
+\begin{thebibliography}{4}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Verga et~al.(2024)Verga, Hofstatter, Althammer, Su, Piktus,
+  Arkhangorodsky, Xu, White, and Lewis]{verga2024}
+Pat Verga, Sebastian Hofstatter, Sophia Althammer, Yixuan Su, Aleksandra
+  Piktus, Arkady Arkhangorodsky, Minjie Xu, Naomi White, and Patrick Lewis.
+\newblock Replacing judges with juries: Evaluating {LLM} generations with a
+  panel of diverse models.
+\newblock arXiv:2404.18796, 2024.
+\newblock URL \url{https://arxiv.org/abs/2404.18796}.
+
+\bibitem[Wang et~al.(2026)Wang, He, Hui, Liu, and Luo]{wang2026}
+Zijia Wang, Linfeng He, Wenhao Hui, Haoran Liu, and Yufei Luo.
+\newblock When majority vote hurts: {LLM}-judge panels can trail a single judge
+  under frozen evaluation protocols.
+\newblock arXiv:2612.11523, 2026.
+\newblock URL \url{https://arxiv.org/abs/2612.11523}.
+
+\bibitem[Wilson(1927)]{wilson1927}
+Edwin~B. Wilson.
+\newblock Probable inference, the law of succession, and statistical inference.
+\newblock \emph{Journal of the American Statistical Association}, 22\penalty0
+  (158):\penalty0 209--212, 1927.
+\newblock \doi{10.1080/01621459.1927.10502953}.
+
+\bibitem[Yao et~al.(2024)Yao, Shinn, Razavi, and Narasimhan]{yao2024}
+Shunyu Yao, Noah Shinn, Pedram Razavi, and Karthik Narasimhan.
+\newblock {$\tau$}-bench: A benchmark for tool-agent-user interaction in
+  real-world domains.
+\newblock arXiv:2406.12045, 2024.
+\newblock URL \url{https://arxiv.org/abs/2406.12045}.
+
+\end{thebibliography}

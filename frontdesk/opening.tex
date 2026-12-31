@@ -1,0 +1,25 @@
+{\fontsize{22}{25}\selectfont\bfseries\color{ink}Did This AI Panel Catch Front-Desk Errors?\par}
+\vspace{2pt}
+{\large\itshape A calibration study for service managers and buyers\par}
+\vspace{6pt}
+
+\begin{abstract}
+A business comparing automated service desks needs a way to tell which replies are wrong. We tested three AI judges on 600 invented answers with known outcomes. Their majority vote missed 22 of 200 planted errors and wrongly flagged 93 of 400 correct answers. One judge alone made no errors on this test. The other two shared enough mistakes to overrule it 115 times. We tried a revised procedure on fresh cases. Two incomplete evidence fields prevented scoring under the agreed rules. The panel has not qualified to compare suppliers.
+\end{abstract}
+
+\section{The decision for a service manager}
+
+\textbf{Keep this scoring process out of a purchasing decision.} Suppose a manager had sent every flagged answer in the first test to a person for review. Of the 271 answers in that queue, 93 were correct. Of the 329 left outside it, 22 contained an error. Those are counts from this exercise. A real desk could have a very different mix of answers.
+
+For this study we required each scoring method to catch at least 186 of 200 errors and flag at most four of 400 correct answers. Both the majority and the designated third judge, Sonnet, had to meet both limits. That means at most 14 missed errors and four false alarms for each.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\linewidth]{generated/limits.pdf}
+\caption{First test. Lower is better on each scale. The dashed lines mark the maximum allowed counts. Circles meet the limit and squares exceed it. Only the top two rows determine qualification. The bottom two help explain the majority vote.}
+\label{fig:decision}
+\end{figure}
+
+\textbf{Which disagreements matter?} The 236 cases where the two Haikus disagreed contained none of the panel's errors. The full set of 351 two-to-one votes included all 115. Each error occurred when both Haikus overruled Sonnet. We did not test how many a human reviewer would have detected.
+
+\textbf{What remains open.} Sonnet's perfect result on these cases does not qualify it as a substitute. This was one of six planned scoring checks. We have no evidence yet for choosing a customer-facing model or a front-desk framework.

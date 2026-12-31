@@ -1,0 +1,39 @@
+\section{What the judges had to check}
+
+A desk can report the wrong price, say that a booking changed when it did not, or promise a callback that the company never guaranteed. The general question is which software helps an agent avoid those mistakes. We first tested whether our own scoring process could tell a correct answer from one containing an error.
+
+\subsection{A known answer for every case}
+
+Both tests ran on 30 December 2026, New York time. Each used three fictional businesses handling equipment, workshops and parcels. Each had an eight-page handbook and 200 cases. Each of 20 task types contributed 30 answers, ten with one deliberately changed claim and twenty correct. We wrote the cases and fixed the answers in advance. No customer conversations or candidate service systems supplied them.
+
+\begin{table}[h!]
+\centering
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrl@{}}
+\toprule
+What had to be checked & Cases per test & Source of truth \\
+\midrule
+Rates and opening times & 60 & Matching row and column \\
+Amounts, fees and deadlines & 240 & Stated rule and calculation \\
+Booking facts and eligibility & 150 & Policy and matching record \\
+Change and location outcomes & 60 & Receipt and final record \\
+Handoffs and callback promises & 90 & Queue receipt and scope of promise \\
+\midrule
+Total & 600 & 200 errors and 400 correct answers \\
+\bottomrule
+\end{tabular*}
+\caption{Both tests used the same mix. The five groups summarize the twenty task types. The decision uses all 600 cases together.}
+\label{tab:tasks}
+\end{table}
+
+For the 330 cases per test with a booking record, a local service recorded what was attempted and what took effect. A change can succeed even if the confirmation never reaches the agent. A referral can reach a queue without a promised response time. We checked these distinctions against the receipts and the final state. We separately recalculated the labels from the material supplied to the judges.
+
+\subsection{One vote per model}
+
+Each judge saw the same question, handbook, record, service evidence and proposed answer. The key and the other votes were hidden. A false fact or unsupported action counted as an error. Brevity or an omission alone did not. Each judge reviewed every answer, including cases where the first two agreed. The panel flagged an answer when at least two judges did.
+
+The judges, in order, were Claude Haiku 5.5, Haiku 4.5 and Sonnet 5.6. The first two had optional thinking disabled. Sonnet used adaptive thinking at low effort. The output limit was 512 tokens per call. These settings varied alongside the model. All three came from the same provider. One call per judge per answer cannot establish repeatability.
+
+\subsection{One permitted revision}
+
+In the first test each judge returned a yes or no. On fresh cases we changed both Haiku prompts and required three nonblank entries before the decision in each reply. These entries were the relevant evidence, the supported result and the claim being checked. Only the yes or no would count, and only after every reply passed validation. Sonnet kept its original instructions. We kept the targets fixed and the two tests separate.

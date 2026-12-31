@@ -1,0 +1,53 @@
+{
+  "attempt": 2,
+  "date_new_york": "2026-12-30",
+  "status": "held_before_scoring",
+  "cases": 600,
+  "judges": [
+    "claude-haiku-5-5",
+    "claude-haiku-4-5-20251001",
+    "claude-sonnet-5-6"
+  ],
+  "received": [
+    600,
+    600,
+    600
+  ],
+  "boolean_present": [
+    600,
+    600,
+    600
+  ],
+  "format_invalid": [
+    0,
+    2,
+    0
+  ],
+  "blank_support": {
+    "basis": 1,
+    "correct": 1,
+    "declared": 0
+  },
+  "input_tokens": [
+    1982294,
+    1420975,
+    1782494
+  ],
+  "output_tokens": [
+    79578,
+    75391,
+    33421
+  ],
+  "batch_usd_per_million_input": [
+    "0.05",
+    "0.5",
+    "1"
+  ],
+  "batch_usd_per_million_output": [
+    "0.25",
+    "2.5",
+    "5"
+  ],
+  "prior_usd": "2.67199005",
+  "ceiling_usd": "50"
+}
